@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -62,6 +63,7 @@ namespace MoreTerra
 			DialogResult = DialogResult.No;
 		}
 
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public Boolean checkBoxChecked
 		{
 			get
@@ -74,6 +76,7 @@ namespace MoreTerra
 			}
 		}
 
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public String labelText
 		{
 			get
@@ -86,6 +89,7 @@ namespace MoreTerra
 			}
 		}
 
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public String titleText
 		{
 			get
@@ -98,6 +102,7 @@ namespace MoreTerra
 			}
 		}
 
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public String checkBoxText
 		{
 			set
@@ -106,6 +111,7 @@ namespace MoreTerra
 			}
 		}
 
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public Point parentCenter
 		{
 			set

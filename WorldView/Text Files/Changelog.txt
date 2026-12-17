@@ -1,3 +1,22 @@
+Release 1.16.0
+=================
+= Compatibility =
+=================
+Reads Terraria 1.4.x worlds (tested with file version 329, Terraria 1.4.5) as well as 1.3 worlds.
+Worlds older than Terraria 1.3 now get a clear error message.
+World sections are found through the file's section table, so new header fields no longer break reading.
+Added the 1.4 tiles, walls and item names. Names and map colors come from TEdit's data files
+(https://github.com/TEdit/Terraria-Map-Editor, MS-PL). Walls 346-366 (1.4.5) use approximate colors.
+Shimmer is drawn as its own liquid and honey is no longer drawn as water.
+Chests from 1.4 chest styles get the plain chest marker.
+Now runs on .NET 11 (needs the .NET 11 Desktop Runtime).
+
+=============
+= Bug Fixes =
+=============
+Fixed missing official colors for stained glass walls, fences, pressure plates and a few other tiles.
+The world list shows names for current world files again.
+
 Release 1.11.5
 =================
 = Compatibility =

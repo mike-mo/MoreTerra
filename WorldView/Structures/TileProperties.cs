@@ -137,6 +137,7 @@ namespace MoreTerra.Structures
         public static Int16 Sapphire;
         public static Int16 Topaz;
         public static Int16 ExposedGems;
+        public static Int16 Chest2 = -1;
         public static Int16 SmallDetritus;
         public static Int16 LargeDetritus;
         public static Int16 LargeDetritus2;
@@ -151,12 +152,13 @@ namespace MoreTerra.Structures
 		public static Int16 Water;
 		public static Int16 Lava;
 		public static Int16 Honey;
+		public static Int16 Shimmer;
 		public static Int16 RedWire;
 		public static Int16 BlueWire;
 		public static Int16 GreenWire;
 		public static Int16 WallOffset;
 
-		public const int TYPES = 1024;
+		public const int TYPES = 2048;
 
 		public static void Initialize()
 		{
@@ -172,6 +174,8 @@ namespace MoreTerra.Structures
                     TileProperties.Sign = (Int16)kvp.Key;
 				else if (kvp.Value.name == "Containers")
                     TileProperties.Chest = (Int16)kvp.Key;
+                else if (kvp.Value.name == "Chests (Group 2)")
+                    TileProperties.Chest2 = (Int16)kvp.Key;
                 else if (kvp.Value.name == "Amethyst")
                     TileProperties.Amethyst = (Int16)kvp.Key;
                 else if (kvp.Value.name == "Diamond")
@@ -252,6 +256,8 @@ namespace MoreTerra.Structures
 						{
 							if (soi.name == "Honey")
 								TileProperties.Honey = startPos;
+							else if (soi.name == "Shimmer")
+								TileProperties.Shimmer = startPos;
 							else if (soi.name == "Lava")
 								TileProperties.Lava = startPos;
 							else if (soi.name == "Water")

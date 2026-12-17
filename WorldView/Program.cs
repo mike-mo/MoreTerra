@@ -43,6 +43,10 @@ namespace MoreTerra
         [STAThread]
         static void Main(string[] args)
         {
+            // Keep the layout the forms were designed with (.NET Framework defaults).
+            Application.SetHighDpiMode(HighDpiMode.DpiUnawareGdiScaled);
+            Application.SetDefaultFont(new System.Drawing.Font("Microsoft Sans Serif", 8.25f));
+
             String error = Global.Instance.Initialize();
 
 #if DEBUG
