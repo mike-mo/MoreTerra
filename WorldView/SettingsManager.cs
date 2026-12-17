@@ -5,6 +5,7 @@ using System.Xml;
 using System.IO;
 using System.Text;
 using System.Drawing;
+using System.Globalization;
 using MoreTerra.Structures;
 using MoreTerra.Structures.TerraInfo;
 
@@ -86,6 +87,9 @@ namespace MoreTerra
         private Int32 curSettings;
         private Int32 HighestVersion;
         private String curSettingsName;
+        private String settingsPath;
+        // Set when an existing settings file can't be read, so it is never replaced by defaults.
+        private Boolean settingsLoadFailed;
 
         #region Constructors
         private SettingsManager()
@@ -163,9 +167,41 @@ namespace MoreTerra
 
         public void Initialize()
         {
-            // Initialization
-            if (System.IO.File.Exists(Global.ApplicationUserSettingsFile))
-                LoadSettings();
+            Initialize(Global.ApplicationUserSettingsFile);
+        }
+
+        public void Initialize(String path)
+        {
+            settingsPath = path;
+            settingsLoadFailed = false;
+
+            if (!File.Exists(path))
+                return;
+
+            try
+            {
+                LoadSettings(path);
+            }
+            catch (Exception ex)
+            {
+                settingsLoadFailed = true;
+                ResetToDefaults();
+                throw new InvalidDataException(String.Format(
+                    "Your settings file could not be read ({0}). MoreTerra is using default settings for this session " +
+                    "and will not overwrite {1}. Fix or delete that file to save settings again.", ex.Message, path), ex);
+            }
+        }
+
+        private void ResetToDefaults()
+        {
+            UserSettings us = new UserSettings();
+
+            this.settingsList = new Dictionary<string, UserSettings>();
+            this.settingsList.Add("Default", us);
+            curSettings = 0;
+            this.HighestVersion = Global.CurrentVersion;
+            SetDefaults(us);
+            this.settings = us;
         }
         #endregion
 
@@ -518,7 +554,7 @@ namespace MoreTerra
         #endregion
 
         #region Load/Save Functions
-        public void LoadSettings()
+        private void LoadSettings(String path)
         {
             curSettingsName = "Default";
             Int32 settingsNodeCount;
@@ -529,18 +565,20 @@ namespace MoreTerra
             XmlNode parseNode;
             XmlNodeList parseNodeList;
             XmlDocument xmlDoc = new XmlDocument();
-            xmlDoc.Load(Global.ApplicationUserSettingsFile);
+            xmlDoc.Load(path);
 
             baseNode = xmlDoc.DocumentElement;
 
-            // There's no UserSettings element so we'll use the default settings.
-            if (baseNode.Name != "UserSettings")
-                return;
+            if (baseNode == null || baseNode.Name != "UserSettings")
+                throw new InvalidDataException("the file has no UserSettings element");
 
             if (baseNode.Attributes["version"] == null)
                 settingsVer = 0;
             else
                 settingsVer = Int32.Parse(baseNode.Attributes["version"].Value);
+
+            if (settingsVer < 0 || settingsVer > UserSettingsVersion)
+                throw new InvalidDataException(String.Format("settings version {0} is newer than this MoreTerra supports", settingsVer));
 
             switch (settingsVer)
             {
@@ -637,31 +675,31 @@ namespace MoreTerra
                             switch (node.Name)
                             {
                                 case "InputWorldDirectory":
-                                    us.InputWorldDirectory = node.InnerXml;
+                                    us.InputWorldDirectory = node.InnerText;
                                     break;
                                 case "OutputPreviewDirectory":
-                                    us.OutputPreviewDirectory = node.InnerXml;
+                                    us.OutputPreviewDirectory = node.InnerText;
                                     break;
                                 case "IsChestFilterEnabled":
-                                    us.IsChestFilterEnabled = Boolean.Parse(node.InnerXml);
+                                    us.IsChestFilterEnabled = Boolean.Parse(node.InnerText);
                                     break;
                                 case "IsWallsDrawable":
-                                    us.AreWallsDrawable = Boolean.Parse(node.InnerXml);
+                                    us.AreWallsDrawable = Boolean.Parse(node.InnerText);
                                     break;
                                 case "OpenImageAfterDraw":
-                                    us.OpenImageAfterDraw = Boolean.Parse(node.InnerXml);
+                                    us.OpenImageAfterDraw = Boolean.Parse(node.InnerText);
                                     break;
                                 case "ShowChestTypes":
-                                    us.ShowChestTypes = Boolean.Parse(node.InnerXml);
+                                    us.ShowChestTypes = Boolean.Parse(node.InnerText);
                                     break;
                                 case "UseCustomMarkers":
-                                    us.UseCustomMarkers = Boolean.Parse(node.InnerXml);
+                                    us.UseCustomMarkers = Boolean.Parse(node.InnerText);
                                     break;
                                 case "ChestListSortType":
-                                    us.ChestListSortType = Int32.Parse(node.InnerXml);
+                                    us.ChestListSortType = Int32.Parse(node.InnerText);
                                     break;
                                 case "HighestVersion":
-                                    this.HighestVersion = Int32.Parse(node.InnerXml);
+                                    this.HighestVersion = Int32.Parse(node.InnerText);
                                     break;
                                 case "SymbolStates":
                                     parseNodeList = node.SelectNodes("item");
@@ -673,10 +711,10 @@ namespace MoreTerra
                                         MarkerSettings mi;
 
                                         parseNode = n.SelectSingleNode("key").SelectSingleNode("string");
-                                        Key = parseNode.InnerXml;
+                                        Key = parseNode.InnerText;
 
                                         parseNode = n.SelectSingleNode("value").SelectSingleNode("boolean");
-                                        Value = Boolean.Parse(parseNode.InnerXml);
+                                        Value = Boolean.Parse(parseNode.InnerText);
 
                                         if (us.MarkerStates.ContainsKey(Key))
                                             us.MarkerStates[Key].Drawing = Value;
@@ -709,10 +747,10 @@ namespace MoreTerra
                                         Boolean Value;
 
                                         parseNode = n.SelectSingleNode("key").SelectSingleNode("string");
-                                        Key = parseNode.InnerXml;
+                                        Key = parseNode.InnerText;
 
                                         parseNode = n.SelectSingleNode("value").SelectSingleNode("boolean");
-                                        Value = Boolean.Parse(parseNode.InnerXml);
+                                        Value = Boolean.Parse(parseNode.InnerText);
 
                                         if (Value == true)
                                             us.ChestFilterItems.Add(Key);
@@ -907,91 +945,109 @@ namespace MoreTerra
 
         public void SaveSettings()
         {
-            StringBuilder sb = new StringBuilder();
-            String splitter;
-            FileStream stream = new FileStream(Global.ApplicationUserSettingsFile, FileMode.Create);
-            StreamWriter writer = new StreamWriter(stream);
+            // Never replace a settings file we couldn't read with defaults.
+            if (settingsLoadFailed)
+                return;
 
-            writer.WriteLine("<?xml version=\"1.0\" encoding=\"utf-8\" ?>");
-            writer.WriteLine("<UserSettings version=\"{0}\">", SettingsManager.UserSettingsVersion);
+            SaveSettings(settingsPath ?? Global.ApplicationUserSettingsFile);
+        }
 
-            writer.WriteLine("  <GlobalSettings>");
-            writer.WriteLine("    <item name=\"UseSettings\" value=\"{0}\" />",
-                this.settings.SettingsName);
-            writer.WriteLine("    <item name=\"HighestVersion\" value=\"{0}\" />", this.HighestVersion);
-            writer.WriteLine("  </GlobalSettings>");
-
-            foreach (UserSettings us in this.settingsList.Values)
+        public void SaveSettings(String path)
+        {
+            XmlWriterSettings xmlSettings = new XmlWriterSettings
             {
+                Indent = true,
+                IndentChars = "  ",
+                Encoding = new UTF8Encoding(false),
+            };
 
-                writer.WriteLine("  <Settings name=\"{0}\">",
-                    us.SettingsName);
-                writer.WriteLine("    <item name=\"InputWorldDirectory\" value=\"{0}\" />",
-                    us.InputWorldDirectory);
-                writer.WriteLine("    <item name=\"OutputPreviewDirectory\" value=\"{0}\" />",
-                    us.OutputPreviewDirectory);
-                writer.WriteLine("    <item name=\"IsChestFilterEnabled\" value=\"{0}\" />",
-                    us.IsChestFilterEnabled);
-                writer.WriteLine("    <item name=\"UseOfficialColors\" value=\"{0}\" />",
-                    us.UseOfficialColors);
-                writer.WriteLine("    <item name=\"ShowChestItems\" value=\"{0}\" />",
-                    us.ShowChestItems);
-                writer.WriteLine("    <item name=\"ShowNormalItems\" value=\"{0}\" />",
-                    us.ShowNormalItems);
-                writer.WriteLine("    <item name=\"AreWiresDrawable\" value=\"{0}\" />",
-                    us.AreWiresDrawable);
-                writer.WriteLine("    <item name=\"AreWallsDrawable\" value=\"{0}\" />",
-                    us.AreWallsDrawable);
-                writer.WriteLine("    <item name=\"OpenImageAfterDraw\" value=\"{0}\" />",
-                    us.OpenImageAfterDraw);
-                writer.WriteLine("    <item name=\"ShowChestTypes\" value=\"{0}\" />",
-                    us.ShowChestTypes);
-                writer.WriteLine("    <item name=\"CropImageType\" value=\"{0}\" />",
-                    us.CropImageType);
-                writer.WriteLine("    <item name=\"UseCustomMarkers\" value=\"{0}\" />",
-                    us.UseCustomMarkers);
-                writer.WriteLine("    <item name=\"ChestListSortType\" value=\"{0}\" />",
-                    us.ChestListSortType);
+            // Write a temp file first so a failed write can't leave a truncated settings file.
+            String tempPath = path + ".tmp";
+            using (XmlWriter w = XmlWriter.Create(tempPath, xmlSettings))
+            {
+                w.WriteStartDocument();
+                w.WriteStartElement("UserSettings");
+                w.WriteAttributeString("version", UserSettingsVersion.ToString(CultureInfo.InvariantCulture));
 
-                writer.WriteLine("    <item name=\"MarkerStates\">");
-                foreach (KeyValuePair<String, MarkerSettings> kvp in us.MarkerStates)
+                w.WriteStartElement("GlobalSettings");
+                WriteItem(w, "UseSettings", this.settings.SettingsName);
+                WriteItem(w, "HighestVersion", this.HighestVersion.ToString(CultureInfo.InvariantCulture));
+                w.WriteEndElement();
+
+                foreach (UserSettings us in this.settingsList.Values)
                 {
-                    writer.WriteLine("      <listitem name=\"{0}\" draw=\"{1}\" filter=\"{2}\" min=\"{3}\" max=\"{4}\" />",
-                        kvp.Key, kvp.Value.Drawing, kvp.Value.Filtering, kvp.Value.Min, kvp.Value.Max);
-                }
-                writer.WriteLine("    </item>");
+                    w.WriteStartElement("Settings");
+                    w.WriteAttributeString("name", us.SettingsName);
+                    WriteItem(w, "InputWorldDirectory", us.InputWorldDirectory);
+                    WriteItem(w, "OutputPreviewDirectory", us.OutputPreviewDirectory);
+                    WriteItem(w, "IsChestFilterEnabled", us.IsChestFilterEnabled.ToString());
+                    WriteItem(w, "UseOfficialColors", us.UseOfficialColors.ToString());
+                    WriteItem(w, "ShowChestItems", us.ShowChestItems.ToString());
+                    WriteItem(w, "ShowNormalItems", us.ShowNormalItems.ToString());
+                    WriteItem(w, "AreWiresDrawable", us.AreWiresDrawable.ToString());
+                    WriteItem(w, "AreWallsDrawable", us.AreWallsDrawable.ToString());
+                    WriteItem(w, "OpenImageAfterDraw", us.OpenImageAfterDraw.ToString());
+                    WriteItem(w, "ShowChestTypes", us.ShowChestTypes.ToString());
+                    WriteItem(w, "CropImageType", us.CropImageType.ToString(CultureInfo.InvariantCulture));
+                    WriteItem(w, "UseCustomMarkers", us.UseCustomMarkers.ToString());
+                    WriteItem(w, "ChestListSortType", us.ChestListSortType.ToString(CultureInfo.InvariantCulture));
 
-                sb.Clear();
-                splitter = "";
-                foreach (String s in us.ChestFilterItems)
+                    w.WriteStartElement("item");
+                    w.WriteAttributeString("name", "MarkerStates");
+                    foreach (KeyValuePair<String, MarkerSettings> kvp in us.MarkerStates)
+                    {
+                        w.WriteStartElement("listitem");
+                        w.WriteAttributeString("name", kvp.Key);
+                        w.WriteAttributeString("draw", kvp.Value.Drawing.ToString());
+                        w.WriteAttributeString("filter", kvp.Value.Filtering.ToString());
+                        w.WriteAttributeString("min", kvp.Value.Min.ToString(CultureInfo.InvariantCulture));
+                        w.WriteAttributeString("max", kvp.Value.Max.ToString(CultureInfo.InvariantCulture));
+                        w.WriteEndElement();
+                    }
+                    w.WriteEndElement();
+
+                    // Item names never contain ';', which separates the list.
+                    if (us.ChestFilterItems.Count != 0)
+                    {
+                        w.WriteStartElement("item");
+                        w.WriteAttributeString("name", "ChestFilterItems");
+                        w.WriteAttributeString("filter", String.Join(";", us.ChestFilterItems));
+                        w.WriteEndElement();
+                    }
+
+                    w.WriteEndElement();
+                }
+
+                List<String> colors = new List<String>();
+                foreach (KeyValuePair<String, ColorInfo> kvp in Global.Instance.Info.Colors)
                 {
-                    sb.Append(splitter + s);
-                    splitter = ";";
+                    if (kvp.Value.isCustom == true)
+                    {
+                        colors.Add(kvp.Key);
+                        colors.Add(Global.ToColorString(kvp.Value.color));
+                    }
                 }
 
-                if (sb.Length != 0)
-                    writer.WriteLine("    <item name=\"ChestFilterItems\" filter=\"{0}\" />", sb.ToString());
+                if (colors.Count != 0)
+                {
+                    w.WriteStartElement("CustomColors");
+                    w.WriteAttributeString("list", String.Join(";", colors));
+                    w.WriteEndElement();
+                }
 
-                writer.WriteLine("  </Settings>");
+                w.WriteEndElement();
+                w.WriteEndDocument();
             }
 
-            sb.Clear();
-            splitter = "";
-            foreach (KeyValuePair<String, ColorInfo> kvp in Global.Instance.Info.Colors)
-            {
-                if (kvp.Value.isCustom == true)
-                {
-                    sb.AppendFormat("{0}{1};{2}", splitter, kvp.Key, Global.ToColorString(kvp.Value.color));
-                    splitter = ";";
-                }
-            }
+            File.Move(tempPath, path, true);
+        }
 
-            if (sb.Length != 0)
-                writer.WriteLine("  <CustomColors list=\"{0}\" />", sb.ToString());
-
-            writer.WriteLine("</UserSettings>");
-            writer.Close();
-
+        private static void WriteItem(XmlWriter w, String name, String value)
+        {
+            w.WriteStartElement("item");
+            w.WriteAttributeString("name", name);
+            w.WriteAttributeString("value", value ?? String.Empty);
+            w.WriteEndElement();
         }
         #endregion
 

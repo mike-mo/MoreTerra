@@ -50,6 +50,9 @@ namespace MoreTerra.Structures
 		// List generated from reading in chest tiles.
 		private Dictionary<Point, ChestType> chestTypeList;
 
+		// Marker tiles hidden under liquid: position -> tile type the marker comes from.
+		private Dictionary<Point, Int32> submergedMarkers = new Dictionary<Point, Int32>();
+
 		#region Structures
 		// Helper structure for storing information for tile scanning.
 		public class TileImportance
@@ -970,7 +973,9 @@ namespace MoreTerra.Structures
 			Int32 run = 0;
 			Int32 runType = 0;
 			Boolean runIsBackground = false;
+			Int32 runSubmergedMarker = -1;
 
+			submergedMarkers = new Dictionary<Point, Int32>();
 			stream.Seek(sectionPointers[1], SeekOrigin.Begin);
 
 			for (Int32 ncolumn = 0; ncolumn < MaxX; ncolumn++)
@@ -980,12 +985,15 @@ namespace MoreTerra.Structures
 					if (run > 0)
 					{
 						retTiles[ncolumn, nrow] = runIsBackground ? BackgroundTypeForRow(nrow) : runType;
+						if (runSubmergedMarker >= 0)
+							submergedMarkers[new Point(ncolumn, nrow)] = runSubmergedMarker;
 						run--;
 						continue;
 					}
 
 					Int32 ntileType = BackgroundTypeForRow(nrow);
 					Boolean isBackground = true;
+					Int32 submergedMarker = -1;
 					Byte header2 = 0, header3 = 0;
 
 					Byte header1 = reader.ReadByte();
@@ -1038,6 +1046,11 @@ namespace MoreTerra.Structures
 					{
 						reader.ReadByte(); // Liquid amount
 
+						// The liquid is drawn over the tile, but a marker tile (Larva in honey, an
+						// ore under water...) still needs its marker, so remember where it is.
+						if (!isBackground && TileProperties.tileTypeDefs[ntileType].MarkerType != MarkerType.Unknown)
+							submergedMarker = ntileType;
+
 						if (version >= 269 && (header3 & 128) == 128)
 							ntileType = TileProperties.Shimmer;
 						else if (liquidType == 1)
@@ -1067,8 +1080,11 @@ namespace MoreTerra.Structures
 
 					runType = ntileType;
 					runIsBackground = isBackground;
+					runSubmergedMarker = submergedMarker;
 
 					retTiles[ncolumn, nrow] = ntileType;
+					if (submergedMarker >= 0)
+						submergedMarkers[new Point(ncolumn, nrow)] = submergedMarker;
 				}
 
 				progressPosition = stream.Position;
@@ -2055,6 +2071,14 @@ namespace MoreTerra.Structures
 			set
 			{
 				this.npcs = value;
+			}
+		}
+
+		public Dictionary<Point, Int32> SubmergedMarkers
+		{
+			get
+			{
+				return submergedMarkers;
 			}
 		}
 

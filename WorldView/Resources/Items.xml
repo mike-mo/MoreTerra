@@ -1501,7 +1501,7 @@
 		<item name="Climbing Claws" foundIn="Chest" itemImage="953" />
 		<item name="Clockwork Assault Rifle" itemImage="434" />
 		<item name="Clothier Voodoo Doll" itemImage="1307" />
-		<item name="Cloud" itemImage="751" />
+		<item name="Cloud" foundIn="Chest" itemImage="751" />
 		<item name="Cloud in a Balloon" itemImage="399" />
 		<item name="Cloud in a Bottle" foundIn="Chest" itemImage="53" />
 		<item name="Cloud Wall" itemImage="752" />
@@ -2018,7 +2018,7 @@
 		<item name="Ice Blade" foundIn="Chest" itemImage="724" />
 		<item name="Ice Block" itemImage="664" />
 		<item name="Ice Boomerang" foundIn="Chest" itemImage="670" />
-		<item name="Ice Bow" itemImage="725" />
+		<item name="Ice Bow" foundIn="Chest" itemImage="725" />
 		<item name="Ice Brick" itemImage="883" />
 		<item name="Ice Brick Wall" itemImage="884" />
 		<item name="Ice Chest" itemImage="681" />
@@ -2131,7 +2131,7 @@
 		<item name="Lead Pickaxe" itemImage="1" netId="-31" />
 		<item name="Lead Shortsword" itemImage="6" netId="-33" />
 		<item name="Leaf Blower" itemImage="1178" />
-		<item name="Leaf Wand" itemImage="933" />
+		<item name="Leaf Wand" foundIn="Chest" itemImage="933" />
 		<item name="Leaf Wings" itemImage="1162" />
 		<item name="Leather" itemImage="259" />
 		<item name="Lens" itemImage="38" />
@@ -2174,7 +2174,7 @@
 		<item name="Living Wood Door" itemImage="819" />
 		<item name="Living Wood Table" itemImage="829" />
 		<item name="Living Wood Wall" itemImage="1723" />
-		<item name="Living Wood Wand" itemImage="832" />
+		<item name="Living Wood Wand" foundIn="Chest" itemImage="832" />
 		<item name="Lizard Egg" itemImage="1172" />
 		<item name="Loom" itemImage="332" />
 		<item name="Lost Hopes of Man Banner" itemImage="1467" />
@@ -2648,7 +2648,7 @@
 		<item name="Sandstone Brick" itemImage="607" />
 		<item name="Sandstone Brick Wall" foundIn="Chest" itemImage="608" />
 		<item name="Sandstorm in a Balloon" itemImage="983" />
-		<item name="Sandstorm in a Bottle" itemImage="857" />
+		<item name="Sandstorm in a Bottle" foundIn="Chest" itemImage="857" />
 		<item name="Santa Hat" itemImage="588" />
 		<item name="Santa Pants" itemImage="590" />
 		<item name="Santa Shirt" itemImage="589" />
@@ -2662,7 +2662,7 @@
 		<item name="Scarecrow Shirt" itemImage="1789" />
 		<item name="Scourge of the Corruptor" foundIn="Chest" itemImage="1571" />
 		<item name="Scythe" itemImage="677" />
-		<item name="Seaweed" itemImage="753" />
+		<item name="Seaweed" foundIn="Chest" itemImage="753" />
 		<item name="Secret of the Sands" itemImage="1491" />
 		<item name="Seed" itemImage="283" />
 		<item name="Seedling" itemImage="1182" />
@@ -2998,7 +2998,7 @@
 		<item name="Umbrella Slime Banner" itemImage="1690" />
 		<item name="Underground Reward" itemImage="1483" />
 		<item name="Unholy Arrow" itemImage="47" />
-		<item name="Unholy Trident" itemImage="683" />
+		<item name="Unholy Trident" foundIn="Chest" itemImage="683" />
 		<item name="Unholy Water" itemImage="423" />
 		<item name="Unicorn Banner" itemImage="1691" />
 		<item name="Unicorn Crossing the Hallows" itemImage="1437" />
@@ -3044,7 +3044,7 @@
 		<item name="Water Bucket" itemImage="206" />
 		<item name="Water Candle" itemImage="148" />
 		<item name="Water Chest" itemImage="1298" />
-		<item name="Water Walking Boots" itemImage="863" />
+		<item name="Water Walking Boots" foundIn="Chest" itemImage="863" />
 		<item name="Water Walking Potion" foundIn="Chest" itemImage="302" />
 		<item name="Waterleaf" itemImage="317" />
 		<item name="Waterleaf Seeds" itemImage="311" />
@@ -3076,7 +3076,7 @@
 		<item name="Wolf Pants" itemImage="1843" />
 		<item name="Wolf Shirt" itemImage="1842" />
 		<item name="Woman Statue" itemImage="448" />
-		<item name="Wood" itemImage="9" />
+		<item name="Wood" foundIn="Chest" itemImage="9" />
 		<item name="Wood Breastplate" itemImage="728" />
 		<item name="Wood Greaves" itemImage="729" />
 		<item name="Wood Helmet" itemImage="727" />
@@ -3462,19 +3462,19 @@
 		<item name="Spectre Mask" itemImage="2189" />
 		<item name="Frog Cage" itemImage="2190" />
 		<item name="Mouse Cage" itemImage="2191" />
-		<item name="Bone Welder" itemImage="2192" />
+		<item name="Bone Welder" foundIn="Chest" itemImage="2192" />
 		<item name="Flesh Cloning Vat" itemImage="2193" />
 		<item name="Glass Kiln" itemImage="2194" />
-		<item name="Lihzahrd Furnace" itemImage="2195" />
+		<item name="Lihzahrd Furnace" foundIn="Chest" itemImage="2195" />
 		<item name="Living Loom" itemImage="2196" />
-		<item name="Sky Mill" itemImage="2197" />
-		<item name="Ice Machine" itemImage="2198" />
+		<item name="Sky Mill" foundIn="Chest" itemImage="2197" />
+		<item name="Ice Machine" foundIn="Chest" itemImage="2198" />
 		<item name="Beetle Helmet" itemImage="2199" />
 		<item name="Beetle Scale Mail" itemImage="2200" />
 		<item name="Beetle Shell" itemImage="2201" />
 		<item name="Beetle Leggings" itemImage="2202" />
 		<item name="Steampunk Boiler" itemImage="2203" />
-		<item name="Honey Dispenser" itemImage="2204" />
+		<item name="Honey Dispenser" foundIn="Chest" itemImage="2204" />
 		<item name="Penguin" itemImage="2205" />
 		<item name="Penguin Cage" itemImage="2206" />
 		<item name="Worm Cage" itemImage="2207" />
@@ -3489,7 +3489,7 @@
 		<item name="Paint Sprayer" itemImage="2216" />
 		<item name="Portable Cement Mixer" itemImage="2217" />
 		<item name="Beetle Husk" itemImage="2218" />
-		<item name="Celestial Magnet" itemImage="2219" />
+		<item name="Celestial Magnet" foundIn="Chest" itemImage="2219" />
 		<item name="Celestial Emblem" itemImage="2220" />
 		<item name="Celestial Cuffs" itemImage="2221" />
 		<item name="Peddler's Hat" itemImage="2222" />
@@ -3562,7 +3562,7 @@
 		<item name="Wood Fishing Pole" itemImage="2289" />
 		<item name="Bass" itemImage="2290" />
 		<item name="Reinforced Fishing Pole" itemImage="2291" />
-		<item name="Fiberglass Fishing Pole" itemImage="2292" />
+		<item name="Fiberglass Fishing Pole" foundIn="Chest" itemImage="2292" />
 		<item name="Fisher of Souls" itemImage="2293" />
 		<item name="Golden Fishing Rod" itemImage="2294" />
 		<item name="Mechanic's Rod" itemImage="2295" />
@@ -3592,14 +3592,14 @@
 		<item name="Hemopiranha" itemImage="2319" />
 		<item name="Rockfish" itemImage="2320" />
 		<item name="Stinkfish" itemImage="2321" />
-		<item name="Mining Potion" itemImage="2322" />
-		<item name="Heartreach Potion" itemImage="2323" />
+		<item name="Mining Potion" foundIn="Chest" itemImage="2322" />
+		<item name="Heartreach Potion" foundIn="Chest" itemImage="2323" />
 		<item name="Calming Potion" itemImage="2324" />
-		<item name="Builder Potion" itemImage="2325" />
-		<item name="Titan Potion" itemImage="2326" />
+		<item name="Builder Potion" foundIn="Chest" itemImage="2325" />
+		<item name="Titan Potion" foundIn="Chest" itemImage="2326" />
 		<item name="Flipper Potion" itemImage="2327" />
 		<item name="Summoning Potion" itemImage="2328" />
-		<item name="Dangersense Potion" itemImage="2329" />
+		<item name="Dangersense Potion" foundIn="Chest" itemImage="2329" />
 		<item name="Purple Clubberfish" itemImage="2330" />
 		<item name="Obsidian Swordfish" itemImage="2331" />
 		<item name="Swordfish" itemImage="2332" />
@@ -3614,13 +3614,13 @@
 		<item name="Sawtooth Shark" itemImage="2342" />
 		<item name="Minecart" itemImage="2343" />
 		<item name="Ammo Reservation Potion" itemImage="2344" />
-		<item name="Lifeforce Potion" itemImage="2345" />
+		<item name="Lifeforce Potion" foundIn="Chest" itemImage="2345" />
 		<item name="Endurance Potion" itemImage="2346" />
 		<item name="Rage Potion" itemImage="2347" />
-		<item name="Inferno Potion" itemImage="2348" />
+		<item name="Inferno Potion" foundIn="Chest" itemImage="2348" />
 		<item name="Wrath Potion" itemImage="2349" />
-		<item name="Recall Potion" itemImage="2350" />
-		<item name="Teleportation Potion" itemImage="2351" />
+		<item name="Recall Potion" foundIn="Chest" itemImage="2350" />
+		<item name="Teleportation Potion" foundIn="Chest" itemImage="2351" />
 		<item name="Love Potion" itemImage="2352" />
 		<item name="Stink Potion" itemImage="2353" />
 		<item name="Fishing Potion" itemImage="2354" />
@@ -3892,7 +3892,7 @@
 		<item name="Spooky Chest" itemImage="2620" />
 		<item name="Tempest Staff" itemImage="2621" />
 		<item name="Razorblade Typhoon" itemImage="2622" />
-		<item name="Bubble Gun" itemImage="2623" />
+		<item name="Bubble Gun" foundIn="Chest" itemImage="2623" />
 		<item name="Tsunami" itemImage="2624" />
 		<item name="Seashell" itemImage="2625" />
 		<item name="Starfish" itemImage="2626" />
@@ -4035,8 +4035,8 @@
 		<item name="Solar Flare Helmet" itemImage="2763" />
 		<item name="Solar Flare Breastplate" itemImage="2764" />
 		<item name="Solar Flare Leggings" itemImage="2765" />
-		<item name="Solar Tablet Fragment" itemImage="2766" />
-		<item name="Solar Tablet" itemImage="2767" />
+		<item name="Solar Tablet Fragment" foundIn="Chest" itemImage="2766" />
+		<item name="Solar Tablet" foundIn="Chest" itemImage="2767" />
 		<item name="Drill Containment Unit" itemImage="2768" />
 		<item name="Cosmic Car Key" itemImage="2769" />
 		<item name="Mothron Wings" itemImage="2770" />
@@ -4275,9 +4275,9 @@
 		<item name="Clinger Staff" itemImage="3014" />
 		<item name="Putrid Scent" itemImage="3015" />
 		<item name="Flesh Knuckles" itemImage="3016" />
-		<item name="Flower Boots" itemImage="3017" />
+		<item name="Flower Boots" foundIn="Chest" itemImage="3017" />
 		<item name="Seedler" itemImage="3018" />
-		<item name="Hellwing Bow" itemImage="3019" />
+		<item name="Hellwing Bow" foundIn="Chest" itemImage="3019" />
 		<item name="Tendon Hook" itemImage="3020" />
 		<item name="Thorn Hook" itemImage="3021" />
 		<item name="Illuminant Hook" itemImage="3022" />
@@ -4326,8 +4326,8 @@
 		<item name="Star Wrath" itemImage="3065" />
 		<item name="Smooth Marble Block" itemImage="3066" />
 		<item name="Hellstone Brick Wall" itemImage="3067" />
-		<item name="Guide to Plant Fiber Cordage" itemImage="3068" />
-		<item name="Wand of Sparking" itemImage="3069" />
+		<item name="Guide to Plant Fiber Cordage" foundIn="Chest" itemImage="3068" />
+		<item name="Wand of Sparking" foundIn="Chest" itemImage="3069" />
 		<item name="Gold Bird Cage" itemImage="3070" />
 		<item name="Gold Bunny Cage" itemImage="3071" />
 		<item name="Gold Butterfly Jar" itemImage="3072" />
@@ -4342,7 +4342,7 @@
 		<item name="Marble Block" itemImage="3081" />
 		<item name="Marble Wall" itemImage="3082" />
 		<item name="Smooth Marble Wall" itemImage="3083" />
-		<item name="Radar" itemImage="3084" />
+		<item name="Radar" foundIn="Chest" itemImage="3084" />
 		<item name="Golden Lock Box" itemImage="3085" />
 		<item name="Granite Block" itemImage="3086" />
 		<item name="Smooth Granite Block" itemImage="3087" />
@@ -4351,7 +4351,7 @@
 		<item name="Royal Gel" itemImage="3090" />
 		<item name="Key of Night" itemImage="3091" />
 		<item name="Key of Light" itemImage="3092" />
-		<item name="Herb Bag" itemImage="3093" />
+		<item name="Herb Bag" foundIn="Chest" itemImage="3093" />
 		<item name="Javelin" itemImage="3094" />
 		<item name="Tally Counter" itemImage="3095" />
 		<item name="Sextant" itemImage="3096" />
@@ -4457,7 +4457,7 @@
 		<item name="Bomb Fish" itemImage="3196" />
 		<item name="Frost Daggerfish" itemImage="3197" />
 		<item name="Sharpening Station" itemImage="3198" />
-		<item name="Ice Mirror" itemImage="3199" />
+		<item name="Ice Mirror" foundIn="Chest" itemImage="3199" />
 		<item name="Sailfish Boots" itemImage="3200" />
 		<item name="Tsunami in a Bottle" itemImage="3201" />
 		<item name="Target Dummy" itemImage="3202" />
@@ -4574,7 +4574,7 @@
 		<item name="Yellow Counterweight" itemImage="3314" />
 		<item name="Format:C" itemImage="3315" />
 		<item name="Gradient" itemImage="3316" />
-		<item name="Valor" itemImage="3317" />
+		<item name="Valor" foundIn="Chest" itemImage="3317" />
 		<item name="Treasure Bag (King Slime)" itemImage="3318" />
 		<item name="Treasure Bag (Eye of Cthulhu)" itemImage="3319" />
 		<item name="Treasure Bag (Eater of Worlds)" itemImage="3320" />
@@ -4617,8 +4617,8 @@
 		<item name="Lunatic Cultist Trophy" itemImage="3357" />
 		<item name="Martian Saucer Trophy" itemImage="3358" />
 		<item name="Flying Dutchman Trophy" itemImage="3359" />
-		<item name="Living Mahogany Wand" itemImage="3360" />
-		<item name="Rich Mahogany Leaf Wand" itemImage="3361" />
+		<item name="Living Mahogany Wand" foundIn="Chest" itemImage="3360" />
+		<item name="Rich Mahogany Leaf Wand" foundIn="Chest" itemImage="3361" />
 		<item name="Fallen Tuxedo Shirt" itemImage="3362" />
 		<item name="Fallen Tuxedo Pants" itemImage="3363" />
 		<item name="Fireplace" itemImage="3364" />
@@ -5249,17 +5249,17 @@
 		<item name="Crimstone Brick Wall" itemImage="4052" />
 		<item name="Smooth Sandstone Wall" itemImage="4053" />
 		<item name="Blood Moon Monolith" itemImage="4054" />
-		<item name="Dunerider Boots" itemImage="4055" />
-		<item name="Ancient Chisel" itemImage="4056" />
+		<item name="Dunerider Boots" foundIn="Chest" itemImage="4055" />
+		<item name="Ancient Chisel" foundIn="Chest" itemImage="4056" />
 		<item name="Rain Song" itemImage="4057" />
 		<item name="Fossil Pickaxe" itemImage="4059" />
 		<item name="Super Star Shooter" itemImage="4060" />
-		<item name="Storm Spear" itemImage="4061" />
-		<item name="Thunder Zapper" itemImage="4062" />
+		<item name="Storm Spear" foundIn="Chest" itemImage="4061" />
+		<item name="Thunder Zapper" foundIn="Chest" itemImage="4062" />
 		<item name="Drum Set" itemImage="4063" />
 		<item name="Picnic Table" itemImage="4064" />
 		<item name="Fancy Picnic Table" itemImage="4065" />
-		<item name="Desert Minecart" itemImage="4066" />
+		<item name="Desert Minecart" foundIn="Chest" itemImage="4066" />
 		<item name="Minecarp" itemImage="4067" />
 		<item name="Pink Fairy" itemImage="4068" />
 		<item name="Green Fairy" itemImage="4069" />
@@ -5454,8 +5454,8 @@
 		<item name="Orange Phasesaber" itemImage="4259" />
 		<item name="Orange Stained Glass" itemImage="4260" />
 		<item name="Orange Pressure Plate" itemImage="4261" />
-		<item name="Snake Charmer's Flute" itemImage="4262" />
-		<item name="Magic Conch" itemImage="4263" />
+		<item name="Snake Charmer's Flute" foundIn="Chest" itemImage="4262" />
+		<item name="Magic Conch" foundIn="Chest" itemImage="4263" />
 		<item name="Golf Cart Keys" itemImage="4264" />
 		<item name="Golf Chest" itemImage="4265" />
 		<item name="Trapped Golf Chest" itemImage="4266" />
@@ -5468,12 +5468,12 @@
 		<item name="Vampire Frog Staff" itemImage="4273" />
 		<item name="Gold Goldfish" itemImage="4274" />
 		<item name="Gold Fish Bowl" itemImage="4275" />
-		<item name="Bast Statue" itemImage="4276" />
+		<item name="Bast Statue" foundIn="Chest" itemImage="4276" />
 		<item name="Gold Starry Block" itemImage="4277" />
 		<item name="Blue Starry Block" itemImage="4278" />
 		<item name="Gold Starry Wall" itemImage="4279" />
 		<item name="Blue Starry Wall" itemImage="4280" />
-		<item name="Finch Staff" itemImage="4281" />
+		<item name="Finch Staff" foundIn="Chest" itemImage="4281" />
 		<item name="Apricot" itemImage="4282" />
 		<item name="Banana" itemImage="4283" />
 		<item name="Blackcurrant" itemImage="4284" />
@@ -5533,12 +5533,12 @@
 		<item name="Red Dragonfly" itemImage="4338" />
 		<item name="Yellow Dragonfly" itemImage="4339" />
 		<item name="Gold Dragonfly" itemImage="4340" />
-		<item name="Step Stool" itemImage="4341" />
+		<item name="Step Stool" foundIn="Chest" itemImage="4341" />
 		<item name="Dragonfly Statue" itemImage="4342" />
 		<item name="Paper Airplane" itemImage="4343" />
 		<item name="White Paper Airplane" itemImage="4344" />
-		<item name="Can Of Worms" itemImage="4345" />
-		<item name="Encumbering Stone" itemImage="4346" />
+		<item name="Can Of Worms" foundIn="Chest" itemImage="4345" />
+		<item name="Encumbering Stone" foundIn="Chest" itemImage="4346" />
 		<item name="Gray Zapinator" itemImage="4347" />
 		<item name="Orange Zapinator" itemImage="4348" />
 		<item name="Green Moss" itemImage="4349" />
@@ -5596,7 +5596,7 @@
 		<item name="Flounder" itemImage="4401" />
 		<item name="Rock Lobster" itemImage="4402" />
 		<item name="Lobster Tail" itemImage="4403" />
-		<item name="Inner Tube" itemImage="4404" />
+		<item name="Inner Tube" foundIn="Chest" itemImage="4404" />
 		<item name="Frozen Crate" itemImage="4405" />
 		<item name="Boreal Crate" itemImage="4406" />
 		<item name="Oasis Crate" itemImage="4407" />
@@ -5617,11 +5617,11 @@
 		<item name="Grate" itemImage="4422" />
 		<item name="Scarab Bomb" itemImage="4423" />
 		<item name="Wrought Iron Fence" itemImage="4424" />
-		<item name="Shark Bait" itemImage="4425" />
-		<item name="Bee Minecart" itemImage="4426" />
-		<item name="Ladybug Minecart" itemImage="4427" />
+		<item name="Shark Bait" foundIn="Chest" itemImage="4425" />
+		<item name="Bee Minecart" foundIn="Chest" itemImage="4426" />
+		<item name="Ladybug Minecart" foundIn="Chest" itemImage="4427" />
 		<item name="Pigron Minecart" itemImage="4428" />
-		<item name="Sunflower Minecart" itemImage="4429" />
+		<item name="Sunflower Minecart" foundIn="Chest" itemImage="4429" />
 		<item name="Potted Forest Cedar" itemImage="4430" />
 		<item name="Potted Jungle Cedar" itemImage="4431" />
 		<item name="Potted Hallow Cedar" itemImage="4432" />
@@ -5635,14 +5635,14 @@
 		<item name="Potted Jungle Bamboo" itemImage="4440" />
 		<item name="Potted Hallow Bamboo" itemImage="4441" />
 		<item name="Scarab Fishing Rod" itemImage="4442" />
-		<item name="Demonic Hellcart" itemImage="4443" />
+		<item name="Demonic Hellcart" foundIn="Chest" itemImage="4443" />
 		<item name="Witch's Broom" itemImage="4444" />
 		<item name="Cluster Rocket I" itemImage="4445" />
 		<item name="Cluster Rocket II" itemImage="4446" />
 		<item name="Wet Rocket" itemImage="4447" />
 		<item name="Lava Rocket" itemImage="4448" />
 		<item name="Honey Rocket" itemImage="4449" />
-		<item name="Shroom Minecart" itemImage="4450" />
+		<item name="Shroom Minecart" foundIn="Chest" itemImage="4450" />
 		<item name="Amethyst Minecart" itemImage="4451" />
 		<item name="Topaz Minecart" itemImage="4452" />
 		<item name="Sapphire Minecart" itemImage="4453" />
@@ -5652,7 +5652,7 @@
 		<item name="Mini Nuke I" itemImage="4457" />
 		<item name="Mini Nuke II" itemImage="4458" />
 		<item name="Dry Rocket" itemImage="4459" />
-		<item name="Sandcastle Bucket" itemImage="4460" />
+		<item name="Sandcastle Bucket" foundIn="Chest" itemImage="4460" />
 		<item name="Turtle Cage" itemImage="4461" />
 		<item name="Jungle Turtle Cage" itemImage="4462" />
 		<item name="Gladius" itemImage="4463" />
@@ -5743,7 +5743,7 @@
 		<item name="Large Bamboo Wall" itemImage="4548" />
 		<item name="Demon Horns" itemImage="4549" />
 		<item name="Bamboo Leaf" itemImage="4550" />
-		<item name="Slice of Hell Cake" itemImage="4551" />
+		<item name="Slice of Hell Cake" foundIn="Chest" itemImage="4551" />
 		<item name="Fog Machine" itemImage="4552" />
 		<item name="Plasma Lamp" itemImage="4553" />
 		<item name="Marble Column" itemImage="4554" />
@@ -5799,7 +5799,7 @@
 		<item name="Exotic Chew Toy" itemImage="4604" />
 		<item name="Bedazzled Nectar" itemImage="4605" />
 		<item name="Music Box (Jungle Night)" itemImage="4606" />
-		<item name="Desert Tiger Staff" itemImage="4607" />
+		<item name="Desert Tiger Staff" foundIn="Chest" itemImage="4607" />
 		<item name="Chum Bucket" itemImage="4608" />
 		<item name="Garden Gnome" itemImage="4609" />
 		<item name="Bone Serpent Kite" itemImage="4610" />
@@ -5928,7 +5928,7 @@
 		<item name="Ghostar's Tights" itemImage="4734" />
 		<item name="Ball O' Fuse Wire" itemImage="4735" />
 		<item name="Full Moon Squeaky Toy" itemImage="4736" />
-		<item name="Ornate Shadow Key" itemImage="4737" />
+		<item name="Ornate Shadow Key" foundIn="Chest" itemImage="4737" />
 		<item name="Dr. Man Fly Mask" itemImage="4738" />
 		<item name="Dr. Man Fly's Lab Coat" itemImage="4739" />
 		<item name="Butcher Mask" itemImage="4740" />
@@ -6061,7 +6061,7 @@
 		<item name="Hanging Brazier" itemImage="4867" />
 		<item name="Mini Volcano" itemImage="4868" />
 		<item name="Large Volcano" itemImage="4869" />
-		<item name="Potion of Return" itemImage="4870" />
+		<item name="Potion of Return" foundIn="Chest" itemImage="4870" />
 		<item name="Sakura Sapling" itemImage="4871" />
 		<item name="Lava Absorbant Sponge" itemImage="4872" />
 		<item name="Hallowed Hood" itemImage="4873" />
@@ -6106,7 +6106,7 @@
 		<item name="Firecracker" itemImage="4912" />
 		<item name="Snapthorn" itemImage="4913" />
 		<item name="Kaleidoscope" itemImage="4914" />
-		<item name="Tungsten Bullet" itemImage="4915" />
+		<item name="Tungsten Bullet" foundIn="Chest" itemImage="4915" />
 		<item name="Hallow Pylon" itemImage="4916" />
 		<item name="Cavern Pylon" itemImage="4917" />
 		<item name="Ocean Pylon" itemImage="4918" />
@@ -6169,7 +6169,7 @@
 		<item name="Hallowed Mimic Banner" itemImage="4975" />
 		<item name="Moss Hornet Banner" itemImage="4976" />
 		<item name="Wandering Eye Banner" itemImage="4977" />
-		<item name="Fledgling Wings" itemImage="4978" />
+		<item name="Fledgling Wings" foundIn="Chest" itemImage="4978" />
 		<item name="Music Box (Queen Slime)" itemImage="4979" />
 		<item name="Hook of Dissonance" itemImage="4980" />
 		<item name="Gelatinous Pillion" itemImage="4981" />
@@ -6198,11 +6198,11 @@
 		<item name="Badger's Hat" itemImage="5004" />
 		<item name="Terraprisma" itemImage="5005" />
 		<item name="Music Box (Underground Desert)" itemImage="5006" />
-		<item name="Dead Man's Sweater" itemImage="5007" />
+		<item name="Dead Man's Sweater" foundIn="Chest" itemImage="5007" />
 		<item name="Teapot" itemImage="5008" />
 		<item name="Teacup" itemImage="5009" />
-		<item name="Treasure Magnet" itemImage="5010" />
-		<item name="Mace" itemImage="5011" />
+		<item name="Treasure Magnet" foundIn="Chest" itemImage="5010" />
+		<item name="Mace" foundIn="Chest" itemImage="5011" />
 		<item name="Flaming Mace" itemImage="5012" />
 		<item name="ItemName.SleepingIcon" itemImage="5013" />
 		<item name="Otherworldly Music Box (Rain)" itemImage="5014" />
@@ -6311,7 +6311,7 @@
 		<item name="Pew-matic Horn" itemImage="5117" />
 		<item name="Weather Pain" itemImage="5118" />
 		<item name="Houndius Shootius" itemImage="5119" />
-		<item name="Deer Thing" itemImage="5120" />
+		<item name="Deer Thing" foundIn="Chest" itemImage="5120" />
 		<item name="The Gentleman Scientist" itemImage="5121" />
 		<item name="The Firestarter" itemImage="5122" />
 		<item name="The Bereaved" itemImage="5123" />
@@ -6417,7 +6417,7 @@
 		<item name="Requiem" itemImage="5223" />
 		<item name="Cat Sword" itemImage="5224" />
 		<item name="Kargoh's Summon" itemImage="5225" />
-		<item name="High Pitch" itemImage="5226" />
+		<item name="High Pitch" foundIn="Chest" itemImage="5226" />
 		<item name="A Machine for Terrarians" itemImage="5227" />
 		<item name="Terra Blade Chronicles" itemImage="5228" />
 		<item name="Benny Warhol" itemImage="5229" />
@@ -6425,7 +6425,7 @@
 		<item name="My Son" itemImage="5231" />
 		<item name="Duality" itemImage="5232" />
 		<item name="Parsec Pals" itemImage="5233" />
-		<item name="Remnants of Devotion" itemImage="5234" />
+		<item name="Remnants of Devotion" foundIn="Chest" itemImage="5234" />
 		<item name="Not So Lost In Paradise" itemImage="5235" />
 		<item name="Ocular Resonance" itemImage="5236" />
 		<item name="Wings of Evil" itemImage="5237" />
@@ -6445,11 +6445,11 @@
 		<item name="Thunderbolt" itemImage="5251" />
 		<item name="Crustography" itemImage="5252" />
 		<item name="The Werewolf" itemImage="5253" />
-		<item name="Blessing from the Heavens" itemImage="5254" />
-		<item name="Love is in the Trash Slot" itemImage="5255" />
+		<item name="Blessing from the Heavens" foundIn="Chest" itemImage="5254" />
+		<item name="Love is in the Trash Slot" foundIn="Chest" itemImage="5255" />
 		<item name="Fangs" itemImage="5256" />
 		<item name="Hail to the King" itemImage="5257" />
-		<item name="See The World For What It Is" itemImage="5258" />
+		<item name="See The World For What It Is" foundIn="Chest" itemImage="5258" />
 		<item name="What Lurks Below" itemImage="5259" />
 		<item name="This Is Getting Out Of Hand" itemImage="5260" />
 		<item name="Buddies" itemImage="5261" />
@@ -6579,7 +6579,7 @@
 		<item name="Dizzy's Rare Gecko Chester" itemImage="5385" />
 		<item name="Raynbro's Hoodie" itemImage="5386" />
 		<item name="Raynbro's Pants" itemImage="5387" />
-		<item name="Eye of the Sun" itemImage="5388" />
+		<item name="Eye of the Sun" foundIn="Chest" itemImage="5388" />
 		<item name="Cheesy Pizza Poster" itemImage="5389" />
 		<item name="Raynbro's Hood" itemImage="5390" />
 		<item name="Uncumbering Stone" itemImage="5391" />
@@ -6656,7 +6656,7 @@
 		<item name="Flint" itemImage="5462" />
 		<item name="Barnacle Staff" itemImage="5463" />
 		<item name="Mitey-Titey" itemImage="5464" />
-		<item name="Ram Rune" itemImage="5465" />
+		<item name="Ram Rune" foundIn="Chest" itemImage="5465" />
 		<item name="Swarm Grenade" itemImage="5466" />
 		<item name="Replica Demon Altar" itemImage="5467" />
 		<item name="Replica Crimson Altar" itemImage="5468" />
@@ -6674,8 +6674,8 @@
 		<item name="Portable Kiln" itemImage="5481" />
 		<item name="Alchemy Flask" itemImage="5482" />
 		<item name="Queen of Bees" itemImage="5483" />
-		<item name="Cow Bell" itemImage="5484" />
-		<item name="Chicken Charm" itemImage="5485" />
+		<item name="Cow Bell" foundIn="Chest" itemImage="5484" />
+		<item name="Chicken Charm" foundIn="Chest" itemImage="5485" />
 		<item name="The Sea of Silence" itemImage="5486" />
 		<item name="Heroes From Another World" itemImage="5487" />
 		<item name="Crystallize" itemImage="5488" />
@@ -6689,23 +6689,23 @@
 		<item name="Jungle Juice" itemImage="5496" />
 		<item name="Pink Banner" itemImage="5497" />
 		<item name="White Banner" itemImage="5498" />
-		<item name="Froggy Neckband" itemImage="5499" />
-		<item name="Goat's Tuft" itemImage="5500" />
-		<item name="Old Companion Locket" itemImage="5501" />
-		<item name="Cat Chime" itemImage="5502" />
-		<item name="Dog Collar" itemImage="5503" />
-		<item name="Turkey Wattle Necklace" itemImage="5504" />
-		<item name="Mean Goblin's Spikes" itemImage="5505" />
-		<item name="Crow's Beak" itemImage="5506" />
-		<item name="Balloony Beads" itemImage="5507" />
-		<item name="Grim Old Barb" itemImage="5508" />
-		<item name="Vampire Pendant" itemImage="5509" />
+		<item name="Froggy Neckband" foundIn="Chest" itemImage="5499" />
+		<item name="Goat's Tuft" foundIn="Chest" itemImage="5500" />
+		<item name="Old Companion Locket" foundIn="Chest" itemImage="5501" />
+		<item name="Cat Chime" foundIn="Chest" itemImage="5502" />
+		<item name="Dog Collar" foundIn="Chest" itemImage="5503" />
+		<item name="Turkey Wattle Necklace" foundIn="Chest" itemImage="5504" />
+		<item name="Mean Goblin's Spikes" foundIn="Chest" itemImage="5505" />
+		<item name="Crow's Beak" foundIn="Chest" itemImage="5506" />
+		<item name="Balloony Beads" foundIn="Chest" itemImage="5507" />
+		<item name="Grim Old Barb" foundIn="Chest" itemImage="5508" />
+		<item name="Vampire Pendant" foundIn="Chest" itemImage="5509" />
 		<item name="Slasher's Mysterious Skull" itemImage="5510" />
 		<item name="Pufferfish" itemImage="5511" />
 		<item name="Pufferfish Cage" itemImage="5512" />
 		<item name="Puffer Shrimp" itemImage="5513" />
 		<item name="Rainbow Boulder" itemImage="5514" />
-		<item name="Moon Lord Torso" itemImage="5515" />
+		<item name="Moon Lord Torso" foundIn="Chest" itemImage="5515" />
 		<item name="Poo Boulder" itemImage="5516" />
 		<item name="Faecorn" itemImage="5517" />
 		<item name="Infused Fertilizer" itemImage="5518" />
@@ -6715,16 +6715,16 @@
 		<item name="Ghoulder" itemImage="5522" />
 		<item name="Friendly Boulder" itemImage="5523" />
 		<item name="Chlorophyte Visor" itemImage="5524" />
-		<item name="Cursed Piper Flute" itemImage="5525" />
+		<item name="Cursed Piper Flute" foundIn="Chest" itemImage="5525" />
 		<item name="Flairon" itemImage="5526" />
 		<item name="Of Sea and Dreams" itemImage="5527" />
-		<item name="The Runic Pixie" itemImage="5528" />
+		<item name="The Runic Pixie" foundIn="Chest" itemImage="5528" />
 		<item name="Banner of the Beast" itemImage="5529" />
 		<item name="Stickman vs Terr Terr" itemImage="5530" />
 		<item name="Cozy Window" itemImage="5531" />
 		<item name="Demon Altar" itemImage="5532" />
 		<item name="Crimson Altar" itemImage="5533" />
-		<item name="Fairy Choker" itemImage="5534" />
+		<item name="Fairy Choker" foundIn="Chest" itemImage="5534" />
 		<item name="Pink Phaseblade" itemImage="5535" />
 		<item name="Pink Phasesaber" itemImage="5536" />
 		<item name="Blackened Fish" itemImage="5537" />
@@ -6819,7 +6819,7 @@
 		<item name="Chippy's Greaves" itemImage="5626" />
 		<item name="Chippy's Cloak" itemImage="5627" />
 		<item name="Chippy's Headband" itemImage="5628" />
-		<item name="Acorn Slingshot" itemImage="5629" />
+		<item name="Acorn Slingshot" foundIn="Chest" itemImage="5629" />
 		<item name="r/Terraria 2023" itemImage="5630" />
 		<item name="Bould and Bash" itemImage="5631" />
 		<item name="Dark Forebodings" itemImage="5632" />
@@ -6833,7 +6833,7 @@
 		<item name="Green Roller Skates" itemImage="5640" />
 		<item name="Classic Roller Skates" itemImage="5641" />
 		<item name="Party Roller Skates" itemImage="5642" />
-		<item name="Rainbow Glowstick" itemImage="5643" />
+		<item name="Rainbow Glowstick" foundIn="Chest" itemImage="5643" />
 		<item name="Scrying Orb" itemImage="5644" />
 		<item name="Rock Candy" itemImage="5645" />
 		<item name="Blue Bikini Top" itemImage="5646" />
@@ -7341,10 +7341,10 @@
 		<item name="Trusty Chillet" itemImage="6150" />
 		<item name="Trusty Chillet Ignis" itemImage="6151" />
 		<item name="Daybloom Staff" itemImage="6152" />
-		<item name="Glacier Fang" itemImage="6153" />
+		<item name="Glacier Fang" foundIn="Chest" itemImage="6153" />
 		<item name="Mystic Bloom" itemImage="6154" />
 		<item name="Lightning Strike" itemImage="6155" />
-		<item name="Silver Bracer" itemImage="6156" />
+		<item name="Silver Bracer" foundIn="Chest" itemImage="6156" />
 		<item name="Snake Band" itemImage="6157" />
 		<item name="Mobius Strip" itemImage="6158" />
 		<item name="Wicked Armlet" itemImage="6159" />
@@ -7353,7 +7353,7 @@
 		<item name="Ouroboros Ring" itemImage="6162" />
 		<item name="Twilight Grasp" itemImage="6163" />
 		<item name="Ruinous Staff" itemImage="6164" />
-		<item name="Poison Barb" itemImage="6165" />
+		<item name="Poison Barb" foundIn="Chest" itemImage="6165" />
 		<item name="Harpy Charm" itemImage="6166" />
 		<item name="Snapping Stone" itemImage="6167" />
 		<item name="Chaos Cylinder" itemImage="6168" />

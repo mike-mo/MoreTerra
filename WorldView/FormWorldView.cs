@@ -46,6 +46,8 @@ namespace MoreTerra
 		// We use this to see if something new got added to the item list when we are done
 		// drawing/loading information.
 		private Int32 filterCount;
+		// The PNG the current render writes; set on the UI thread before the worker starts.
+		private String renderOutputPath;
 
 		// We'll use this to refilter the list on the World Information page if we've
 		// changed what's in the filter since we switched tabs.
@@ -513,6 +515,7 @@ namespace MoreTerra
 				{
 					textBoxOutputFile.Text += ".png";
 				}
+				renderOutputPath = textBoxOutputFile.Text;
 
 				mapperWorker = new BackgroundWorker();
 				progForm = new FormProgressDialog("Draw World", false, mapperWorker);
@@ -532,6 +535,7 @@ namespace MoreTerra
 		private void worker_GenerateMap(object sender, DoWorkEventArgs e)
 		{
 			BackgroundWorker bw = (BackgroundWorker)sender;
+			Boolean openRenderedImage = false;
 
 			tmrMapperProgress.Start();
 
@@ -557,12 +561,13 @@ namespace MoreTerra
 			{
 			//    pictureBox.BackgroundImageLayout = ImageLayout.
 				 
-				pictureBox.Image = mapper.CreatePreviewPNG(textBoxOutputFile.Text, bw);
+				Bitmap rendered = mapper.CreatePreviewPNG(renderOutputPath, bw);
+				pictureBox.Image = rendered;
 				pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
 			  //  pictureBox.Update();
-								   
-				if (SettingsManager.Instance.OpenImage)
-					System.Diagnostics.Process.Start(textBoxOutputFile.Text);
+
+				// Opened after the render succeeded, outside the render error handling below.
+				openRenderedImage = SettingsManager.Instance.OpenImage && rendered != null;
 			}
 
 			tmrMapperProgress.Stop();
@@ -579,6 +584,14 @@ namespace MoreTerra
 				return;
 			}
 #endif
+
+			String launchError;
+			if (openRenderedImage && !ShellLauncher.TryOpenImage(renderOutputPath, out launchError))
+			{
+				FormWorldView.MessageBoxShow("The map was saved to " + Path.GetFullPath(renderOutputPath) +
+					", but Windows could not open it." + Environment.NewLine + Environment.NewLine + launchError,
+					"Couldn't open the map image", MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1);
+			}
 		}
 
 		private void tmrMapperProgress_Tick(object sender, EventArgs e)
@@ -857,7 +870,10 @@ namespace MoreTerra
 
 		private void buttonCustomResources_Click(object sender, EventArgs e)
 		{
-			System.Diagnostics.Process.Start(Global.ApplicationResourceDirectory);
+			String error;
+			if (!ShellLauncher.TryOpenFolder(Global.ApplicationResourceDirectory, out error))
+				MessageBox.Show("Couldn't open the custom marker folder." + Environment.NewLine + Environment.NewLine + error,
+					"Couldn't open folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 		}
 
 		private void checkBoxShowChestTypes_CheckedChanged(object sender, EventArgs e)
@@ -1710,105 +1726,36 @@ namespace MoreTerra
 			}
 		}
 
-		private void SaveChestsAsCSV(String textFile)
+		private List<Chest> ChestsForExport()
 		{
 			List<Chest> chests;
-			String chestType;
-			StreamWriter writer = null;
-			FileStream stream;
-
-			try
-			{
-			stream = new FileStream(textFile, FileMode.Create, FileAccess.Write);
-			writer = new StreamWriter(stream);
 
 			if (SettingsManager.Instance.FilterChests)
-			{
 				chests = applyChestFilter(this.mapper.Chests);
-			}
 			else
-			{
 				chests = this.mapper.Chests;
-			}
 
 			if (radioButtonSortByX.Checked == true)
-			{
 				chests.Sort(new ChestListComparerX());
-			}
 			else if (radioButtonSortByY.Checked == true)
-			{
 				chests.Sort(new ChestListComparerY());
-			}
 
-			String header = "Chest Type, X Coordinate, Y Coordinate";
+			return chests;
+		}
 
-			for (Int32 i = 0; i < Global.ChestMaxItems; i++)
-				header += String.Format(", Item {0} Count, Item {0} Name", i + 1);
-
-			writer.WriteLine(header);
-
-			foreach (Chest c in chests)
+		private void SaveChestsAsCSV(String textFile)
+		{
+			try
 			{
-				switch (c.Type)
+				List<Chest> chests = ChestsForExport();
+				using (StreamWriter writer = new StreamWriter(textFile, false, new System.Text.UTF8Encoding(false)))
 				{
-					case ChestType.GoldChest:
-						chestType = "Gold Chest";
-						break;
-					case ChestType.LockedGoldChest:
-						chestType = "Gold Chest (Locked)";
-						break;
-					case ChestType.ShadowChest:
-						chestType = "Shadow Chest";
-						break;
-					case ChestType.LockedShadowChest:
-						chestType = "Shadow Chest (Locked)";
-						break;
-					case ChestType.Barrel:
-						chestType = "Barrel";
-						break;
-					case ChestType.TrashCan:
-						chestType = "Trash Can";
-						break;
-					case ChestType.Chest:
-					default:
-						chestType = "Chest";
-						break;
+					ChestExport.WriteCsv(writer, chests);
 				}
-
-				if (c.Items.Count == 0)
-					chestType = "Empty " + chestType;
-
-				writer.Write(String.Format("{0}, {1}, {2}", chestType, c.Coordinates.X, c.Coordinates.Y));
-
-				List<Item>.Enumerator itemEnum = c.Items.GetEnumerator();
-				itemEnum.MoveNext();
-				Item i = itemEnum.Current;
-
-				for (Int32 j = 0; j < Global.ChestMaxItems; j++)
-				{
-					if (i == null || i.Id != j)
-					{
-						writer.Write(", , ");
-					}
-					else
-					{
-						writer.Write(String.Format(", {0}, {1}", i.Count, i.Name));
-						itemEnum.MoveNext();
-						i = itemEnum.Current;
-					}
-				}
-
-				writer.Write(Environment.NewLine);
-			}
-
-			writer.Close();
-			MessageBox.Show("Chests saved to " + Path.GetFileName(textFile));
+				MessageBox.Show("Chests saved to " + Path.GetFileName(textFile));
 			}
 			catch (IOException e)
 			{
-				if (writer != null)
-					writer.Close();
-
 				MessageBox.Show(e.Message,
 								 "Error writing to Textfile", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
@@ -1819,88 +1766,17 @@ namespace MoreTerra
 
 		private void SaveChestsAsXML(String textFile)
 		{
-			List<Chest> chests;
-			String chestType;
-			StreamWriter writer = null;
-			FileStream stream;
-
 			try
 			{
-			stream = new FileStream(textFile, FileMode.Create, FileAccess.Write);
-			writer = new StreamWriter(stream);
-
-			if (SettingsManager.Instance.FilterChests)
-			{
-				chests = applyChestFilter(this.mapper.Chests);
-			}
-			else
-			{
-				chests = this.mapper.Chests;
-			}
-
-			if (radioButtonSortByX.Checked == true)
-			{
-				chests.Sort(new ChestListComparerX());
-			}
-			else if (radioButtonSortByY.Checked == true)
-			{
-				chests.Sort(new ChestListComparerY());
-			}
-
-			writer.WriteLine("<?xml version=\"1.0\" encoding=\"utf-8\" ?>");
-			writer.WriteLine(String.Format("<chests worldName=\"{0}\">", worldNames[comboBoxWorldFilePath.SelectedItem.ToString()]));
-
-			foreach (Chest c in chests)
-			{
-				switch (c.Type)
+				List<Chest> chests = ChestsForExport();
+				using (FileStream stream = new FileStream(textFile, FileMode.Create, FileAccess.Write))
 				{
-					case ChestType.GoldChest:
-						chestType = "Gold Chest";
-						break;
-					case ChestType.LockedGoldChest:
-						chestType = "Gold Chest (Locked)";
-						break;
-					case ChestType.ShadowChest:
-						chestType = "Shadow Chest";
-						break;
-					case ChestType.LockedShadowChest:
-						chestType = "Shadow Chest (Locked)";
-						break;
-					case ChestType.Barrel:
-						chestType = "Barrel";
-						break;
-					case ChestType.TrashCan:
-						chestType = "Trash Can";
-						break;
-					case ChestType.Chest:
-					default:
-						chestType = "Chest";
-						break;
+					ChestExport.WriteXml(stream, worldNames[comboBoxWorldFilePath.SelectedItem.ToString()], chests);
 				}
-
-				writer.WriteLine(String.Format("  <chest type=\"{0}\" xPosition=\"{1}\" yPosition=\"{2}\"{3}",
-					chestType, c.Coordinates.X, c.Coordinates.Y,
-					(c.Items.Count == 0) ? " />" : ">"));
-
-				foreach (Item i in c.Items)
-				{
-					writer.WriteLine(String.Format("    <item id=\"{0}\" name=\"{1}\" count=\"{2}\" />",
-						i.Id, i.Name, i.Count));
-				}
-
-				if (c.Items.Count != 0)
-					writer.WriteLine("  </chest>");
-			}
-			writer.WriteLine("</chests>");
-
-			writer.Close();
-			MessageBox.Show("Chests saved to " + Path.GetFileName(textFile));
+				MessageBox.Show("Chests saved to " + Path.GetFileName(textFile));
 			}
 			catch (IOException e)
 			{
-				if (writer != null)
-					writer.Close();
-
 				MessageBox.Show(e.Message,
 								 "Error writing to Textfile", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
@@ -1913,7 +1789,11 @@ namespace MoreTerra
 		#region About tabPage functions
 		private void linkLabelHomepage_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
 		{
-			System.Diagnostics.Process.Start("https://github.com/mike-mo/MoreTerra");
+			const String homepage = "https://github.com/mike-mo/MoreTerra";
+			String error;
+			if (!ShellLauncher.TryOpen(homepage, out error))
+				MessageBox.Show("Couldn't open " + homepage + Environment.NewLine + Environment.NewLine + error,
+					"Couldn't open the homepage", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 		}
 
 		private String GetVersion()
