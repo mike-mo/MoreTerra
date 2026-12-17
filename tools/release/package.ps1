@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.4
 <#
 .SYNOPSIS
     Builds MoreTerra for Windows x64 and writes MoreTerra_Binaries.zip and SHA256SUMS.

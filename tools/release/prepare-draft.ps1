@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.4
 <#
 .SYNOPSIS
     Creates the vX.Y.Z tag and an unpublished draft release from a verified build artifact.

@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.4
 <#
     Shared release logic for MoreTerra.
 
@@ -200,10 +200,23 @@ function New-MoreTerraPackage {
 # ------------------------------------------------------------------ GitHub access
 
 # All GitHub calls go through this script block so Test-Release.ps1 can swap in a simulation.
+# With -OutFile, stdout is written to that file byte for byte (PowerShell 7.4+ keeps native
+# command bytes when redirecting to a file), which is how release assets are downloaded.
 $script:GhInvoker = {
-    param([string[]]$Arguments)
-    $output = & gh @Arguments 2>&1
-    [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = ($output | Out-String).Trim() }
+    param([string[]]$Arguments, [string]$OutFile)
+    if ($OutFile) {
+        $errFile = [IO.Path]::GetTempFileName()
+        try {
+            & gh @Arguments > $OutFile 2> $errFile
+            $code = $LASTEXITCODE
+            [pscustomobject]@{ ExitCode = $code; Output = (Get-Content -LiteralPath $errFile -Raw) }
+        }
+        finally { Remove-Item -LiteralPath $errFile -Force -ErrorAction SilentlyContinue }
+    }
+    else {
+        $output = & gh @Arguments 2>&1
+        [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = ($output | Out-String).Trim() }
+    }
 }
 
 function Set-GhInvoker {
@@ -212,26 +225,33 @@ function Set-GhInvoker {
 }
 
 function Invoke-Gh {
-    param([Parameter(Mandatory)][string[]]$Arguments)
-    $result = & $script:GhInvoker $Arguments
+    param([Parameter(Mandatory)][string[]]$Arguments, [string]$OutFile)
+    $result = & $script:GhInvoker $Arguments $OutFile
     if ($result.ExitCode -ne 0) {
         throw "gh $($Arguments -join ' ') failed (exit $($result.ExitCode)): $($result.Output)"
     }
     return $result.Output
 }
 
-function Get-TagCommit {
-    <# Returns the commit a tag points to, following annotated tag objects, or $null if there is no tag. #>
+function Get-TagInfo {
+    <#
+        Returns @{ Commit; Annotated } for a tag, or $null if there is no tag. Annotated is true only
+        for an annotated tag object with this tag name that points straight at a commit.
+    #>
     param([string]$Repo, [string]$Tag)
     $refs = @(Invoke-Gh @('api', "repos/$Repo/git/matching-refs/tags/$Tag") | ConvertFrom-Json)
     $ref = @($refs | Where-Object { $_.ref -ceq "refs/tags/$Tag" })
     if ($ref.Count -eq 0) { return $null }
     $object = $ref[0].object
-    for ($depth = 0; $object.type -eq 'tag' -and $depth -lt 8; $depth++) {
-        $object = (Invoke-Gh @('api', "repos/$Repo/git/tags/$($object.sha)") | ConvertFrom-Json).object
+    if ($object.type -eq 'commit') {
+        return [pscustomobject]@{ Commit = $object.sha; Annotated = $false }
     }
-    if ($object.type -ne 'commit') { throw "Tag $Tag points to a $($object.type), not a commit." }
-    return $object.sha
+    if ($object.type -ne 'tag') { throw "Tag $Tag points to a $($object.type), not a commit." }
+    $tagObject = Invoke-Gh @('api', "repos/$Repo/git/tags/$($object.sha)") | ConvertFrom-Json
+    if ($tagObject.object.type -ne 'commit') {
+        throw "Tag $Tag points to another $($tagObject.object.type) object, not straight to a commit."
+    }
+    return [pscustomobject]@{ Commit = $tagObject.object.sha; Annotated = ($tagObject.tag -ceq $Tag) }
 }
 
 function Get-ReleasesForTag {
@@ -248,18 +268,25 @@ function Get-Release {
 }
 
 function Get-ReleaseAssetSha256 {
-    param([string]$Repo, [string]$Tag, [string]$Name)
-    $dir = Join-Path ([IO.Path]::GetTempPath()) ("moreterra-asset-" + [Guid]::NewGuid().ToString('n'))
-    New-Item -ItemType Directory -Path $dir | Out-Null
+    <# Downloads one release asset by its ID (not by tag) and returns its SHA-256. #>
+    param([string]$Repo, [long]$AssetId)
+    $file = Join-Path ([IO.Path]::GetTempPath()) ("moreterra-asset-" + [Guid]::NewGuid().ToString('n'))
     try {
-        Invoke-Gh @('release', 'download', $Tag, '--repo', $Repo, '--pattern', $Name, '--dir', $dir) | Out-Null
-        $file = Join-Path $dir $Name
-        if (-not (Test-Path -LiteralPath $file)) { throw "Downloading $Name from the $Tag release produced no file." }
+        Invoke-Gh @('api', "repos/$Repo/releases/assets/$AssetId", '-H', 'Accept: application/octet-stream') -OutFile $file | Out-Null
+        if (-not (Test-Path -LiteralPath $file)) { throw "Downloading release asset $AssetId produced no file." }
         return Get-FileSha256 $file
     }
     finally {
-        Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
     }
+}
+
+function Send-ReleaseAsset {
+    <# Uploads one file to the release with this ID. GitHub refuses a name that already exists. #>
+    param([string]$Repo, [long]$ReleaseId, [string]$Path)
+    $name = Split-Path -Leaf $Path
+    Invoke-Gh @('api', '--method', 'POST', '-H', 'Content-Type: application/octet-stream',
+        "https://uploads.github.com/repos/$Repo/releases/$ReleaseId/assets?name=$name", '--input', $Path) | Out-Null
 }
 
 function Get-RuntimeNotes {
@@ -282,16 +309,26 @@ Download ``MoreTerra_Binaries.zip``, extract it and run ``MoreTerra.exe`` (or ``
 
 # ------------------------------------------------------------------ draft release
 
+function Assert-ReleaseTag {
+    <# The release tag must exist, be annotated and point at the built commit. #>
+    param([string]$Repo, [string]$Tag, [string]$Commit)
+    $info = Get-TagInfo -Repo $Repo -Tag $Tag
+    if ($null -eq $info) { throw "Tag $Tag no longer exists." }
+    if (-not $info.Annotated) { throw "Tag $Tag is not an annotated tag." }
+    if ($info.Commit -ne $Commit) { throw "Tag $Tag now points to $($info.Commit), not the built commit $Commit." }
+}
+
 function Get-VerifiedDraftAsset {
     <#
-        Checks that a release is still an unpublished draft for the expected tag and that every
-        file already on it is one of ours, fully uploaded and byte-identical to this build.
-        Returns the names of the files that are already there. Read only.
+        Checks that the release with this ID is still an unpublished draft for the expected tag and
+        that every file already on it is one of ours, fully uploaded and byte-identical to this
+        build (downloaded by asset ID). Returns the names of the files that are there. Read only.
     #>
     param([string]$Repo, [string]$Tag, [long]$Id, [string]$AssetDirectory)
     $release = Get-Release -Repo $Repo -Id $Id
+    if ($release.id -ne $Id) { throw "GitHub returned release $($release.id) when asked for release $Id." }
     if (-not $release.draft) { throw "Release $Tag is no longer a draft ($($release.html_url)). Published releases are never changed." }
-    if ($release.tag_name -cne $Tag) { throw "Draft release $Id now points to tag '$($release.tag_name)', expected $Tag. Nothing was uploaded." }
+    if ($release.tag_name -cne $Tag) { throw "Draft release $Id now points to tag '$($release.tag_name)', expected $Tag. Nothing more was uploaded." }
     $present = [System.Collections.Generic.List[string]]::new()
     foreach ($asset in @($release.assets)) {
         if ($asset.name -notin $script:AssetNames) {
@@ -300,7 +337,7 @@ function Get-VerifiedDraftAsset {
         if ($asset.state -ne 'uploaded') {
             throw "Asset $($asset.name) on draft $Tag is in state '$($asset.state)'. Delete that asset from the draft by hand, then run again."
         }
-        $remote = Get-ReleaseAssetSha256 -Repo $Repo -Tag $Tag -Name $asset.name
+        $remote = Get-ReleaseAssetSha256 -Repo $Repo -AssetId $asset.id
         $local = Get-FileSha256 (Join-Path $AssetDirectory $asset.name)
         if ($remote -ne $local) {
             throw "Asset $($asset.name) on draft $Tag has different bytes ($remote) than this build ($local). Assets are never replaced."
@@ -312,8 +349,14 @@ function Get-VerifiedDraftAsset {
 
 function Invoke-PrepareDraftRelease {
     <#
-        Creates (or resumes) the vX.Y.Z tag and an unpublished draft release for an already built
-        and verified package. Never publishes, moves a tag or replaces an asset.
+        Creates (or resumes) the annotated vX.Y.Z tag and an unpublished draft release for an
+        already built and verified package. Never publishes, moves a tag or replaces an asset.
+
+        GitHub has no compare-and-swap for releases, so a check and the write that follows it are
+        two separate requests. The draft, tag and files are checked again right before every
+        upload and once more at the end, which narrows the window to a single request but can't
+        close it: if someone with write access publishes or retags the draft at that moment, one
+        file can still land on it. The final check then fails the run and says so.
     #>
     param(
         [Parameter(Mandatory)][string]$Repo,
@@ -338,9 +381,14 @@ function Invoke-PrepareDraftRelease {
 
     # 1. Preflight, read only: tag, releases for the tag (drafts included) and their assets.
     #    Any conflict stops the run here, before anything is written.
-    $tagCommit = Get-TagCommit -Repo $Repo -Tag $tag
-    if ($null -ne $tagCommit -and $tagCommit -ne $Commit) {
-        throw "Tag $tag points to $tagCommit, not the built commit $Commit. Tags are never moved; raise <Version> in WorldView/MoreTerra.csproj for a new release."
+    $tagInfo = Get-TagInfo -Repo $Repo -Tag $tag
+    if ($null -ne $tagInfo) {
+        if ($tagInfo.Commit -ne $Commit) {
+            throw "Tag $tag points to $($tagInfo.Commit), not the built commit $Commit. Tags are never moved; raise <Version> in WorldView/MoreTerra.csproj for a new release."
+        }
+        if (-not $tagInfo.Annotated) {
+            throw "Tag $tag exists but is a lightweight tag; release tags must be annotated. Nothing was changed. Delete that tag by hand if it was a mistake, or raise the version."
+        }
     }
     $releases = @(Get-ReleasesForTag -Repo $Repo -Tag $tag)
     if ($releases.Count -gt 1) { throw "Found $($releases.Count) releases for $tag. Delete the extra drafts by hand, then run again." }
@@ -348,22 +396,22 @@ function Invoke-PrepareDraftRelease {
         if (-not $releases[0].draft) {
             throw "Release $tag is already published ($($releases[0].html_url)). Published releases are never changed; raise the version for a new release."
         }
-        if ($null -eq $tagCommit) {
+        if ($null -eq $tagInfo) {
             throw "A draft release for $tag exists ($($releases[0].html_url)) but the tag does not, so its files may not come from this build. Nothing was changed. Delete that draft by hand, then run again."
         }
         Get-VerifiedDraftAsset -Repo $Repo -Tag $tag -Id $releases[0].id -AssetDirectory $AssetDirectory | Out-Null
     }
 
     # 2. Tag and draft, only for what is missing.
-    if ($null -eq $tagCommit) {
+    if ($null -eq $tagInfo) {
         $tagObject = Invoke-Gh @('api', '-X', 'POST', "repos/$Repo/git/tags",
             '-f', "tag=$tag", '-f', "message=$title", '-f', "object=$Commit", '-f', 'type=commit') | ConvertFrom-Json
         Invoke-Gh @('api', '-X', 'POST', "repos/$Repo/git/refs", '-f', "ref=refs/tags/$tag", '-f', "sha=$($tagObject.sha)") | Out-Null
-        if ((Get-TagCommit -Repo $Repo -Tag $tag) -ne $Commit) { throw "New tag $tag does not point to $Commit." }
+        Assert-ReleaseTag -Repo $Repo -Tag $tag -Commit $Commit
         $log.Add("Created annotated tag $tag.")
     }
     else {
-        $log.Add("Tag $tag already points to the built commit.")
+        $log.Add("Annotated tag $tag already points to the built commit.")
     }
 
     if ($releases.Count -eq 1) {
@@ -383,38 +431,33 @@ function Invoke-PrepareDraftRelease {
         if ($releases.Count -ne 1 -or -not $releases[0].draft) { throw "Could not find the new draft release for $tag." }
         $log.Add("Created draft release $title.")
     }
-    $releaseId = $releases[0].id
+    $releaseId = [long]$releases[0].id
 
-    # 3. Recheck the draft and every file already on it, then add only the missing files.
-    $present = @(Get-VerifiedDraftAsset -Repo $Repo -Tag $tag -Id $releaseId -AssetDirectory $AssetDirectory)
+    # 3. Upload missing files to that release ID. Right before each upload, check again that it
+    #    is still a draft for this tag, that the tag is still annotated at the built commit and
+    #    that every file already attached matches this build.
     foreach ($name in $script:AssetNames) {
+        Assert-ReleaseTag -Repo $Repo -Tag $tag -Commit $Commit
+        $present = @(Get-VerifiedDraftAsset -Repo $Repo -Tag $tag -Id $releaseId -AssetDirectory $AssetDirectory)
         if ($name -in $present) {
             $log.Add("$name was already attached with matching bytes.")
+            continue
         }
-        else {
-            Invoke-Gh @('release', 'upload', $tag, (Join-Path $AssetDirectory $name), '--repo', $Repo) | Out-Null
-            $log.Add("Uploaded $name.")
-        }
+        Send-ReleaseAsset -Repo $Repo -ReleaseId $releaseId -Path (Join-Path $AssetDirectory $name)
+        $log.Add("Uploaded $name.")
     }
 
     # 4. Final check of what a maintainer will review.
+    Assert-ReleaseTag -Repo $Repo -Tag $tag -Commit $Commit
+    $present = @(Get-VerifiedDraftAsset -Repo $Repo -Tag $tag -Id $releaseId -AssetDirectory $AssetDirectory | Sort-Object)
+    if (($present -join '|') -ne (@($script:AssetNames | Sort-Object) -join '|')) {
+        throw "Draft $tag has assets '$($present -join ', ')', expected '$($script:AssetNames -join ', ')'."
+    }
     $release = Get-Release -Repo $Repo -Id $releaseId
-    if (-not $release.draft) { throw "Release $tag is no longer a draft." }
-    if ($release.tag_name -cne $tag) { throw "Draft release points to tag $($release.tag_name), expected $tag." }
-    $names = @($release.assets | ForEach-Object name | Sort-Object)
-    if (($names -join '|') -ne (@($script:AssetNames | Sort-Object) -join '|')) {
-        throw "Draft $tag has assets '$($names -join ', ')', expected '$($script:AssetNames -join ', ')'."
-    }
-    foreach ($name in $script:AssetNames) {
-        if ((Get-ReleaseAssetSha256 -Repo $Repo -Tag $tag -Name $name) -ne (Get-FileSha256 (Join-Path $AssetDirectory $name))) {
-            throw "Uploaded $name does not match the verified build."
-        }
-    }
-    if ((Get-TagCommit -Repo $Repo -Tag $tag) -ne $Commit) { throw "Tag $tag no longer points to $Commit." }
 
     return [pscustomobject]@{ Tag = $tag; Url = $release.html_url; Commit = $Commit; Log = $log.ToArray() }
 }
 
 Export-ModuleMember -Function Assert-ReleaseVersion, Assert-CommitSha, Get-ProjectVersion, Get-FileSha256, `
     Read-Sha256Sums, Assert-ReleaseAssets, Assert-PackageContents, Assert-EmptyOutputDirectory, New-MoreTerraPackage, Set-GhInvoker, `
-    Get-TagCommit, Get-ReleasesForTag, Invoke-PrepareDraftRelease, Get-RuntimeNotes
+    Get-TagInfo, Get-ReleasesForTag, Invoke-PrepareDraftRelease, Get-RuntimeNotes
