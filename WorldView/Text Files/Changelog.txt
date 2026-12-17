@@ -11,6 +11,15 @@ Shimmer is drawn as its own liquid and honey is no longer drawn as water.
 Chests from 1.4 chest styles get the plain chest marker.
 Now runs on .NET 11 (needs the .NET 11 Desktop Runtime).
 
+================
+= New Features =
+================
+New map markers: 16x16 pixel art in place of the old letter badges. The art is original and generic
+(chests, ore chunks, cut gems, role badges on a generic head) and is not based on game sprites.
+Markers for every 1.4 chest style, Amber, Larva, Lihzahrd Altar, Pylons, and the 1.4 town NPCs and
+town pets (Golfer, Zoologist, Princess, cat, dog, bunny, the town slimes, Cattiva and Foxparks).
+The source sprite sheet is tools/markers/markers.png.
+
 =============
 = Bug Fixes =
 =============

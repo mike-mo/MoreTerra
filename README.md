@@ -22,6 +22,9 @@ Install the .NET 11 SDK (`winget install Microsoft.DotNet.SDK.11`), then:
 dotnet build WorldView\MoreTerra.sln -c Release
 ```
 
+## Changing the markers
+The map markers are 16x16 pixel art in [tools/markers/markers.png](tools/markers/markers.png), one marker per 16x16 cell. [markers.json](tools/markers/markers.json) maps each cell to a file in `WorldView\Resources`. Edit the sheet in any pixel editor (hard pixels, no antialiasing), then run `python tools\markers\slice_markers.py` (needs Pillow) and rebuild.
+
 ## Example Map
 ![Sample Map](http://i.imgur.com/YH6m2.jpg)
 (_click for larger version_)

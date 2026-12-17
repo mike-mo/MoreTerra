@@ -196,7 +196,7 @@
 		<tile name="Tin Brick" tileImage="175" color="Unknown" officialColor="#817D5D" />
 		<tile name="Tungsten Brick" tileImage="176" color="Unknown" officialColor="#849D7F" />
 		<tile name="Platinum Brick" tileImage="177" color="Unknown" officialColor="#98ABC6" />
-		<tile name="Exposed Gems" tileImage="178" important="true" color="Unknown" officialColor="#FFD978" />
+		<tile name="Exposed Gems" tileImage="178" important="true" color="Unknown" officialColor="#FFD978" marker="Amber" />
 		<tile name="Green Moss" tileImage="179" color="Unknown" officialColor="#318672" />
 
 		<tile name="Brown Moss" tileImage="180" color="Unknown" officialColor="#7E8631" />
@@ -255,13 +255,13 @@
 		<tile name="Honey Block" tileImage="229" color="Unknown" officialColor="#FF9C0C" />
 
 		<tile name="Cripsy Honey Block" tileImage="230" color="Unknown" officialColor="#834F0D" />
-		<tile name="Larva" tileImage="231" important="true" color="Unknown" officialColor="#E0C265" />
+		<tile name="Larva" tileImage="231" important="true" color="Unknown" officialColor="#E0C265" marker="Larva" />
 		<tile name="Wooden Spike" tileImage="232" color="Unknown" officialColor="#915155" />
 		<tile name="Plants4" tileImage="233" important="true" color="Unknown" officialColor="#6BB61D" />
 		<tile name="Crimsand" tileImage="234" color="Unknown" officialColor="#352C29" />
 		<tile name="Teleporter" tileImage="235" important="true" color="Unknown" officialColor="#D6B82E" />
 		<tile name="Life Fruit" tileImage="236" important="true" color="Unknown" officialColor="#95E857" marker="Heart Fruit" />
-		<tile name="Lihzahrd Altar" tileImage="237" important="true" color="Unknown" officialColor="#FFF133" />
+		<tile name="Lihzahrd Altar" tileImage="237" important="true" color="Unknown" officialColor="#FFF133" marker="Lihzahrd Altar" />
 		<tile name="Plantera's Bulb" tileImage="238" important="true" color="Unknown" officialColor="#E180CE" marker="Plantera Bulb" />
 		<tile name="Metal Bar" tileImage="239" important="true" color="Unknown" officialColor="#E0C265" />
 
@@ -641,7 +641,7 @@
 		<tile name="Large Volcano" tileImage="594" color="#745540" officialColor="#745540" />
 		<tile name="Sakura Sapling" tileImage="595" color="#935E68" officialColor="#935E68" />
 		<tile name="Vanity Tree Sakura" tileImage="596" color="#6E5B4D" officialColor="#6E5B4D" />
-		<tile name="Pylons" tileImage="597" color="#787F4B" officialColor="#787F4B" />
+		<tile name="Pylons" tileImage="597" color="#787F4B" officialColor="#787F4B" marker="Pylon" />
 		<tile name="Lava Serpent Bowl" tileImage="598" color="#92726F" officialColor="#92726F" />
 		<tile name="Amethyst Bunny Cage" tileImage="599" color="#7886A1" officialColor="#7886A1" />
 		<tile name="Topaz Bunny Cage" tileImage="600" color="#7B8E85" officialColor="#7B8E85" />
@@ -7463,6 +7463,9 @@
 			<marker name="Statue"  />
 			<marker name="Torch"  />
 			<marker name="Tombstone"  />
+			<marker name="Larva"  />
+			<marker name="Lihzahrd Altar"  />
+			<marker name="Pylon"  />
 		</markerset>
 		<markerset name="Containers">
 			<marker name="Chest"  />
@@ -7493,6 +7496,68 @@
 			<marker name="Locked Crimson Chest"  />
 			<marker name="Locked Hallowed Chest"  />
 			<marker name="Locked Frozen Chest"  />
+			<marker name="Dynasty Chest"  />
+			<marker name="Honey Chest"  />
+			<marker name="Steampunk Chest"  />
+			<marker name="Palm Wood Chest"  />
+			<marker name="Mushroom Chest"  />
+			<marker name="Boreal Wood Chest"  />
+			<marker name="Slime Chest"  />
+			<marker name="Green Dungeon Chest"  />
+			<marker name="Locked Green Dungeon Chest"  />
+			<marker name="Pink Dungeon Chest"  />
+			<marker name="Locked Pink Dungeon Chest"  />
+			<marker name="Blue Dungeon Chest"  />
+			<marker name="Locked Blue Dungeon Chest"  />
+			<marker name="Bone Chest"  />
+			<marker name="Cactus Chest"  />
+			<marker name="Flesh Chest"  />
+			<marker name="Obsidian Chest"  />
+			<marker name="Pumpkin Chest"  />
+			<marker name="Spooky Chest"  />
+			<marker name="Glass Chest"  />
+			<marker name="Martian Chest"  />
+			<marker name="Meteorite Chest"  />
+			<marker name="Granite Chest"  />
+			<marker name="Marble Chest"  />
+			<marker name="Crystal Chest"  />
+			<marker name="Golden Chest"  />
+			<marker name="Spider Chest"  />
+			<marker name="Lesion Chest"  />
+			<marker name="Dead Mans Chest"  />
+			<marker name="Solar Chest"  />
+			<marker name="Vortex Chest"  />
+			<marker name="Nebula Chest"  />
+			<marker name="Stardust Chest"  />
+			<marker name="Golf Chest"  />
+			<marker name="Sandstone Chest"  />
+			<marker name="Bamboo Chest"  />
+			<marker name="Desert Chest"  />
+			<marker name="Locked Desert Chest"  />
+			<marker name="Reef Chest"  />
+			<marker name="Balloon Chest"  />
+			<marker name="Ash Wood Chest"  />
+			<marker name="Aetherium Chest"  />
+			<marker name="Fallen Star Chest"  />
+			<marker name="Feywood Chest"  />
+			<marker name="Fancy Hallowed Chest"  />
+			<marker name="Gothic Chest"  />
+			<marker name="Demonite Chest"  />
+			<marker name="Crimtane Chest"  />
+			<marker name="Snow Chest"  />
+			<marker name="Flinx Fur Chest"  />
+			<marker name="Pine Chest"  />
+			<marker name="Easter Chest"  />
+			<marker name="Stone Chest"  />
+			<marker name="Jellyfish Chest"  />
+			<marker name="Harpy Chest"  />
+			<marker name="Cloud Chest"  />
+			<marker name="Duskware Chest"  />
+			<marker name="Librarian Chest"  />
+			<marker name="Spike Chest"  />
+			<marker name="Office Chest"  />
+			<marker name="Forbidden Chest"  />
+			<marker name="Boulder Chest"  />
 		</markerset>
 		<markerset name="Gems">
 			<marker name="Amethyst"  />
@@ -7501,6 +7566,7 @@
 			<marker name="Ruby"  />
 			<marker name="Sapphire"  />
 			<marker name="Topaz"  />
+			<marker name="Amber"  />
 		</markerset>
 		<markerset name="Ores">
 			<marker name="Copper"  />
@@ -7552,6 +7618,22 @@
 			<marker name="Truffle"  />
 			<marker name="Witch Doctor"  />
 			<marker name="Wizard"  />
+			<marker name="Golfer"  />
+			<marker name="Zoologist"  />
+			<marker name="Princess"  />
+			<marker name="Town Cat"  />
+			<marker name="Town Dog"  />
+			<marker name="Town Bunny"  />
+			<marker name="Nerdy Slime"  />
+			<marker name="Cool Slime"  />
+			<marker name="Elder Slime"  />
+			<marker name="Clumsy Slime"  />
+			<marker name="Diva Slime"  />
+			<marker name="Surly Slime"  />
+			<marker name="Mystic Slime"  />
+			<marker name="Squire Slime"  />
+			<marker name="Cattiva"  />
+			<marker name="Foxparks"  />
 		</markerset>
 	</markers>
 	<specialobjects>

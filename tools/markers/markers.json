@@ -1,0 +1,1835 @@
+{
+ "cellSize": 16,
+ "markers": [
+  {
+   "file": "chest_chest",
+   "resource": "Chest",
+   "set": "Containers",
+   "name": "Chest",
+   "cell": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": "chest_gold",
+   "resource": "GoldChest",
+   "set": "Containers",
+   "name": "Gold Chest",
+   "cell": [
+    1,
+    0
+   ]
+  },
+  {
+   "file": "chest_goldlocked",
+   "resource": "LockedGoldChest",
+   "set": "Containers",
+   "name": "Locked Gold Chest",
+   "cell": [
+    2,
+    0
+   ]
+  },
+  {
+   "file": "chest_shadow",
+   "resource": "ShadowChest",
+   "set": "Containers",
+   "name": "Shadow Chest",
+   "cell": [
+    3,
+    0
+   ]
+  },
+  {
+   "file": "chest_shadowlocked",
+   "resource": "LockedShadowChest",
+   "set": "Containers",
+   "name": "Locked Shadow Chest",
+   "cell": [
+    4,
+    0
+   ]
+  },
+  {
+   "file": "chest_barrel",
+   "resource": "Barrel",
+   "set": "Containers",
+   "name": "Barrel",
+   "cell": [
+    5,
+    0
+   ]
+  },
+  {
+   "file": "chest_trash",
+   "resource": "TrashCan",
+   "set": "Containers",
+   "name": "Trash Can",
+   "cell": [
+    6,
+    0
+   ]
+  },
+  {
+   "file": "chest_ebonwood",
+   "resource": "EbonwoodChest",
+   "set": "Containers",
+   "name": "Ebonwood Chest",
+   "cell": [
+    7,
+    0
+   ]
+  },
+  {
+   "file": "chest_mahogany",
+   "resource": "RichMahoganyChest",
+   "set": "Containers",
+   "name": "Rich Mahogany Chest",
+   "cell": [
+    8,
+    0
+   ]
+  },
+  {
+   "file": "chest_pearlwood",
+   "resource": "PearlwoodChest",
+   "set": "Containers",
+   "name": "Pearlwood Chest",
+   "cell": [
+    9,
+    0
+   ]
+  },
+  {
+   "file": "chest_ivy",
+   "resource": "IvyChest",
+   "set": "Containers",
+   "name": "Ivy Chest",
+   "cell": [
+    10,
+    0
+   ]
+  },
+  {
+   "file": "chest_ice",
+   "resource": "IceChest",
+   "set": "Containers",
+   "name": "Ice Chest",
+   "cell": [
+    11,
+    0
+   ]
+  },
+  {
+   "file": "chest_livingwood",
+   "resource": "LivingWoodChest",
+   "set": "Containers",
+   "name": "Living Wood Chest",
+   "cell": [
+    12,
+    0
+   ]
+  },
+  {
+   "file": "chest_skyware",
+   "resource": "SkywareChest",
+   "set": "Containers",
+   "name": "Skyware Chest",
+   "cell": [
+    13,
+    0
+   ]
+  },
+  {
+   "file": "chest_shadewood",
+   "resource": "ShadewoodChest",
+   "set": "Containers",
+   "name": "Shadewood Chest",
+   "cell": [
+    14,
+    0
+   ]
+  },
+  {
+   "file": "chest_webcovered",
+   "resource": "WebCoveredChest",
+   "set": "Containers",
+   "name": "Web Covered Chest",
+   "cell": [
+    15,
+    0
+   ]
+  },
+  {
+   "file": "chest_lihzahrd",
+   "resource": "LihzahrdChest",
+   "set": "Containers",
+   "name": "Lihzahrd Chest",
+   "cell": [
+    0,
+    1
+   ]
+  },
+  {
+   "file": "chest_water",
+   "resource": "WaterChest",
+   "set": "Containers",
+   "name": "Water Chest",
+   "cell": [
+    1,
+    1
+   ]
+  },
+  {
+   "file": "chest_jungle",
+   "resource": "JungleChest",
+   "set": "Containers",
+   "name": "Jungle Chest",
+   "cell": [
+    2,
+    1
+   ]
+  },
+  {
+   "file": "chest_corruption",
+   "resource": "CorruptionChest",
+   "set": "Containers",
+   "name": "Corruption Chest",
+   "cell": [
+    3,
+    1
+   ]
+  },
+  {
+   "file": "chest_crimson",
+   "resource": "CrimsonChest",
+   "set": "Containers",
+   "name": "Crimson Chest",
+   "cell": [
+    4,
+    1
+   ]
+  },
+  {
+   "file": "chest_hallowed",
+   "resource": "HallowedChest",
+   "set": "Containers",
+   "name": "Hallowed Chest",
+   "cell": [
+    5,
+    1
+   ]
+  },
+  {
+   "file": "chest_frozen",
+   "resource": "FrozenChest",
+   "set": "Containers",
+   "name": "Frozen Chest",
+   "cell": [
+    6,
+    1
+   ]
+  },
+  {
+   "file": "chest_junglelocked",
+   "resource": "LockedJungleChest",
+   "set": "Containers",
+   "name": "Locked Jungle Chest",
+   "cell": [
+    7,
+    1
+   ]
+  },
+  {
+   "file": "chest_corruptionlocked",
+   "resource": "LockedCorruptionChest",
+   "set": "Containers",
+   "name": "Locked Corruption Chest",
+   "cell": [
+    8,
+    1
+   ]
+  },
+  {
+   "file": "chest_crimsonlocked",
+   "resource": "LockedCrimsonChest",
+   "set": "Containers",
+   "name": "Locked Crimson Chest",
+   "cell": [
+    9,
+    1
+   ]
+  },
+  {
+   "file": "chest_hallowedlocked",
+   "resource": "LockedHallowedChest",
+   "set": "Containers",
+   "name": "Locked Hallowed Chest",
+   "cell": [
+    10,
+    1
+   ]
+  },
+  {
+   "file": "chest_frozenlocked",
+   "resource": "LockedFrozenChest",
+   "set": "Containers",
+   "name": "Locked Frozen Chest",
+   "cell": [
+    11,
+    1
+   ]
+  },
+  {
+   "file": "chest_dynasty",
+   "resource": "DynastyChest",
+   "set": "Containers",
+   "name": "Dynasty Chest",
+   "cell": [
+    12,
+    1
+   ]
+  },
+  {
+   "file": "chest_honey",
+   "resource": "HoneyChest",
+   "set": "Containers",
+   "name": "Honey Chest",
+   "cell": [
+    13,
+    1
+   ]
+  },
+  {
+   "file": "chest_steampunk",
+   "resource": "SteampunkChest",
+   "set": "Containers",
+   "name": "Steampunk Chest",
+   "cell": [
+    14,
+    1
+   ]
+  },
+  {
+   "file": "chest_palmwood",
+   "resource": "PalmWoodChest",
+   "set": "Containers",
+   "name": "Palm Wood Chest",
+   "cell": [
+    15,
+    1
+   ]
+  },
+  {
+   "file": "chest_mushroom",
+   "resource": "MushroomChest",
+   "set": "Containers",
+   "name": "Mushroom Chest",
+   "cell": [
+    0,
+    2
+   ]
+  },
+  {
+   "file": "chest_borealwood",
+   "resource": "BorealWoodChest",
+   "set": "Containers",
+   "name": "Boreal Wood Chest",
+   "cell": [
+    1,
+    2
+   ]
+  },
+  {
+   "file": "chest_slime",
+   "resource": "SlimeChest",
+   "set": "Containers",
+   "name": "Slime Chest",
+   "cell": [
+    2,
+    2
+   ]
+  },
+  {
+   "file": "chest_greendungeon",
+   "resource": "GreenDungeonChest",
+   "set": "Containers",
+   "name": "Green Dungeon Chest",
+   "cell": [
+    3,
+    2
+   ]
+  },
+  {
+   "file": "chest_greendungeonlocked",
+   "resource": "LockedGreenDungeonChest",
+   "set": "Containers",
+   "name": "Locked Green Dungeon Chest",
+   "cell": [
+    4,
+    2
+   ]
+  },
+  {
+   "file": "chest_pinkdungeon",
+   "resource": "PinkDungeonChest",
+   "set": "Containers",
+   "name": "Pink Dungeon Chest",
+   "cell": [
+    5,
+    2
+   ]
+  },
+  {
+   "file": "chest_pinkdungeonlocked",
+   "resource": "LockedPinkDungeonChest",
+   "set": "Containers",
+   "name": "Locked Pink Dungeon Chest",
+   "cell": [
+    6,
+    2
+   ]
+  },
+  {
+   "file": "chest_bluedungeon",
+   "resource": "BlueDungeonChest",
+   "set": "Containers",
+   "name": "Blue Dungeon Chest",
+   "cell": [
+    7,
+    2
+   ]
+  },
+  {
+   "file": "chest_bluedungeonlocked",
+   "resource": "LockedBlueDungeonChest",
+   "set": "Containers",
+   "name": "Locked Blue Dungeon Chest",
+   "cell": [
+    8,
+    2
+   ]
+  },
+  {
+   "file": "chest_bone",
+   "resource": "BoneChest",
+   "set": "Containers",
+   "name": "Bone Chest",
+   "cell": [
+    9,
+    2
+   ]
+  },
+  {
+   "file": "chest_cactus",
+   "resource": "CactusChest",
+   "set": "Containers",
+   "name": "Cactus Chest",
+   "cell": [
+    10,
+    2
+   ]
+  },
+  {
+   "file": "chest_flesh",
+   "resource": "FleshChest",
+   "set": "Containers",
+   "name": "Flesh Chest",
+   "cell": [
+    11,
+    2
+   ]
+  },
+  {
+   "file": "chest_obsidian",
+   "resource": "ObsidianChest",
+   "set": "Containers",
+   "name": "Obsidian Chest",
+   "cell": [
+    12,
+    2
+   ]
+  },
+  {
+   "file": "chest_pumpkin",
+   "resource": "PumpkinChest",
+   "set": "Containers",
+   "name": "Pumpkin Chest",
+   "cell": [
+    13,
+    2
+   ]
+  },
+  {
+   "file": "chest_spooky",
+   "resource": "SpookyChest",
+   "set": "Containers",
+   "name": "Spooky Chest",
+   "cell": [
+    14,
+    2
+   ]
+  },
+  {
+   "file": "chest_glass",
+   "resource": "GlassChest",
+   "set": "Containers",
+   "name": "Glass Chest",
+   "cell": [
+    15,
+    2
+   ]
+  },
+  {
+   "file": "chest_martian",
+   "resource": "MartianChest",
+   "set": "Containers",
+   "name": "Martian Chest",
+   "cell": [
+    0,
+    3
+   ]
+  },
+  {
+   "file": "chest_meteorite",
+   "resource": "MeteoriteChest",
+   "set": "Containers",
+   "name": "Meteorite Chest",
+   "cell": [
+    1,
+    3
+   ]
+  },
+  {
+   "file": "chest_granite",
+   "resource": "GraniteChest",
+   "set": "Containers",
+   "name": "Granite Chest",
+   "cell": [
+    2,
+    3
+   ]
+  },
+  {
+   "file": "chest_marble",
+   "resource": "MarbleChest",
+   "set": "Containers",
+   "name": "Marble Chest",
+   "cell": [
+    3,
+    3
+   ]
+  },
+  {
+   "file": "chest_crystal",
+   "resource": "CrystalChest",
+   "set": "Containers",
+   "name": "Crystal Chest",
+   "cell": [
+    4,
+    3
+   ]
+  },
+  {
+   "file": "chest_golden",
+   "resource": "GoldenChest",
+   "set": "Containers",
+   "name": "Golden Chest",
+   "cell": [
+    5,
+    3
+   ]
+  },
+  {
+   "file": "chest_spider",
+   "resource": "SpiderChest",
+   "set": "Containers",
+   "name": "Spider Chest",
+   "cell": [
+    6,
+    3
+   ]
+  },
+  {
+   "file": "chest_lesion",
+   "resource": "LesionChest",
+   "set": "Containers",
+   "name": "Lesion Chest",
+   "cell": [
+    7,
+    3
+   ]
+  },
+  {
+   "file": "chest_deadmans",
+   "resource": "DeadMansChest",
+   "set": "Containers",
+   "name": "Dead Mans Chest",
+   "cell": [
+    8,
+    3
+   ]
+  },
+  {
+   "file": "chest_solar",
+   "resource": "SolarChest",
+   "set": "Containers",
+   "name": "Solar Chest",
+   "cell": [
+    9,
+    3
+   ]
+  },
+  {
+   "file": "chest_vortex",
+   "resource": "VortexChest",
+   "set": "Containers",
+   "name": "Vortex Chest",
+   "cell": [
+    10,
+    3
+   ]
+  },
+  {
+   "file": "chest_nebula",
+   "resource": "NebulaChest",
+   "set": "Containers",
+   "name": "Nebula Chest",
+   "cell": [
+    11,
+    3
+   ]
+  },
+  {
+   "file": "chest_stardust",
+   "resource": "StardustChest",
+   "set": "Containers",
+   "name": "Stardust Chest",
+   "cell": [
+    12,
+    3
+   ]
+  },
+  {
+   "file": "chest_golf",
+   "resource": "GolfChest",
+   "set": "Containers",
+   "name": "Golf Chest",
+   "cell": [
+    13,
+    3
+   ]
+  },
+  {
+   "file": "chest_sandstone",
+   "resource": "SandstoneChest",
+   "set": "Containers",
+   "name": "Sandstone Chest",
+   "cell": [
+    14,
+    3
+   ]
+  },
+  {
+   "file": "chest_bamboo",
+   "resource": "BambooChest",
+   "set": "Containers",
+   "name": "Bamboo Chest",
+   "cell": [
+    15,
+    3
+   ]
+  },
+  {
+   "file": "chest_desert",
+   "resource": "DesertChest",
+   "set": "Containers",
+   "name": "Desert Chest",
+   "cell": [
+    0,
+    4
+   ]
+  },
+  {
+   "file": "chest_desertlocked",
+   "resource": "LockedDesertChest",
+   "set": "Containers",
+   "name": "Locked Desert Chest",
+   "cell": [
+    1,
+    4
+   ]
+  },
+  {
+   "file": "chest_reef",
+   "resource": "ReefChest",
+   "set": "Containers",
+   "name": "Reef Chest",
+   "cell": [
+    2,
+    4
+   ]
+  },
+  {
+   "file": "chest_balloon",
+   "resource": "BalloonChest",
+   "set": "Containers",
+   "name": "Balloon Chest",
+   "cell": [
+    3,
+    4
+   ]
+  },
+  {
+   "file": "chest_ashwood",
+   "resource": "AshWoodChest",
+   "set": "Containers",
+   "name": "Ash Wood Chest",
+   "cell": [
+    4,
+    4
+   ]
+  },
+  {
+   "file": "chest_aetherium",
+   "resource": "AetheriumChest",
+   "set": "Containers",
+   "name": "Aetherium Chest",
+   "cell": [
+    5,
+    4
+   ]
+  },
+  {
+   "file": "chest_fallenstar",
+   "resource": "FallenStarChest",
+   "set": "Containers",
+   "name": "Fallen Star Chest",
+   "cell": [
+    6,
+    4
+   ]
+  },
+  {
+   "file": "chest_feywood",
+   "resource": "FeywoodChest",
+   "set": "Containers",
+   "name": "Feywood Chest",
+   "cell": [
+    7,
+    4
+   ]
+  },
+  {
+   "file": "chest_fancyhallowed",
+   "resource": "FancyHallowedChest",
+   "set": "Containers",
+   "name": "Fancy Hallowed Chest",
+   "cell": [
+    8,
+    4
+   ]
+  },
+  {
+   "file": "chest_gothic",
+   "resource": "GothicChest",
+   "set": "Containers",
+   "name": "Gothic Chest",
+   "cell": [
+    9,
+    4
+   ]
+  },
+  {
+   "file": "chest_demonite",
+   "resource": "DemoniteChest",
+   "set": "Containers",
+   "name": "Demonite Chest",
+   "cell": [
+    10,
+    4
+   ]
+  },
+  {
+   "file": "chest_crimtane",
+   "resource": "CrimtaneChest",
+   "set": "Containers",
+   "name": "Crimtane Chest",
+   "cell": [
+    11,
+    4
+   ]
+  },
+  {
+   "file": "chest_snow",
+   "resource": "SnowChest",
+   "set": "Containers",
+   "name": "Snow Chest",
+   "cell": [
+    12,
+    4
+   ]
+  },
+  {
+   "file": "chest_flinxfur",
+   "resource": "FlinxFurChest",
+   "set": "Containers",
+   "name": "Flinx Fur Chest",
+   "cell": [
+    13,
+    4
+   ]
+  },
+  {
+   "file": "chest_pine",
+   "resource": "PineChest",
+   "set": "Containers",
+   "name": "Pine Chest",
+   "cell": [
+    14,
+    4
+   ]
+  },
+  {
+   "file": "chest_easter",
+   "resource": "EasterChest",
+   "set": "Containers",
+   "name": "Easter Chest",
+   "cell": [
+    15,
+    4
+   ]
+  },
+  {
+   "file": "chest_stone",
+   "resource": "StoneChest",
+   "set": "Containers",
+   "name": "Stone Chest",
+   "cell": [
+    0,
+    5
+   ]
+  },
+  {
+   "file": "chest_jellyfish",
+   "resource": "JellyfishChest",
+   "set": "Containers",
+   "name": "Jellyfish Chest",
+   "cell": [
+    1,
+    5
+   ]
+  },
+  {
+   "file": "chest_harpy",
+   "resource": "HarpyChest",
+   "set": "Containers",
+   "name": "Harpy Chest",
+   "cell": [
+    2,
+    5
+   ]
+  },
+  {
+   "file": "chest_cloud",
+   "resource": "CloudChest",
+   "set": "Containers",
+   "name": "Cloud Chest",
+   "cell": [
+    3,
+    5
+   ]
+  },
+  {
+   "file": "chest_duskware",
+   "resource": "DuskwareChest",
+   "set": "Containers",
+   "name": "Duskware Chest",
+   "cell": [
+    4,
+    5
+   ]
+  },
+  {
+   "file": "chest_librarian",
+   "resource": "LibrarianChest",
+   "set": "Containers",
+   "name": "Librarian Chest",
+   "cell": [
+    5,
+    5
+   ]
+  },
+  {
+   "file": "chest_spike",
+   "resource": "SpikeChest",
+   "set": "Containers",
+   "name": "Spike Chest",
+   "cell": [
+    6,
+    5
+   ]
+  },
+  {
+   "file": "chest_office",
+   "resource": "OfficeChest",
+   "set": "Containers",
+   "name": "Office Chest",
+   "cell": [
+    7,
+    5
+   ]
+  },
+  {
+   "file": "chest_forbidden",
+   "resource": "ForbiddenChest",
+   "set": "Containers",
+   "name": "Forbidden Chest",
+   "cell": [
+    8,
+    5
+   ]
+  },
+  {
+   "file": "chest_boulder",
+   "resource": "BoulderChest",
+   "set": "Containers",
+   "name": "Boulder Chest",
+   "cell": [
+    9,
+    5
+   ]
+  },
+  {
+   "file": "ore_copper",
+   "resource": "Copper",
+   "set": "Ores",
+   "name": "Copper",
+   "cell": [
+    10,
+    5
+   ]
+  },
+  {
+   "file": "ore_tin",
+   "resource": "Tin",
+   "set": "Ores",
+   "name": "Tin",
+   "cell": [
+    11,
+    5
+   ]
+  },
+  {
+   "file": "ore_iron",
+   "resource": "Iron",
+   "set": "Ores",
+   "name": "Iron",
+   "cell": [
+    12,
+    5
+   ]
+  },
+  {
+   "file": "ore_lead",
+   "resource": "Lead",
+   "set": "Ores",
+   "name": "Lead",
+   "cell": [
+    13,
+    5
+   ]
+  },
+  {
+   "file": "ore_silver",
+   "resource": "Silver",
+   "set": "Ores",
+   "name": "Silver",
+   "cell": [
+    14,
+    5
+   ]
+  },
+  {
+   "file": "ore_tungsten",
+   "resource": "Tungsten",
+   "set": "Ores",
+   "name": "Tungsten",
+   "cell": [
+    15,
+    5
+   ]
+  },
+  {
+   "file": "ore_gold",
+   "resource": "Gold",
+   "set": "Ores",
+   "name": "Gold",
+   "cell": [
+    0,
+    6
+   ]
+  },
+  {
+   "file": "ore_platinum",
+   "resource": "Platinum",
+   "set": "Ores",
+   "name": "Platinum",
+   "cell": [
+    1,
+    6
+   ]
+  },
+  {
+   "file": "ore_demonite",
+   "resource": "Demonite",
+   "set": "Ores",
+   "name": "Demonite",
+   "cell": [
+    2,
+    6
+   ]
+  },
+  {
+   "file": "ore_crimtane",
+   "resource": "Crimtane",
+   "set": "Ores",
+   "name": "Crimtane",
+   "cell": [
+    3,
+    6
+   ]
+  },
+  {
+   "file": "ore_meteorite",
+   "resource": "Meteorite",
+   "set": "Ores",
+   "name": "Meteorite",
+   "cell": [
+    4,
+    6
+   ]
+  },
+  {
+   "file": "ore_obsidian",
+   "resource": "Obsidian",
+   "set": "Ores",
+   "name": "Obsidian",
+   "cell": [
+    5,
+    6
+   ]
+  },
+  {
+   "file": "ore_hellstone",
+   "resource": "Hellstone",
+   "set": "Ores",
+   "name": "Hellstone",
+   "cell": [
+    6,
+    6
+   ]
+  },
+  {
+   "file": "ore_cobalt",
+   "resource": "Cobalt",
+   "set": "Ores",
+   "name": "Cobalt",
+   "cell": [
+    7,
+    6
+   ]
+  },
+  {
+   "file": "ore_palladium",
+   "resource": "Palladium",
+   "set": "Ores",
+   "name": "Palladium",
+   "cell": [
+    8,
+    6
+   ]
+  },
+  {
+   "file": "ore_mythril",
+   "resource": "Mythril",
+   "set": "Ores",
+   "name": "Mythril",
+   "cell": [
+    9,
+    6
+   ]
+  },
+  {
+   "file": "ore_orichalcum",
+   "resource": "Orichalcum",
+   "set": "Ores",
+   "name": "Orichalcum",
+   "cell": [
+    10,
+    6
+   ]
+  },
+  {
+   "file": "ore_adamantite",
+   "resource": "Adamantite",
+   "set": "Ores",
+   "name": "Adamantite",
+   "cell": [
+    11,
+    6
+   ]
+  },
+  {
+   "file": "ore_titanium",
+   "resource": "Titanium",
+   "set": "Ores",
+   "name": "Titanium",
+   "cell": [
+    12,
+    6
+   ]
+  },
+  {
+   "file": "ore_chlorophyte",
+   "resource": "Chlorophyte",
+   "set": "Ores",
+   "name": "Chlorophyte",
+   "cell": [
+    13,
+    6
+   ]
+  },
+  {
+   "file": "gem_amethyst",
+   "resource": "Amethyst",
+   "set": "Gems",
+   "name": "Amethyst",
+   "cell": [
+    14,
+    6
+   ]
+  },
+  {
+   "file": "gem_topaz",
+   "resource": "Topaz",
+   "set": "Gems",
+   "name": "Topaz",
+   "cell": [
+    15,
+    6
+   ]
+  },
+  {
+   "file": "gem_sapphire",
+   "resource": "Sapphire",
+   "set": "Gems",
+   "name": "Sapphire",
+   "cell": [
+    0,
+    7
+   ]
+  },
+  {
+   "file": "gem_emerald",
+   "resource": "Emerald",
+   "set": "Gems",
+   "name": "Emerald",
+   "cell": [
+    1,
+    7
+   ]
+  },
+  {
+   "file": "gem_ruby",
+   "resource": "Ruby",
+   "set": "Gems",
+   "name": "Ruby",
+   "cell": [
+    2,
+    7
+   ]
+  },
+  {
+   "file": "gem_diamond",
+   "resource": "Diamond",
+   "set": "Gems",
+   "name": "Diamond",
+   "cell": [
+    3,
+    7
+   ]
+  },
+  {
+   "file": "gem_amber",
+   "resource": "Amber",
+   "set": "Gems",
+   "name": "Amber",
+   "cell": [
+    4,
+    7
+   ]
+  },
+  {
+   "file": "objects_altar",
+   "resource": "Altar",
+   "set": "Objects",
+   "name": "Altar",
+   "cell": [
+    5,
+    7
+   ]
+  },
+  {
+   "file": "objects_coppercache",
+   "resource": "CopperCache",
+   "set": "Objects",
+   "name": "Copper Cache",
+   "cell": [
+    6,
+    7
+   ]
+  },
+  {
+   "file": "objects_enchantedsword",
+   "resource": "EnchantedSword",
+   "set": "Objects",
+   "name": "Enchanted Sword",
+   "cell": [
+    7,
+    7
+   ]
+  },
+  {
+   "file": "objects_goldcache",
+   "resource": "GoldCache",
+   "set": "Objects",
+   "name": "Gold Cache",
+   "cell": [
+    8,
+    7
+   ]
+  },
+  {
+   "file": "objects_heart",
+   "resource": "Heart",
+   "set": "Objects",
+   "name": "Heart",
+   "cell": [
+    9,
+    7
+   ]
+  },
+  {
+   "file": "objects_heartfruit",
+   "resource": "HeartFruit",
+   "set": "Objects",
+   "name": "Heart Fruit",
+   "cell": [
+    10,
+    7
+   ]
+  },
+  {
+   "file": "objects_hellforge",
+   "resource": "Hellforge",
+   "set": "Objects",
+   "name": "Hellforge",
+   "cell": [
+    11,
+    7
+   ]
+  },
+  {
+   "file": "objects_picture",
+   "resource": "Picture",
+   "set": "Objects",
+   "name": "Picture",
+   "cell": [
+    12,
+    7
+   ]
+  },
+  {
+   "file": "objects_planterabulb",
+   "resource": "PlanteraBulb",
+   "set": "Objects",
+   "name": "Plantera Bulb",
+   "cell": [
+    13,
+    7
+   ]
+  },
+  {
+   "file": "objects_shadow",
+   "resource": "ShadowOrb",
+   "set": "Objects",
+   "name": "Shadow Orb",
+   "cell": [
+    14,
+    7
+   ]
+  },
+  {
+   "file": "objects_sign",
+   "resource": "Sign",
+   "set": "Objects",
+   "name": "Sign",
+   "cell": [
+    15,
+    7
+   ]
+  },
+  {
+   "file": "objects_silvercache",
+   "resource": "SilverCache",
+   "set": "Objects",
+   "name": "Silver Cache",
+   "cell": [
+    0,
+    8
+   ]
+  },
+  {
+   "file": "objects_statue",
+   "resource": "Statue",
+   "set": "Objects",
+   "name": "Statue",
+   "cell": [
+    1,
+    8
+   ]
+  },
+  {
+   "file": "objects_torch",
+   "resource": "Torch",
+   "set": "Objects",
+   "name": "Torch",
+   "cell": [
+    2,
+    8
+   ]
+  },
+  {
+   "file": "objects_tombstone",
+   "resource": "Tombstone",
+   "set": "Objects",
+   "name": "Tombstone",
+   "cell": [
+    3,
+    8
+   ]
+  },
+  {
+   "file": "objects_larva",
+   "resource": "Larva",
+   "set": "Objects",
+   "name": "Larva",
+   "cell": [
+    4,
+    8
+   ]
+  },
+  {
+   "file": "objects_lihzahrdaltar",
+   "resource": "LihzahrdAltar",
+   "set": "Objects",
+   "name": "Lihzahrd Altar",
+   "cell": [
+    5,
+    8
+   ]
+  },
+  {
+   "file": "objects_pylon",
+   "resource": "Pylon",
+   "set": "Objects",
+   "name": "Pylon",
+   "cell": [
+    6,
+    8
+   ]
+  },
+  {
+   "file": "people_guide",
+   "resource": "Guide",
+   "set": "People",
+   "name": "Guide",
+   "cell": [
+    7,
+    8
+   ]
+  },
+  {
+   "file": "people_merch",
+   "resource": "Merchant",
+   "set": "People",
+   "name": "Merchant",
+   "cell": [
+    8,
+    8
+   ]
+  },
+  {
+   "file": "people_nurse",
+   "resource": "Nurse",
+   "set": "People",
+   "name": "Nurse",
+   "cell": [
+    9,
+    8
+   ]
+  },
+  {
+   "file": "people_arms",
+   "resource": "ArmsDealer",
+   "set": "People",
+   "name": "Arms Dealer",
+   "cell": [
+    10,
+    8
+   ]
+  },
+  {
+   "file": "people_dryad",
+   "resource": "Dryad",
+   "set": "People",
+   "name": "Dryad",
+   "cell": [
+    11,
+    8
+   ]
+  },
+  {
+   "file": "people_demo",
+   "resource": "Demolitionist",
+   "set": "People",
+   "name": "Demolitionist",
+   "cell": [
+    12,
+    8
+   ]
+  },
+  {
+   "file": "people_cloth",
+   "resource": "Clothier",
+   "set": "People",
+   "name": "Clothier",
+   "cell": [
+    13,
+    8
+   ]
+  },
+  {
+   "file": "people_tinker",
+   "resource": "GoblinTinkerer",
+   "set": "People",
+   "name": "Goblin Tinkerer",
+   "cell": [
+    14,
+    8
+   ]
+  },
+  {
+   "file": "people_wizard",
+   "resource": "Wizard",
+   "set": "People",
+   "name": "Wizard",
+   "cell": [
+    15,
+    8
+   ]
+  },
+  {
+   "file": "people_mech",
+   "resource": "Mechanic",
+   "set": "People",
+   "name": "Mechanic",
+   "cell": [
+    0,
+    9
+   ]
+  },
+  {
+   "file": "people_santa",
+   "resource": "SantaClaus",
+   "set": "People",
+   "name": "Santa Claus",
+   "cell": [
+    1,
+    9
+   ]
+  },
+  {
+   "file": "people_truffle",
+   "resource": "Truffle",
+   "set": "People",
+   "name": "Truffle",
+   "cell": [
+    2,
+    9
+   ]
+  },
+  {
+   "file": "people_steampunker",
+   "resource": "Steampunker",
+   "set": "People",
+   "name": "Steampunker",
+   "cell": [
+    3,
+    9
+   ]
+  },
+  {
+   "file": "people_dyetrader",
+   "resource": "DyeTrader",
+   "set": "People",
+   "name": "Dye Trader",
+   "cell": [
+    4,
+    9
+   ]
+  },
+  {
+   "file": "people_partygirl",
+   "resource": "PartyGirl",
+   "set": "People",
+   "name": "Party Girl",
+   "cell": [
+    5,
+    9
+   ]
+  },
+  {
+   "file": "people_cyborg",
+   "resource": "Cyborg",
+   "set": "People",
+   "name": "Cyborg",
+   "cell": [
+    6,
+    9
+   ]
+  },
+  {
+   "file": "people_painter",
+   "resource": "Painter",
+   "set": "People",
+   "name": "Painter",
+   "cell": [
+    7,
+    9
+   ]
+  },
+  {
+   "file": "people_witchdoctor",
+   "resource": "WitchDoctor",
+   "set": "People",
+   "name": "Witch Doctor",
+   "cell": [
+    8,
+    9
+   ]
+  },
+  {
+   "file": "people_pirate",
+   "resource": "Pirate",
+   "set": "People",
+   "name": "Pirate",
+   "cell": [
+    9,
+    9
+   ]
+  },
+  {
+   "file": "people_stylist",
+   "resource": "Stylist",
+   "set": "People",
+   "name": "Stylist",
+   "cell": [
+    10,
+    9
+   ]
+  },
+  {
+   "file": "people_travelingmerchant",
+   "resource": "TravelingMerchant",
+   "set": "People",
+   "name": "TravelingMerchant",
+   "cell": [
+    11,
+    9
+   ]
+  },
+  {
+   "file": "people_angler",
+   "resource": "Angler",
+   "set": "People",
+   "name": "Angler",
+   "cell": [
+    12,
+    9
+   ]
+  },
+  {
+   "file": "people_taxcollector",
+   "resource": "TaxCollector",
+   "set": "People",
+   "name": "TaxCollector",
+   "cell": [
+    13,
+    9
+   ]
+  },
+  {
+   "file": "people_tavernkeep",
+   "resource": "Tavernkeep",
+   "set": "People",
+   "name": "Tavernkeep",
+   "cell": [
+    14,
+    9
+   ]
+  },
+  {
+   "file": "people_oldman",
+   "resource": "OldMan",
+   "set": "People",
+   "name": "Old Man",
+   "cell": [
+    15,
+    9
+   ]
+  },
+  {
+   "file": "people_skeleton",
+   "resource": "Skeleton",
+   "set": "People",
+   "name": "Skeleton",
+   "cell": [
+    0,
+    10
+   ]
+  },
+  {
+   "file": "people_spawn",
+   "resource": "Spawn",
+   "set": "People",
+   "name": "Spawn",
+   "cell": [
+    1,
+    10
+   ]
+  },
+  {
+   "file": "people_golfer",
+   "resource": "Golfer",
+   "set": "People",
+   "name": "Golfer",
+   "cell": [
+    2,
+    10
+   ]
+  },
+  {
+   "file": "people_zoologist",
+   "resource": "Zoologist",
+   "set": "People",
+   "name": "Zoologist",
+   "cell": [
+    3,
+    10
+   ]
+  },
+  {
+   "file": "people_princess",
+   "resource": "Princess",
+   "set": "People",
+   "name": "Princess",
+   "cell": [
+    4,
+    10
+   ]
+  },
+  {
+   "file": "people_towncat",
+   "resource": "TownCat",
+   "set": "People",
+   "name": "Town Cat",
+   "cell": [
+    5,
+    10
+   ]
+  },
+  {
+   "file": "people_towndog",
+   "resource": "TownDog",
+   "set": "People",
+   "name": "Town Dog",
+   "cell": [
+    6,
+    10
+   ]
+  },
+  {
+   "file": "people_townbunny",
+   "resource": "TownBunny",
+   "set": "People",
+   "name": "Town Bunny",
+   "cell": [
+    7,
+    10
+   ]
+  },
+  {
+   "file": "people_nerdyslime",
+   "resource": "NerdySlime",
+   "set": "People",
+   "name": "Nerdy Slime",
+   "cell": [
+    8,
+    10
+   ]
+  },
+  {
+   "file": "people_coolslime",
+   "resource": "CoolSlime",
+   "set": "People",
+   "name": "Cool Slime",
+   "cell": [
+    9,
+    10
+   ]
+  },
+  {
+   "file": "people_elderslime",
+   "resource": "ElderSlime",
+   "set": "People",
+   "name": "Elder Slime",
+   "cell": [
+    10,
+    10
+   ]
+  },
+  {
+   "file": "people_clumsyslime",
+   "resource": "ClumsySlime",
+   "set": "People",
+   "name": "Clumsy Slime",
+   "cell": [
+    11,
+    10
+   ]
+  },
+  {
+   "file": "people_divaslime",
+   "resource": "DivaSlime",
+   "set": "People",
+   "name": "Diva Slime",
+   "cell": [
+    12,
+    10
+   ]
+  },
+  {
+   "file": "people_surlyslime",
+   "resource": "SurlySlime",
+   "set": "People",
+   "name": "Surly Slime",
+   "cell": [
+    13,
+    10
+   ]
+  },
+  {
+   "file": "people_mysticslime",
+   "resource": "MysticSlime",
+   "set": "People",
+   "name": "Mystic Slime",
+   "cell": [
+    14,
+    10
+   ]
+  },
+  {
+   "file": "people_squireslime",
+   "resource": "SquireSlime",
+   "set": "People",
+   "name": "Squire Slime",
+   "cell": [
+    15,
+    10
+   ]
+  },
+  {
+   "file": "people_cattiva",
+   "resource": "Cattiva",
+   "set": "People",
+   "name": "Cattiva",
+   "cell": [
+    0,
+    11
+   ]
+  },
+  {
+   "file": "people_foxparks",
+   "resource": "Foxparks",
+   "set": "People",
+   "name": "Foxparks",
+   "cell": [
+    1,
+    11
+   ]
+  },
+  {
+   "file": "chest_base",
+   "resource": "Containers",
+   "set": null,
+   "name": "Containers",
+   "cell": [
+    2,
+    11
+   ]
+  },
+  {
+   "file": "ore_base",
+   "resource": "Ores",
+   "set": null,
+   "name": "Ores",
+   "cell": [
+    3,
+    11
+   ]
+  },
+  {
+   "file": "gem_base",
+   "resource": "Gems",
+   "set": null,
+   "name": "Gems",
+   "cell": [
+    4,
+    11
+   ]
+  },
+  {
+   "file": "objects_base",
+   "resource": "Objects",
+   "set": null,
+   "name": "Objects",
+   "cell": [
+    5,
+    11
+   ]
+  },
+  {
+   "file": "people_base",
+   "resource": "People",
+   "set": null,
+   "name": "People",
+   "cell": [
+    6,
+    11
+   ]
+  }
+ ]
+}

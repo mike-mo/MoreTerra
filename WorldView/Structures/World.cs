@@ -886,9 +886,11 @@ namespace MoreTerra.Structures
 					Int32 style = typeX / 36;
 					ChestType chestType = ChestType.Chest;
 
-					// Styles past the 1.3 list (and the second chest sheet) use the plain chest marker.
-					if (tileType == TileProperties.Chest && style <= (Int32)ChestType.LockedFrozenChest)
+					// Styles MoreTerra doesn't know yet use the plain chest marker.
+					if (tileType == TileProperties.Chest && style <= (Int32)ChestType.MarbleChest)
 						chestType = (ChestType)style;
+					else if (tileType == TileProperties.Chest2 && style <= ChestType.BoulderChest - ChestType.CrystalChest)
+						chestType = ChestType.CrystalChest + style;
 
 					chestTypeList[new Point(col, row)] = chestType;
 				}
