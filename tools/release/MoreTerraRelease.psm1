@@ -130,31 +130,45 @@ function Assert-PackageContents {
     }
 }
 
+function Assert-EmptyOutputDirectory {
+    param([Parameter(Mandatory)][string]$Path)
+    if ((Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw "Output path '$Path' is a file. Choose a new or empty folder."
+    }
+    if ((Test-Path -LiteralPath $Path) -and @(Get-ChildItem -LiteralPath $Path -Force).Count -gt 0) {
+        throw "Output folder '$Path' is not empty. The packager never deletes files; choose a new or empty folder, or empty this one yourself."
+    }
+}
+
 function New-MoreTerraPackage {
     <#
         Publishes MoreTerra for win-x64 (framework-dependent), zips it with the license files,
-        checks the extracted archive and writes SHA256SUMS. Returns version, tag and hash.
+        checks the extracted archive and writes SHA256SUMS. Everything is built in a private temp
+        folder; only MoreTerra_Binaries.zip and SHA256SUMS are copied to OutputDirectory, which
+        must be new or empty. Returns one object with version, tag and hash.
     #>
     param([Parameter(Mandatory)][string]$OutputDirectory)
+    $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
+    Assert-EmptyOutputDirectory $OutputDirectory
     $version = Get-ProjectVersion
 
-    $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
     $work = Join-Path ([IO.Path]::GetTempPath()) ("moreterra-package-" + [Guid]::NewGuid().ToString('n'))
     $staging = Join-Path $work 'staging'
     $extracted = Join-Path $work 'extracted'
+    $assets = Join-Path $work 'assets'
     try {
-        if (Test-Path -LiteralPath $OutputDirectory) { Remove-Item -LiteralPath $OutputDirectory -Recurse -Force }
-        New-Item -ItemType Directory -Path $OutputDirectory, $staging, $extracted | Out-Null
+        New-Item -ItemType Directory -Path $staging, $extracted, $assets | Out-Null
 
+        # Build output goes to the console, never into this function's return value.
         & dotnet publish $script:ProjectPath -c Release -r win-x64 --self-contained false -o $staging `
-            -p:DebugType=none -p:DebugSymbols=false -p:ContinuousIntegrationBuild=true --nologo
+            -p:DebugType=none -p:DebugSymbols=false -p:ContinuousIntegrationBuild=true --nologo | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed (exit $LASTEXITCODE)." }
 
         Copy-Item -LiteralPath (Join-Path $script:RepoRoot 'LICENSE') -Destination (Join-Path $staging 'LICENSE.txt')
         Copy-Item -LiteralPath (Join-Path $script:RepoRoot 'THIRD-PARTY-NOTICES.txt') -Destination $staging
         Assert-PackageContents -Directory $staging -Version $version
 
-        $zip = Join-Path $OutputDirectory $script:ZipName
+        $zip = Join-Path $assets $script:ZipName
         Compress-Archive -Path (Join-Path $staging '*') -DestinationPath $zip -CompressionLevel Optimal
 
         # Check what users will actually get: the extracted archive.
@@ -162,10 +176,21 @@ function New-MoreTerraPackage {
         Assert-PackageContents -Directory $extracted -Version $version
 
         $hash = Get-FileSha256 $zip
-        [IO.File]::WriteAllText((Join-Path $OutputDirectory $script:SumsName), "$hash  $($script:ZipName)`n")
+        [IO.File]::WriteAllText((Join-Path $assets $script:SumsName), "$hash  $($script:ZipName)`n")
+        Assert-ReleaseAssets -Directory $assets -ExpectedSha256 $hash | Out-Null
+
+        # Hand over only the two release files, and only into a folder that is still empty.
+        Assert-EmptyOutputDirectory $OutputDirectory
+        New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
+        foreach ($name in $script:AssetNames) {
+            Copy-Item -LiteralPath (Join-Path $assets $name) -Destination (Join-Path $OutputDirectory $name)
+        }
         Assert-ReleaseAssets -Directory $OutputDirectory -ExpectedSha256 $hash | Out-Null
 
-        return [pscustomobject]@{ Version = $version; Tag = "v$version"; Sha256 = $hash; Zip = $zip }
+        return [pscustomobject]@{
+            Version = $version; Tag = "v$version"; Sha256 = $hash
+            Zip = (Join-Path $OutputDirectory $script:ZipName)
+        }
     }
     finally {
         Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
@@ -257,6 +282,34 @@ Download ``MoreTerra_Binaries.zip``, extract it and run ``MoreTerra.exe`` (or ``
 
 # ------------------------------------------------------------------ draft release
 
+function Get-VerifiedDraftAsset {
+    <#
+        Checks that a release is still an unpublished draft for the expected tag and that every
+        file already on it is one of ours, fully uploaded and byte-identical to this build.
+        Returns the names of the files that are already there. Read only.
+    #>
+    param([string]$Repo, [string]$Tag, [long]$Id, [string]$AssetDirectory)
+    $release = Get-Release -Repo $Repo -Id $Id
+    if (-not $release.draft) { throw "Release $Tag is no longer a draft ($($release.html_url)). Published releases are never changed." }
+    if ($release.tag_name -cne $Tag) { throw "Draft release $Id now points to tag '$($release.tag_name)', expected $Tag. Nothing was uploaded." }
+    $present = [System.Collections.Generic.List[string]]::new()
+    foreach ($asset in @($release.assets)) {
+        if ($asset.name -notin $script:AssetNames) {
+            throw "Draft $Tag has an unexpected asset '$($asset.name)'. Delete it from the draft by hand, then run again."
+        }
+        if ($asset.state -ne 'uploaded') {
+            throw "Asset $($asset.name) on draft $Tag is in state '$($asset.state)'. Delete that asset from the draft by hand, then run again."
+        }
+        $remote = Get-ReleaseAssetSha256 -Repo $Repo -Tag $Tag -Name $asset.name
+        $local = Get-FileSha256 (Join-Path $AssetDirectory $asset.name)
+        if ($remote -ne $local) {
+            throw "Asset $($asset.name) on draft $Tag has different bytes ($remote) than this build ($local). Assets are never replaced."
+        }
+        $present.Add($asset.name)
+    }
+    return $present.ToArray()
+}
+
 function Invoke-PrepareDraftRelease {
     <#
         Creates (or resumes) the vX.Y.Z tag and an unpublished draft release for an already built
@@ -283,29 +336,37 @@ function Invoke-PrepareDraftRelease {
     $title = "MoreTerra $tag"
     $log = [System.Collections.Generic.List[string]]::new()
 
-    # 1. Tag: create it at the built commit, or reuse it only if it already points there.
+    # 1. Preflight, read only: tag, releases for the tag (drafts included) and their assets.
+    #    Any conflict stops the run here, before anything is written.
     $tagCommit = Get-TagCommit -Repo $Repo -Tag $tag
-    if ($null -eq $tagCommit) {
-        $tagObject = Invoke-Gh @('api', '-X', 'POST', "repos/$Repo/git/tags",
-            '-f', "tag=$tag", '-f', "message=$title", '-f', "object=$Commit", '-f', 'type=commit') | ConvertFrom-Json
-        Invoke-Gh @('api', '-X', 'POST', "repos/$Repo/git/refs", '-f', "ref=refs/tags/$tag", '-f', "sha=$($tagObject.sha)") | Out-Null
-        $tagCommit = Get-TagCommit -Repo $Repo -Tag $tag
-        $log.Add("Created annotated tag $tag.")
-    }
-    else {
-        $log.Add("Tag $tag already exists.")
-    }
-    if ($tagCommit -ne $Commit) {
+    if ($null -ne $tagCommit -and $tagCommit -ne $Commit) {
         throw "Tag $tag points to $tagCommit, not the built commit $Commit. Tags are never moved; raise <Version> in WorldView/MoreTerra.csproj for a new release."
     }
-
-    # 2. Release: resume a draft for this tag, refuse anything published.
     $releases = @(Get-ReleasesForTag -Repo $Repo -Tag $tag)
     if ($releases.Count -gt 1) { throw "Found $($releases.Count) releases for $tag. Delete the extra drafts by hand, then run again." }
     if ($releases.Count -eq 1) {
         if (-not $releases[0].draft) {
             throw "Release $tag is already published ($($releases[0].html_url)). Published releases are never changed; raise the version for a new release."
         }
+        if ($null -eq $tagCommit) {
+            throw "A draft release for $tag exists ($($releases[0].html_url)) but the tag does not, so its files may not come from this build. Nothing was changed. Delete that draft by hand, then run again."
+        }
+        Get-VerifiedDraftAsset -Repo $Repo -Tag $tag -Id $releases[0].id -AssetDirectory $AssetDirectory | Out-Null
+    }
+
+    # 2. Tag and draft, only for what is missing.
+    if ($null -eq $tagCommit) {
+        $tagObject = Invoke-Gh @('api', '-X', 'POST', "repos/$Repo/git/tags",
+            '-f', "tag=$tag", '-f', "message=$title", '-f', "object=$Commit", '-f', 'type=commit') | ConvertFrom-Json
+        Invoke-Gh @('api', '-X', 'POST', "repos/$Repo/git/refs", '-f', "ref=refs/tags/$tag", '-f', "sha=$($tagObject.sha)") | Out-Null
+        if ((Get-TagCommit -Repo $Repo -Tag $tag) -ne $Commit) { throw "New tag $tag does not point to $Commit." }
+        $log.Add("Created annotated tag $tag.")
+    }
+    else {
+        $log.Add("Tag $tag already points to the built commit.")
+    }
+
+    if ($releases.Count -eq 1) {
         $log.Add("Resuming draft release $tag.")
     }
     else {
@@ -324,25 +385,10 @@ function Invoke-PrepareDraftRelease {
     }
     $releaseId = $releases[0].id
 
-    # 3. Assets: keep matching uploads, add missing ones, never replace.
-    $release = Get-Release -Repo $Repo -Id $releaseId
-    $existing = @{}
-    foreach ($asset in @($release.assets)) {
-        if ($asset.name -notin $script:AssetNames) {
-            throw "Draft $tag has an unexpected asset '$($asset.name)'. Delete it from the draft by hand, then run again."
-        }
-        $existing[$asset.name] = $asset
-    }
+    # 3. Recheck the draft and every file already on it, then add only the missing files.
+    $present = @(Get-VerifiedDraftAsset -Repo $Repo -Tag $tag -Id $releaseId -AssetDirectory $AssetDirectory)
     foreach ($name in $script:AssetNames) {
-        $local = Get-FileSha256 (Join-Path $AssetDirectory $name)
-        if ($existing.ContainsKey($name)) {
-            if ($existing[$name].state -ne 'uploaded') {
-                throw "Asset $name on draft $tag is in state '$($existing[$name].state)'. Delete that asset from the draft by hand, then run again."
-            }
-            $remote = Get-ReleaseAssetSha256 -Repo $Repo -Tag $tag -Name $name
-            if ($remote -ne $local) {
-                throw "Asset $name on draft $tag has different bytes ($remote) than this build ($local). Assets are never replaced."
-            }
+        if ($name -in $present) {
             $log.Add("$name was already attached with matching bytes.")
         }
         else {
@@ -370,5 +416,5 @@ function Invoke-PrepareDraftRelease {
 }
 
 Export-ModuleMember -Function Assert-ReleaseVersion, Assert-CommitSha, Get-ProjectVersion, Get-FileSha256, `
-    Read-Sha256Sums, Assert-ReleaseAssets, Assert-PackageContents, New-MoreTerraPackage, Set-GhInvoker, `
+    Read-Sha256Sums, Assert-ReleaseAssets, Assert-PackageContents, Assert-EmptyOutputDirectory, New-MoreTerraPackage, Set-GhInvoker, `
     Get-TagCommit, Get-ReleasesForTag, Invoke-PrepareDraftRelease, Get-RuntimeNotes

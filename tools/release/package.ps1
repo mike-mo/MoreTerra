@@ -9,9 +9,14 @@
     version comes from <Version> in the project file. Used by the release workflow and locally:
 
         pwsh tools/release/package.ps1 -OutputDirectory out/release
+
+    The output folder must be new or empty. Nothing in it is ever deleted, so for another run
+    pick a new folder (or empty the old one yourself). Without -OutputDirectory, each run uses a
+    new temp folder and prints its path.
 #>
 param(
-    [string]$OutputDirectory = (Join-Path ([IO.Path]::GetTempPath()) 'moreterra-release'),
+    # Must be new or empty; the packager never deletes anything there.
+    [string]$OutputDirectory = (Join-Path ([IO.Path]::GetTempPath()) ('moreterra-release-' + [Guid]::NewGuid().ToString('n'))),
     [string]$Commit = ''
 )
 $ErrorActionPreference = 'Stop'

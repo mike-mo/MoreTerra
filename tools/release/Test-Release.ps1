@@ -10,9 +10,13 @@
     overwrite fails the test.
 
         pwsh tools/release/Test-Release.ps1
-        pwsh tools/release/Test-Release.ps1 -PackageDirectory out/release   # also checks a built package
+        pwsh tools/release/Test-Release.ps1 -Build                          # also builds and checks a real package
+        pwsh tools/release/Test-Release.ps1 -PackageDirectory out/release   # checks an existing package
 #>
-param([string]$PackageDirectory)
+param(
+    [string]$PackageDirectory,
+    [switch]$Build   # also runs a real package build into a fresh temp folder (needs the .NET SDK)
+)
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'MoreTerraRelease.psm1') -Force
 
@@ -32,6 +36,7 @@ function New-FakeGitHub {
         Calls = [System.Collections.Generic.List[string]]::new()
         Notes = $null
         FailWhen = $null    # scriptblock($arguments) -> error text to simulate an API failure
+        OnCall = $null      # scriptblock($arguments) run before each call, to change state mid-run
         NextId = 100
     }
 }
@@ -65,6 +70,7 @@ function Invoke-FakeGh($gh, [string[]]$a) {
     $gh.Calls.Add($line)
     $ok = { param($out) [pscustomobject]@{ ExitCode = 0; Output = $out } }
     $err = { param($out) [pscustomobject]@{ ExitCode = 1; Output = $out } }
+    if ($gh.OnCall) { & $gh.OnCall $a }
     if ($gh.FailWhen) { $failure = & $gh.FailWhen $a; if ($failure) { return & $err $failure } }
 
     if ($a[0] -eq 'api') {
@@ -350,6 +356,88 @@ Test-Case 'Unexpected API failure stops the run' {
     Assert-NoWrites $gh
 }
 
+Test-Case 'Draft without its tag is refused with no writes' {
+    $gh = New-FakeGitHub; $assets = New-Assets
+    Add-FakeRelease $gh 'v2.0.0' $true | Out-Null
+    Assert-Throws { Invoke-Draft $gh $assets } 'the tag does not'
+    Assert-NoWrites $gh
+    Assert-True ($gh.Refs.Count -eq 0 -and $gh.TagObjects.Count -eq 0) 'No tag may be created.'
+}
+
+Test-Case 'Draft without its tag and with other bytes does not get a tag' {
+    $gh = New-FakeGitHub; $assets = New-Assets
+    $release = Add-FakeRelease $gh 'v2.0.0' $true
+    Add-FakeAsset $gh $release 'MoreTerra_Binaries.zip' ([Text.Encoding]::UTF8.GetBytes('unrelated build'))
+    Assert-Throws { Invoke-Draft $gh $assets } 'the tag does not'
+    Assert-NoWrites $gh
+    Assert-True ($gh.Refs.Count -eq 0) 'No tag may be created.'
+}
+
+Test-Case 'Conflicting file is found before any missing file is uploaded' {
+    $gh = New-FakeGitHub; $assets = New-Assets
+    $gh.Refs['refs/tags/v2.0.0'] = @{ type = 'commit'; sha = $Commit }
+    $release = Add-FakeRelease $gh 'v2.0.0' $true
+    Add-FakeAsset $gh $release 'SHA256SUMS' ([Text.Encoding]::UTF8.GetBytes(('2' * 64) + "  MoreTerra_Binaries.zip`n"))
+    Assert-Throws { Invoke-Draft $gh $assets } 'SHA256SUMS on draft v2.0.0 has different bytes'
+    Assert-NoWrites $gh
+}
+
+Test-Case 'Draft published between checks: nothing is uploaded' {
+    $gh = New-FakeGitHub; $assets = New-Assets
+    $gh.Refs['refs/tags/v2.0.0'] = @{ type = 'commit'; sha = $Commit }
+    $release = Add-FakeRelease $gh 'v2.0.0' $true
+    Add-FakeAsset $gh $release 'MoreTerra_Binaries.zip' $assets.Zip
+    $script:fetches = 0
+    $gh.OnCall = { param($a) if ($a[0] -eq 'api' -and $a[1] -match '/releases/\d+$') { $script:fetches++; if ($script:fetches -eq 2) { $release.draft = $false } } }.GetNewClosure()
+    Assert-Throws { Invoke-Draft $gh $assets } 'no longer a draft'
+    Assert-NoWrites $gh
+}
+
+Test-Case 'Draft moved to another tag between checks: nothing is uploaded' {
+    $gh = New-FakeGitHub; $assets = New-Assets
+    $gh.Refs['refs/tags/v2.0.0'] = @{ type = 'commit'; sha = $Commit }
+    $release = Add-FakeRelease $gh 'v2.0.0' $true
+    $script:fetches = 0
+    $gh.OnCall = { param($a) if ($a[0] -eq 'api' -and $a[1] -match '/releases/\d+$') { $script:fetches++; if ($script:fetches -eq 2) { $release.tag_name = 'v9.9.9' } } }.GetNewClosure()
+    Assert-Throws { Invoke-Draft $gh $assets } "now points to tag 'v9.9.9'"
+    Assert-NoWrites $gh
+}
+
+Test-Case 'Packaging refuses a non-empty output folder and leaves it untouched' {
+    $dir = Join-Path ([IO.Path]::GetTempPath()) ("moreterra-sentinel-" + [Guid]::NewGuid().ToString('n'))
+    New-Item -ItemType Directory -Path (Join-Path $dir 'keep') | Out-Null
+    Set-Content -LiteralPath (Join-Path $dir 'sentinel.txt') -Value 'do not delete'
+    Set-Content -LiteralPath (Join-Path $dir 'MoreTerra_Binaries.zip') -Value 'old build'
+    $before = @(Get-ChildItem -LiteralPath $dir -Recurse -Force | ForEach-Object { "$($_.FullName)|$($_.Length)" })
+    Assert-Throws { New-MoreTerraPackage -OutputDirectory $dir } 'is not empty'
+    $after = @(Get-ChildItem -LiteralPath $dir -Recurse -Force | ForEach-Object { "$($_.FullName)|$($_.Length)" })
+    Assert-True (($before -join ';') -eq ($after -join ';')) 'Output folder contents changed.'
+    Assert-True ((Get-Content -LiteralPath (Join-Path $dir 'sentinel.txt')) -eq 'do not delete') 'Sentinel changed.'
+    $file = Join-Path $dir 'sentinel.txt'
+    Assert-Throws { New-MoreTerraPackage -OutputDirectory $file } 'is a file'
+    Remove-Item -LiteralPath $dir -Recurse -Force
+}
+
+if ($Build) {
+    Test-Case 'Real package build into a new folder' {
+        $parent = Join-Path ([IO.Path]::GetTempPath()) ("moreterra-build-" + [Guid]::NewGuid().ToString('n'))
+        New-Item -ItemType Directory -Path $parent | Out-Null
+        Set-Content -LiteralPath (Join-Path $parent 'sentinel.txt') -Value 'do not delete'
+        $out = Join-Path $parent 'release'
+        $result = @(New-MoreTerraPackage -OutputDirectory $out)
+        Assert-True ($result.Count -eq 1 -and $result[0] -is [pscustomobject]) "Expected one result object, got $($result.Count) items."
+        Assert-True ($result[0].Version -eq (Get-ProjectVersion) -and $result[0].Sha256 -match '^[0-9a-f]{64}$') 'Bad result object.'
+        $names = @(Get-ChildItem -LiteralPath $out -Force | ForEach-Object Name | Sort-Object)
+        Assert-True (($names -join ',') -eq 'MoreTerra_Binaries.zip,SHA256SUMS') "Unexpected output: $($names -join ',')"
+        Assert-True ((Get-Content -LiteralPath (Join-Path $parent 'sentinel.txt')) -eq 'do not delete') 'Sentinel next to the output changed.'
+        Assert-Throws { New-MoreTerraPackage -OutputDirectory $out } 'is not empty'
+        Assert-True ((Assert-ReleaseAssets -Directory $out) -eq $result[0].Sha256) 'Second run changed the output.'
+        $script:BuiltPackage = $out
+        Write-Host "      $($result[0].Version), SHA-256 $($result[0].Sha256)"
+    }
+    if (-not $PackageDirectory -and $script:BuiltPackage) { $PackageDirectory = $script:BuiltPackage }
+}
+
 if ($PackageDirectory) {
     Test-Case "Built package in $PackageDirectory" {
         $version = Get-ProjectVersion
@@ -368,4 +456,5 @@ if ($PackageDirectory) {
 
 Write-Host ''
 Write-Host "$script:Passed passed, $script:Failures failed"
+if ($Build -and $script:BuiltPackage) { Remove-Item -LiteralPath (Split-Path $script:BuiltPackage) -Recurse -Force -ErrorAction SilentlyContinue }
 if ($script:Failures) { exit 1 }
