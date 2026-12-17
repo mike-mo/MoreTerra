@@ -4,7 +4,7 @@
 This program will allow you to create a full view of your Terraria world. It's possible to highlight elements like Chests, Shadow Orbs, Heart Stones, as well as ores like Gold, Diamond, and many more.
 It supports command line arguments, for servers to periodically generate a new map without any user intervention.
 
-It reads worlds from Terraria 1.3 and newer, including current 1.4.x worlds.
+It's updated for Terraria 1.4: it reads current 1.4.x worlds (tested with 1.4.5) as well as 1.3 worlds, and it has markers for the 1.4 chests, town NPCs and town pets. It now runs on .NET 11 (see Requirements).
 
 ## Requirements
 MoreTerra needs the **.NET 11 Desktop Runtime** (Windows x64). If it's missing, Windows shows a prompt with a download link when you start MoreTerra. You can also install it ahead of time:
@@ -23,14 +23,14 @@ dotnet build WorldView\MoreTerra.sln -c Release
 ```
 
 ## Changing the markers
-The map markers are 16x16 pixel art in [tools/markers/markers.png](tools/markers/markers.png), one marker per 16x16 cell. [markers.json](tools/markers/markers.json) maps each cell to a file in `WorldView\Resources`. Edit the sheet in any pixel editor (hard pixels, no antialiasing), then run `python tools\markers\slice_markers.py` (needs Pillow) and rebuild.
+The map markers are 16x16 pixel art in [tools/markers/markers.png](tools/markers/markers.png), one marker per 16x16 cell. [markers.json](tools/markers/markers.json) maps each cell to a file in `WorldView\Resources`. Edit the sheet in any pixel editor (hard pixels, no antialiasing), then run `python tools\markers\slice_markers.py` (needs Pillow) and rebuild. `python tools\markers\make_legend.py` refreshes the symbol legend below.
 
 ## Example Map
 ![Sample Map](http://i.imgur.com/YH6m2.jpg)
 (_click for larger version_)
 
 ## Symbol Legend
-![Symbol Legend](http://i.imgur.com/pWbYUgv.png)
+![Symbol Legend](docs/symbol-legend.png)
 
 ## FAQ
 
