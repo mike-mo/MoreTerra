@@ -474,6 +474,44 @@ Test-Case 'Uploaded file replaced between uploads: the second file is not upload
     } 'different bytes'
 }
 
+# Changes made while the files already on the draft are being downloaded and compared must be
+# caught by the last reads before the upload.
+function Invoke-ChangeDuringCheck([scriptblock]$Change, [string]$Expected) {
+    $gh = New-FakeGitHub; $assets = New-Assets
+    Set-FakeTag $gh
+    Add-FakeRelease $gh 'v2.0.0' $true | Out-Null
+    $state = @{ zipUploaded = $false; downloaded = $false; changed = $false }
+    $gh.OnCall = {
+        param($a)
+        $line = $a -join ' '
+        if ($state.downloaded -and -not $state.changed) { & $Change $gh $assets; $state.changed = $true }
+        if ($state.zipUploaded -and $line -match 'releases/assets/\d+') { $state.downloaded = $true }
+        if ($line -match 'uploads\.github\.com.*name=MoreTerra_Binaries\.zip') { $state.zipUploaded = $true }
+    }.GetNewClosure()
+    Assert-Throws { Invoke-Draft $gh $assets } $Expected
+    Assert-True $state.changed 'The change was never made.'
+    $uploads = @($gh.Calls | Where-Object { $_ -match 'uploads\.github\.com' })
+    Assert-True ($uploads.Count -eq 1 -and $uploads[0] -match 'MoreTerra_Binaries\.zip') "Only the first upload may happen, got: $($uploads -join '; ')"
+}
+
+Test-Case 'Draft published while its files are being checked: nothing more is uploaded' {
+    Invoke-ChangeDuringCheck { param($gh, $assets) $gh.Releases[0].draft = $false } 'no longer a draft'
+}
+
+Test-Case 'Tag moved while the draft files are being checked: nothing more is uploaded' {
+    Invoke-ChangeDuringCheck { param($gh, $assets) Set-FakeTag $gh -To $OtherCommit } 'now points to'
+}
+
+Test-Case 'File replaced on the draft while it is being checked: nothing more is uploaded' {
+    Invoke-ChangeDuringCheck {
+        param($gh, $assets)
+        $release = $gh.Releases[0]
+        $old = @($release.assets | Where-Object name -eq 'MoreTerra_Binaries.zip')[0]
+        $release.assets.Remove($old) | Out-Null
+        Add-FakeAsset $gh $release 'MoreTerra_Binaries.zip' ([Text.Encoding]::UTF8.GetBytes('swapped'))
+    } 'changed while they were being checked'
+}
+
 Test-Case 'Packaging refuses a non-empty output folder and leaves it untouched' {
     $dir = Join-Path ([IO.Path]::GetTempPath()) ("moreterra-sentinel-" + [Guid]::NewGuid().ToString('n'))
     New-Item -ItemType Directory -Path (Join-Path $dir 'keep') | Out-Null

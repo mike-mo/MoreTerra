@@ -182,13 +182,44 @@ namespace MoreTerra
             {
                 LoadSettings(path);
             }
-            catch (Exception ex)
+            catch (SettingsTooNewException ex)
             {
+                // Written by a newer MoreTerra: keep it as is for that version and don't save over it.
                 settingsLoadFailed = true;
                 ResetToDefaults();
                 throw new InvalidDataException(String.Format(
-                    "Your settings file could not be read ({0}). MoreTerra is using default settings for this session " +
-                    "and will not overwrite {1}. Fix or delete that file to save settings again.", ex.Message, path), ex);
+                    "Your settings file was saved by a newer MoreTerra ({0}). This version is using default settings " +
+                    "for this session and will not change {1}.", ex.Message, path), ex);
+            }
+            catch (Exception ex)
+            {
+                // Unreadable: keep the original bytes under a backup name, then start fresh so
+                // settings can be saved again instead of failing on every launch.
+                ResetToDefaults();
+                String backup = null;
+                try
+                {
+                    backup = String.Format(CultureInfo.InvariantCulture, "{0}.unreadable-{1:yyyyMMdd-HHmmss}", path, DateTime.Now);
+                    for (Int32 n = 2; File.Exists(backup); n++)
+                        backup = String.Format(CultureInfo.InvariantCulture, "{0}.unreadable-{1:yyyyMMdd-HHmmss}-{2}", path, DateTime.Now, n);
+                    File.Move(path, backup);
+                }
+                catch (Exception moveEx) when (moveEx is IOException || moveEx is UnauthorizedAccessException)
+                {
+                    backup = null;
+                }
+
+                if (backup == null)
+                {
+                    settingsLoadFailed = true;
+                    throw new InvalidDataException(String.Format(
+                        "Your settings file could not be read ({0}). MoreTerra is using default settings for this session " +
+                        "and will not overwrite {1}. Fix or delete that file to save settings again.", ex.Message, path), ex);
+                }
+
+                throw new InvalidDataException(String.Format(
+                    "Your settings file could not be read ({0}). It was kept as {1} and MoreTerra is starting with " +
+                    "default settings.", ex.Message, backup), ex);
             }
         }
 
@@ -554,6 +585,38 @@ namespace MoreTerra
         #endregion
 
         #region Load/Save Functions
+        private sealed class SettingsTooNewException : IOException
+        {
+            public SettingsTooNewException(String message) : base(message) { }
+        }
+
+        // Older MoreTerra versions wrote values into attributes without escaping, so a path or
+        // item name with '&' (like "Moonman & Company") made the file invalid XML. Those bare
+        // ampersands are escaped and the file is read again; anything else is left as an error.
+        private static readonly System.Text.RegularExpressions.Regex BareAmpersand = new System.Text.RegularExpressions.Regex(
+            "&(?!(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9A-Fa-f]+);)");
+
+        private static XmlDocument LoadSettingsXml(String path)
+        {
+            XmlDocument xmlDoc = new XmlDocument();
+            try
+            {
+                xmlDoc.Load(path);
+                return xmlDoc;
+            }
+            catch (XmlException)
+            {
+                String text = File.ReadAllText(path);
+                String repaired = BareAmpersand.Replace(text, "&amp;");
+                if (repaired == text)
+                    throw;
+
+                XmlDocument repairedDoc = new XmlDocument();
+                repairedDoc.LoadXml(repaired);
+                return repairedDoc;
+            }
+        }
+
         private void LoadSettings(String path)
         {
             curSettingsName = "Default";
@@ -564,8 +627,7 @@ namespace MoreTerra
             XmlNodeList settingsNodes;
             XmlNode parseNode;
             XmlNodeList parseNodeList;
-            XmlDocument xmlDoc = new XmlDocument();
-            xmlDoc.Load(path);
+            XmlDocument xmlDoc = LoadSettingsXml(path);
 
             baseNode = xmlDoc.DocumentElement;
 
@@ -575,10 +637,12 @@ namespace MoreTerra
             if (baseNode.Attributes["version"] == null)
                 settingsVer = 0;
             else
-                settingsVer = Int32.Parse(baseNode.Attributes["version"].Value);
+                settingsVer = Int32.Parse(baseNode.Attributes["version"].Value, CultureInfo.InvariantCulture);
 
-            if (settingsVer < 0 || settingsVer > UserSettingsVersion)
-                throw new InvalidDataException(String.Format("settings version {0} is newer than this MoreTerra supports", settingsVer));
+            if (settingsVer > UserSettingsVersion)
+                throw new SettingsTooNewException(String.Format("settings version {0} is newer than this MoreTerra supports", settingsVer));
+            if (settingsVer < 0)
+                throw new InvalidDataException(String.Format("unknown settings version {0}", settingsVer));
 
             switch (settingsVer)
             {

@@ -318,17 +318,30 @@ function Assert-ReleaseTag {
     if ($info.Commit -ne $Commit) { throw "Tag $Tag now points to $($info.Commit), not the built commit $Commit." }
 }
 
-function Get-VerifiedDraftAsset {
-    <#
-        Checks that the release with this ID is still an unpublished draft for the expected tag and
-        that every file already on it is one of ours, fully uploaded and byte-identical to this
-        build (downloaded by asset ID). Returns the names of the files that are there. Read only.
-    #>
-    param([string]$Repo, [string]$Tag, [long]$Id, [string]$AssetDirectory)
+function Get-CheckedDraft {
+    <# Reads the release by ID and checks it is still an unpublished draft for the expected tag. #>
+    param([string]$Repo, [string]$Tag, [long]$Id)
     $release = Get-Release -Repo $Repo -Id $Id
     if ($release.id -ne $Id) { throw "GitHub returned release $($release.id) when asked for release $Id." }
     if (-not $release.draft) { throw "Release $Tag is no longer a draft ($($release.html_url)). Published releases are never changed." }
     if ($release.tag_name -cne $Tag) { throw "Draft release $Id now points to tag '$($release.tag_name)', expected $Tag. Nothing more was uploaded." }
+    return $release
+}
+
+function Get-DraftAssetKey($release) {
+    # GitHub gives a replaced file a new asset ID, so IDs, names and states identify what is attached.
+    return (@($release.assets) | ForEach-Object { "$($_.id)|$($_.name)|$($_.state)" } | Sort-Object) -join ';'
+}
+
+function Get-VerifiedDraftAsset {
+    <#
+        Checks that the release with this ID is still an unpublished draft for the expected tag and
+        that every file already on it is one of ours, fully uploaded and byte-identical to this
+        build (downloaded by asset ID). Returns the names of the files that are there and a key of
+        the attached assets for Assert-DraftUnchanged. Read only.
+    #>
+    param([string]$Repo, [string]$Tag, [long]$Id, [string]$AssetDirectory)
+    $release = Get-CheckedDraft -Repo $Repo -Tag $Tag -Id $Id
     $present = [System.Collections.Generic.List[string]]::new()
     foreach ($asset in @($release.assets)) {
         if ($asset.name -notin $script:AssetNames) {
@@ -344,7 +357,16 @@ function Get-VerifiedDraftAsset {
         }
         $present.Add($asset.name)
     }
-    return $present.ToArray()
+    return [pscustomobject]@{ Names = $present.ToArray(); AssetKey = (Get-DraftAssetKey $release) }
+}
+
+function Assert-DraftUnchanged {
+    <# Cheap re-read right before an upload: same draft, same tag, same attached assets as verified. #>
+    param([string]$Repo, [string]$Tag, [long]$Id, [string]$AssetKey)
+    $release = Get-CheckedDraft -Repo $Repo -Tag $Tag -Id $Id
+    if ((Get-DraftAssetKey $release) -cne $AssetKey) {
+        throw "The files on draft $Tag changed while they were being checked. Nothing more was uploaded; check the draft and run again."
+    }
 }
 
 function Invoke-PrepareDraftRelease {
@@ -353,10 +375,12 @@ function Invoke-PrepareDraftRelease {
         already built and verified package. Never publishes, moves a tag or replaces an asset.
 
         GitHub has no compare-and-swap for releases, so a check and the write that follows it are
-        two separate requests. The draft, tag and files are checked again right before every
-        upload and once more at the end, which narrows the window to a single request but can't
-        close it: if someone with write access publishes or retags the draft at that moment, one
-        file can still land on it. The final check then fails the run and says so.
+        separate requests. Before every upload the files already on the draft are downloaded and
+        compared, then the tag and the draft (state, tag and attached assets) are read again as
+        the last requests before the upload, and everything is checked once more at the end. That
+        leaves a short window (those last reads and the upload itself) that can't be closed: if
+        someone with write access publishes or retags the draft during it, one file can still
+        land on it. The final check then fails the run and says so.
     #>
     param(
         [Parameter(Mandatory)][string]$Repo,
@@ -433,23 +457,25 @@ function Invoke-PrepareDraftRelease {
     }
     $releaseId = [long]$releases[0].id
 
-    # 3. Upload missing files to that release ID. Right before each upload, check again that it
-    #    is still a draft for this tag, that the tag is still annotated at the built commit and
-    #    that every file already attached matches this build.
+    # 3. Upload missing files to that release ID. Before each upload, check that every file
+    #    already attached matches this build (the slow part), then, as the last reads before the
+    #    upload, that the tag is still annotated at the built commit and the release is still a
+    #    draft for this tag with the same files attached.
     foreach ($name in $script:AssetNames) {
-        Assert-ReleaseTag -Repo $Repo -Tag $tag -Commit $Commit
-        $present = @(Get-VerifiedDraftAsset -Repo $Repo -Tag $tag -Id $releaseId -AssetDirectory $AssetDirectory)
-        if ($name -in $present) {
+        $verified = Get-VerifiedDraftAsset -Repo $Repo -Tag $tag -Id $releaseId -AssetDirectory $AssetDirectory
+        if ($name -in $verified.Names) {
             $log.Add("$name was already attached with matching bytes.")
             continue
         }
+        Assert-ReleaseTag -Repo $Repo -Tag $tag -Commit $Commit
+        Assert-DraftUnchanged -Repo $Repo -Tag $tag -Id $releaseId -AssetKey $verified.AssetKey
         Send-ReleaseAsset -Repo $Repo -ReleaseId $releaseId -Path (Join-Path $AssetDirectory $name)
         $log.Add("Uploaded $name.")
     }
 
     # 4. Final check of what a maintainer will review.
     Assert-ReleaseTag -Repo $Repo -Tag $tag -Commit $Commit
-    $present = @(Get-VerifiedDraftAsset -Repo $Repo -Tag $tag -Id $releaseId -AssetDirectory $AssetDirectory | Sort-Object)
+    $present = @((Get-VerifiedDraftAsset -Repo $Repo -Tag $tag -Id $releaseId -AssetDirectory $AssetDirectory).Names | Sort-Object)
     if (($present -join '|') -ne (@($script:AssetNames | Sort-Object) -join '|')) {
         throw "Draft $tag has assets '$($present -join ', ')', expected '$($script:AssetNames -join ', ')'."
     }
