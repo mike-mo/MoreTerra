@@ -1,0 +1,113 @@
+name: 'MoreTerra: Build and release'
+
+# Manual only: Actions > MoreTerra: Build and release > Run workflow.
+#   Build only (default)   builds the selected branch and uploads MoreTerra_Binaries.zip and
+#                          SHA256SUMS as a run artifact. No tag, no release.
+#   Prepare draft release  master only. Also creates the annotated vX.Y.Z tag (X.Y.Z is <Version>
+#                          in WorldView/MoreTerra.csproj) at the built commit and an unpublished
+#                          "MoreTerra vX.Y.Z" draft with the same verified files. A maintainer
+#                          reviews the draft and publishes it by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Build only, or also prepare a draft release (master only)'
+        type: choice
+        required: true
+        default: 'Build only'
+        options:
+          - 'Build only'
+          - 'Prepare draft release'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and package
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      sha256: ${{ steps.package.outputs.sha256 }}
+      artifact: ${{ steps.artifact.outputs.name }}
+    steps:
+      - name: Refuse draft releases from other branches
+        if: inputs.mode == 'Prepare draft release' && github.ref != 'refs/heads/master'
+        shell: pwsh
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          Write-Error "Draft releases can only be prepared from master, not $env:REF. Run again with Build only."
+          exit 1
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build, package and verify
+        id: package
+        shell: pwsh
+        env:
+          COMMIT: ${{ github.sha }}
+        run: ./tools/release/package.ps1 -OutputDirectory "$env:RUNNER_TEMP/moreterra-release" -Commit $env:COMMIT
+
+      - name: Name the artifact
+        id: artifact
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          "name=MoreTerra-v$env:VERSION-$($env:COMMIT.Substring(0, 12))" | Add-Content -LiteralPath $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: |
+            ${{ steps.package.outputs.directory }}/MoreTerra_Binaries.zip
+            ${{ steps.package.outputs.directory }}/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+
+  draft:
+    name: Prepare draft release
+    needs: build
+    if: inputs.mode == 'Prepare draft release' && github.ref == 'refs/heads/master'
+    runs-on: windows-latest
+    # The only job that can write: it creates the tag and the draft with the built-in token.
+    permissions:
+      contents: write
+    concurrency:
+      group: moreterra-draft-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Download the verified build
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/moreterra-release
+
+      - name: Create the tag and the draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          VERSION: ${{ needs.build.outputs.version }}
+          COMMIT: ${{ github.sha }}
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: >-
+          ./tools/release/prepare-draft.ps1 -Repo $env:REPO -Ref $env:REF -Version $env:VERSION
+          -Commit $env:COMMIT -Sha256 $env:SHA256 -AssetDirectory "$env:RUNNER_TEMP/moreterra-release"

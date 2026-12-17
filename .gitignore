@@ -183,3 +183,6 @@ UpgradeLog*.htm
 FakesAssemblies/
 /.vs
 /WorldView/.vs/MoreTerra/v16/Server/sqlite3
+
+# Release scripts (the [Rr]elease/ rule above is for build output)
+!/tools/release/

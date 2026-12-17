@@ -1920,10 +1920,14 @@ namespace MoreTerra
 		{
 			string ver = Application.ProductVersion;
 
-			while (ver.Length > 3 && ver.Substring(ver.Length - 2) == ".0")
-			{
-				ver = ver.Substring(0, ver.Length - 2);
-			}
+			// Show the project version as X.Y.Z, without build metadata or a fourth part.
+			int plus = ver.IndexOf('+');
+			if (plus >= 0)
+				ver = ver.Substring(0, plus);
+
+			Version parsed;
+			if (Version.TryParse(ver, out parsed) && parsed.Build >= 0)
+				return String.Format("{0}.{1}.{2}", parsed.Major, parsed.Minor, parsed.Build);
 
 			return ver;
 		}

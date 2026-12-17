@@ -1,0 +1,374 @@
+#Requires -Version 7.2
+<#
+    Shared release logic for MoreTerra.
+
+    Used by .github/workflows/release.yml and for local checks:
+      tools/release/package.ps1        builds, packages and verifies MoreTerra_Binaries.zip
+      tools/release/prepare-draft.ps1  creates the vX.Y.Z tag and an unpublished draft release
+      tools/release/Test-Release.ps1   offline checks against a simulated GitHub
+
+    Nothing here publishes a release, moves a tag or replaces an uploaded asset.
+#>
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
+$script:ProjectPath = Join-Path $script:RepoRoot 'WorldView' 'MoreTerra.csproj'
+
+$script:ZipName = 'MoreTerra_Binaries.zip'
+$script:SumsName = 'SHA256SUMS'
+$script:AssetNames = @($script:ZipName, $script:SumsName)
+
+# Exact contents of the archive root. Anything else (PDBs, settings, saves, folders) fails the build.
+$script:PackageFiles = @(
+    'MoreTerra.exe'
+    'MoreTerra.dll'
+    'MoreTerra.deps.json'
+    'MoreTerra.runtimeconfig.json'
+    'MoreTerraNoGui.bat'
+    'LICENSE.txt'
+    'THIRD-PARTY-NOTICES.txt'
+)
+
+# ------------------------------------------------------------------ versions and hashes
+
+function Assert-ReleaseVersion {
+    param([Parameter(Mandatory)][AllowEmptyString()][string]$Version)
+    if ($Version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') {
+        throw "Project version '$Version' is not a stable X.Y.Z version. Set <Version> in WorldView/MoreTerra.csproj to something like 2.0.0."
+    }
+}
+
+function Assert-CommitSha {
+    param([Parameter(Mandatory)][AllowEmptyString()][string]$Commit)
+    if ($Commit -cnotmatch '^[0-9a-f]{40}$') {
+        throw "'$Commit' is not a full 40 character commit SHA."
+    }
+}
+
+function Get-ProjectVersion {
+    $version = (& dotnet msbuild $script:ProjectPath -getProperty:Version -nologo | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) { throw "dotnet msbuild could not read the project version (exit $LASTEXITCODE)." }
+    Assert-ReleaseVersion $version
+    return $version
+}
+
+function Get-FileSha256 {
+    param([Parameter(Mandatory)][string]$Path)
+    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+}
+
+function Read-Sha256Sums {
+    <# Parses a SHA256SUMS file ("<hash>  <name>" per line) into a hashtable. #>
+    param([Parameter(Mandatory)][string]$Path)
+    $sums = @{}
+    foreach ($line in Get-Content -LiteralPath $Path) {
+        if ($line -eq '') { continue }
+        if ($line -cnotmatch '^([0-9a-f]{64})  (\S+)$') { throw "Malformed line in ${Path}: '$line'" }
+        if ($sums.ContainsKey($Matches[2])) { throw "Duplicate entry for $($Matches[2]) in $Path" }
+        $sums[$Matches[2]] = $Matches[1]
+    }
+    return $sums
+}
+
+function Assert-ReleaseAssets {
+    <#
+        Checks that a directory holds exactly MoreTerra_Binaries.zip and SHA256SUMS, that the
+        checksum file covers only the ZIP and that the ZIP has the expected hash. Returns the hash.
+    #>
+    param(
+        [Parameter(Mandatory)][string]$Directory,
+        [string]$ExpectedSha256
+    )
+    $names = @(Get-ChildItem -LiteralPath $Directory -Force | ForEach-Object Name | Sort-Object)
+    $expected = @($script:AssetNames | Sort-Object)
+    if (($names -join '|') -ne ($expected -join '|')) {
+        throw "Release files in $Directory are '$($names -join ', ')', expected '$($expected -join ', ')'."
+    }
+    $sums = Read-Sha256Sums (Join-Path $Directory $script:SumsName)
+    if ($sums.Count -ne 1 -or -not $sums.ContainsKey($script:ZipName)) {
+        throw "$script:SumsName must list only $script:ZipName."
+    }
+    $actual = Get-FileSha256 (Join-Path $Directory $script:ZipName)
+    if ($sums[$script:ZipName] -ne $actual) {
+        throw "$script:ZipName hashes to $actual but $script:SumsName says $($sums[$script:ZipName])."
+    }
+    if ($ExpectedSha256 -and $ExpectedSha256 -ne $actual) {
+        throw "$script:ZipName hashes to $actual but the build reported $ExpectedSha256."
+    }
+    return $actual
+}
+
+# ------------------------------------------------------------------ packaging
+
+function Assert-PackageContents {
+    param(
+        [Parameter(Mandatory)][string]$Directory,
+        [Parameter(Mandatory)][string]$Version
+    )
+    $items = @(Get-ChildItem -LiteralPath $Directory -Force -Recurse)
+    $folders = @($items | Where-Object PSIsContainer)
+    if ($folders) { throw "Package must not contain folders: $($folders.Name -join ', ')" }
+
+    $names = @($items | ForEach-Object Name | Sort-Object)
+    $missing = @($script:PackageFiles | Where-Object { $_ -notin $names })
+    $extra = @($names | Where-Object { $_ -notin $script:PackageFiles })
+    if ($missing) { throw "Package is missing: $($missing -join ', ')" }
+    if ($extra) { throw "Package has unexpected files: $($extra -join ', '). Add them to `$PackageFiles in tools/release/MoreTerraRelease.psm1 if they belong in the release." }
+
+    $binaries = if ($IsWindows) { 'MoreTerra.dll', 'MoreTerra.exe' } else { @('MoreTerra.dll') }
+    foreach ($binary in $binaries) {
+        $info = (Get-Item -LiteralPath (Join-Path $Directory $binary)).VersionInfo
+        if ($info.ProductVersion -ne $Version) {
+            throw "$binary has product version '$($info.ProductVersion)', expected '$Version'."
+        }
+    }
+    $runtime = Get-Content -LiteralPath (Join-Path $Directory 'MoreTerra.runtimeconfig.json') -Raw | ConvertFrom-Json
+    $frameworks = @($runtime.runtimeOptions.frameworks | ForEach-Object name)
+    if ('Microsoft.WindowsDesktop.App' -notin $frameworks) {
+        throw "MoreTerra.runtimeconfig.json does not reference the .NET Desktop Runtime."
+    }
+}
+
+function New-MoreTerraPackage {
+    <#
+        Publishes MoreTerra for win-x64 (framework-dependent), zips it with the license files,
+        checks the extracted archive and writes SHA256SUMS. Returns version, tag and hash.
+    #>
+    param([Parameter(Mandatory)][string]$OutputDirectory)
+    $version = Get-ProjectVersion
+
+    $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
+    $work = Join-Path ([IO.Path]::GetTempPath()) ("moreterra-package-" + [Guid]::NewGuid().ToString('n'))
+    $staging = Join-Path $work 'staging'
+    $extracted = Join-Path $work 'extracted'
+    try {
+        if (Test-Path -LiteralPath $OutputDirectory) { Remove-Item -LiteralPath $OutputDirectory -Recurse -Force }
+        New-Item -ItemType Directory -Path $OutputDirectory, $staging, $extracted | Out-Null
+
+        & dotnet publish $script:ProjectPath -c Release -r win-x64 --self-contained false -o $staging `
+            -p:DebugType=none -p:DebugSymbols=false -p:ContinuousIntegrationBuild=true --nologo
+        if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed (exit $LASTEXITCODE)." }
+
+        Copy-Item -LiteralPath (Join-Path $script:RepoRoot 'LICENSE') -Destination (Join-Path $staging 'LICENSE.txt')
+        Copy-Item -LiteralPath (Join-Path $script:RepoRoot 'THIRD-PARTY-NOTICES.txt') -Destination $staging
+        Assert-PackageContents -Directory $staging -Version $version
+
+        $zip = Join-Path $OutputDirectory $script:ZipName
+        Compress-Archive -Path (Join-Path $staging '*') -DestinationPath $zip -CompressionLevel Optimal
+
+        # Check what users will actually get: the extracted archive.
+        Expand-Archive -LiteralPath $zip -DestinationPath $extracted
+        Assert-PackageContents -Directory $extracted -Version $version
+
+        $hash = Get-FileSha256 $zip
+        [IO.File]::WriteAllText((Join-Path $OutputDirectory $script:SumsName), "$hash  $($script:ZipName)`n")
+        Assert-ReleaseAssets -Directory $OutputDirectory -ExpectedSha256 $hash | Out-Null
+
+        return [pscustomobject]@{ Version = $version; Tag = "v$version"; Sha256 = $hash; Zip = $zip }
+    }
+    finally {
+        Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# ------------------------------------------------------------------ GitHub access
+
+# All GitHub calls go through this script block so Test-Release.ps1 can swap in a simulation.
+$script:GhInvoker = {
+    param([string[]]$Arguments)
+    $output = & gh @Arguments 2>&1
+    [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = ($output | Out-String).Trim() }
+}
+
+function Set-GhInvoker {
+    param([Parameter(Mandatory)][scriptblock]$Invoker)
+    $script:GhInvoker = $Invoker
+}
+
+function Invoke-Gh {
+    param([Parameter(Mandatory)][string[]]$Arguments)
+    $result = & $script:GhInvoker $Arguments
+    if ($result.ExitCode -ne 0) {
+        throw "gh $($Arguments -join ' ') failed (exit $($result.ExitCode)): $($result.Output)"
+    }
+    return $result.Output
+}
+
+function Get-TagCommit {
+    <# Returns the commit a tag points to, following annotated tag objects, or $null if there is no tag. #>
+    param([string]$Repo, [string]$Tag)
+    $refs = @(Invoke-Gh @('api', "repos/$Repo/git/matching-refs/tags/$Tag") | ConvertFrom-Json)
+    $ref = @($refs | Where-Object { $_.ref -ceq "refs/tags/$Tag" })
+    if ($ref.Count -eq 0) { return $null }
+    $object = $ref[0].object
+    for ($depth = 0; $object.type -eq 'tag' -and $depth -lt 8; $depth++) {
+        $object = (Invoke-Gh @('api', "repos/$Repo/git/tags/$($object.sha)") | ConvertFrom-Json).object
+    }
+    if ($object.type -ne 'commit') { throw "Tag $Tag points to a $($object.type), not a commit." }
+    return $object.sha
+}
+
+function Get-ReleasesForTag {
+    <# Lists releases for a tag, drafts included (seeing drafts needs push access, which the draft job has). #>
+    param([string]$Repo, [string]$Tag)
+    $filter = '.[] | select(.tag_name == "' + $Tag + '") | {id, draft, tag_name, html_url}'
+    $lines = Invoke-Gh @('api', "repos/$Repo/releases?per_page=100", '--paginate', '--jq', $filter)
+    return @($lines -split "`r?`n" | Where-Object { $_.Trim() } | ForEach-Object { $_ | ConvertFrom-Json })
+}
+
+function Get-Release {
+    param([string]$Repo, [long]$Id)
+    return Invoke-Gh @('api', "repos/$Repo/releases/$Id") | ConvertFrom-Json
+}
+
+function Get-ReleaseAssetSha256 {
+    param([string]$Repo, [string]$Tag, [string]$Name)
+    $dir = Join-Path ([IO.Path]::GetTempPath()) ("moreterra-asset-" + [Guid]::NewGuid().ToString('n'))
+    New-Item -ItemType Directory -Path $dir | Out-Null
+    try {
+        Invoke-Gh @('release', 'download', $Tag, '--repo', $Repo, '--pattern', $Name, '--dir', $dir) | Out-Null
+        $file = Join-Path $dir $Name
+        if (-not (Test-Path -LiteralPath $file)) { throw "Downloading $Name from the $Tag release produced no file." }
+        return Get-FileSha256 $file
+    }
+    finally {
+        Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Get-RuntimeNotes {
+    param([string]$Version)
+    return @"
+## Requirements
+
+MoreTerra $Version runs on Windows x64 and needs the **.NET 11 Desktop Runtime**. If it's missing, Windows shows a download prompt when you start MoreTerra. To install it ahead of time:
+
+``````
+winget install Microsoft.DotNet.DesktopRuntime.11
+``````
+
+## Download
+
+Download ``MoreTerra_Binaries.zip``, extract it and run ``MoreTerra.exe`` (or ``MoreTerraNoGui.bat --help`` for the command line). ``SHA256SUMS`` holds the ZIP's SHA-256 checksum.
+
+"@
+}
+
+# ------------------------------------------------------------------ draft release
+
+function Invoke-PrepareDraftRelease {
+    <#
+        Creates (or resumes) the vX.Y.Z tag and an unpublished draft release for an already built
+        and verified package. Never publishes, moves a tag or replaces an asset.
+    #>
+    param(
+        [Parameter(Mandatory)][string]$Repo,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Ref,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Version,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Commit,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$ExpectedSha256,
+        [Parameter(Mandatory)][string]$AssetDirectory
+    )
+
+    # Guards run before any GitHub call.
+    if ($Ref -cne 'refs/heads/master') {
+        throw "Draft releases can only be prepared from master, not '$Ref'. Use Build only for other branches."
+    }
+    Assert-ReleaseVersion $Version
+    Assert-CommitSha $Commit
+    if ($ExpectedSha256 -cnotmatch '^[0-9a-f]{64}$') { throw "The build did not report a valid SHA-256 for the package." }
+    Assert-ReleaseAssets -Directory $AssetDirectory -ExpectedSha256 $ExpectedSha256 | Out-Null
+    $tag = "v$Version"
+    $title = "MoreTerra $tag"
+    $log = [System.Collections.Generic.List[string]]::new()
+
+    # 1. Tag: create it at the built commit, or reuse it only if it already points there.
+    $tagCommit = Get-TagCommit -Repo $Repo -Tag $tag
+    if ($null -eq $tagCommit) {
+        $tagObject = Invoke-Gh @('api', '-X', 'POST', "repos/$Repo/git/tags",
+            '-f', "tag=$tag", '-f', "message=$title", '-f', "object=$Commit", '-f', 'type=commit') | ConvertFrom-Json
+        Invoke-Gh @('api', '-X', 'POST', "repos/$Repo/git/refs", '-f', "ref=refs/tags/$tag", '-f', "sha=$($tagObject.sha)") | Out-Null
+        $tagCommit = Get-TagCommit -Repo $Repo -Tag $tag
+        $log.Add("Created annotated tag $tag.")
+    }
+    else {
+        $log.Add("Tag $tag already exists.")
+    }
+    if ($tagCommit -ne $Commit) {
+        throw "Tag $tag points to $tagCommit, not the built commit $Commit. Tags are never moved; raise <Version> in WorldView/MoreTerra.csproj for a new release."
+    }
+
+    # 2. Release: resume a draft for this tag, refuse anything published.
+    $releases = @(Get-ReleasesForTag -Repo $Repo -Tag $tag)
+    if ($releases.Count -gt 1) { throw "Found $($releases.Count) releases for $tag. Delete the extra drafts by hand, then run again." }
+    if ($releases.Count -eq 1) {
+        if (-not $releases[0].draft) {
+            throw "Release $tag is already published ($($releases[0].html_url)). Published releases are never changed; raise the version for a new release."
+        }
+        $log.Add("Resuming draft release $tag.")
+    }
+    else {
+        $notes = Join-Path ([IO.Path]::GetTempPath()) ("moreterra-notes-" + [Guid]::NewGuid().ToString('n') + '.md')
+        try {
+            Set-Content -LiteralPath $notes -Value (Get-RuntimeNotes $Version) -Encoding utf8NoBOM
+            Invoke-Gh @('release', 'create', $tag, '--repo', $Repo, '--draft', '--verify-tag',
+                '--title', $title, '--notes-file', $notes, '--generate-notes') | Out-Null
+        }
+        finally {
+            Remove-Item -LiteralPath $notes -Force -ErrorAction SilentlyContinue
+        }
+        $releases = @(Get-ReleasesForTag -Repo $Repo -Tag $tag)
+        if ($releases.Count -ne 1 -or -not $releases[0].draft) { throw "Could not find the new draft release for $tag." }
+        $log.Add("Created draft release $title.")
+    }
+    $releaseId = $releases[0].id
+
+    # 3. Assets: keep matching uploads, add missing ones, never replace.
+    $release = Get-Release -Repo $Repo -Id $releaseId
+    $existing = @{}
+    foreach ($asset in @($release.assets)) {
+        if ($asset.name -notin $script:AssetNames) {
+            throw "Draft $tag has an unexpected asset '$($asset.name)'. Delete it from the draft by hand, then run again."
+        }
+        $existing[$asset.name] = $asset
+    }
+    foreach ($name in $script:AssetNames) {
+        $local = Get-FileSha256 (Join-Path $AssetDirectory $name)
+        if ($existing.ContainsKey($name)) {
+            if ($existing[$name].state -ne 'uploaded') {
+                throw "Asset $name on draft $tag is in state '$($existing[$name].state)'. Delete that asset from the draft by hand, then run again."
+            }
+            $remote = Get-ReleaseAssetSha256 -Repo $Repo -Tag $tag -Name $name
+            if ($remote -ne $local) {
+                throw "Asset $name on draft $tag has different bytes ($remote) than this build ($local). Assets are never replaced."
+            }
+            $log.Add("$name was already attached with matching bytes.")
+        }
+        else {
+            Invoke-Gh @('release', 'upload', $tag, (Join-Path $AssetDirectory $name), '--repo', $Repo) | Out-Null
+            $log.Add("Uploaded $name.")
+        }
+    }
+
+    # 4. Final check of what a maintainer will review.
+    $release = Get-Release -Repo $Repo -Id $releaseId
+    if (-not $release.draft) { throw "Release $tag is no longer a draft." }
+    if ($release.tag_name -cne $tag) { throw "Draft release points to tag $($release.tag_name), expected $tag." }
+    $names = @($release.assets | ForEach-Object name | Sort-Object)
+    if (($names -join '|') -ne (@($script:AssetNames | Sort-Object) -join '|')) {
+        throw "Draft $tag has assets '$($names -join ', ')', expected '$($script:AssetNames -join ', ')'."
+    }
+    foreach ($name in $script:AssetNames) {
+        if ((Get-ReleaseAssetSha256 -Repo $Repo -Tag $tag -Name $name) -ne (Get-FileSha256 (Join-Path $AssetDirectory $name))) {
+            throw "Uploaded $name does not match the verified build."
+        }
+    }
+    if ((Get-TagCommit -Repo $Repo -Tag $tag) -ne $Commit) { throw "Tag $tag no longer points to $Commit." }
+
+    return [pscustomobject]@{ Tag = $tag; Url = $release.html_url; Commit = $Commit; Log = $log.ToArray() }
+}
+
+Export-ModuleMember -Function Assert-ReleaseVersion, Assert-CommitSha, Get-ProjectVersion, Get-FileSha256, `
+    Read-Sha256Sums, Assert-ReleaseAssets, Assert-PackageContents, New-MoreTerraPackage, Set-GhInvoker, `
+    Get-TagCommit, Get-ReleasesForTag, Invoke-PrepareDraftRelease, Get-RuntimeNotes
