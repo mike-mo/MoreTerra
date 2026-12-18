@@ -4,7 +4,7 @@ namespace MoreTerra.Tests;
 internal static class WorldFixture
 {
     public static void Write(string path, int version = 318, int firstStyle = 0, int secondStyle = 0,
-        (int X, int Tile, int FrameX, int FrameY)[]? samples = null)
+        (int X, int Tile, int FrameX, int FrameY)[]? samples = null, string worldName = "Fixture World")
     {
         using var file = File.Create(path);
         using var w = new BinaryWriter(file);
@@ -31,7 +31,7 @@ internal static class WorldFixture
         }
 
         Section(0);
-        w.Write("Fixture World");
+        w.Write(worldName);
         if (version == 179) w.Write(123);
         if (version > 179) w.Write("12345");
         if (version >= 179) w.Write(1234L);
@@ -161,6 +161,6 @@ internal static class WorldFixture
         }
         w.Write(false);
         Section(5);
-        w.Write(true); w.Write("Fixture World"); w.Write(42);
+        w.Write(true); w.Write(worldName); w.Write(42);
     }
 }
