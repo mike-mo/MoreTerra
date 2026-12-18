@@ -32,7 +32,24 @@ namespace MoreTerra.Structures
         Angler = 369,
         TaxCollector = 441,
         Tavernkeep = 550,
-        Unknown
+		// Terraria 1.4
+		Golfer = 588,
+		Zoologist = 633,
+		TownCat = 637,
+		TownDog = 638,
+		TownBunny = 656,
+		Princess = 663,
+		NerdySlime = 670,
+		CoolSlime = 678,
+		ElderSlime = 679,
+		ClumsySlime = 680,
+		DivaSlime = 681,
+		SurlySlime = 682,
+		MysticSlime = 683,
+		SquireSlime = 684,
+		Cattiva = 695,
+		Foxparks = 696,
+        Unknown = -1
 	}
 		
 	public class NPC

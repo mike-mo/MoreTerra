@@ -430,4 +430,250 @@
   <data name="Wizard" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\people_wizard.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="DynastyChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_dynasty.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="HoneyChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_honey.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SteampunkChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_steampunk.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="PalmWoodChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_palmwood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="MushroomChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_mushroom.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="BorealWoodChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_borealwood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SlimeChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_slime.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="GreenDungeonChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_greendungeon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LockedGreenDungeonChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_greendungeonlocked.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="PinkDungeonChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_pinkdungeon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LockedPinkDungeonChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_pinkdungeonlocked.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="BlueDungeonChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_bluedungeon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LockedBlueDungeonChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_bluedungeonlocked.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="BoneChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_bone.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="CactusChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_cactus.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="FleshChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_flesh.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="ObsidianChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_obsidian.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="PumpkinChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_pumpkin.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SpookyChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_spooky.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="GlassChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_glass.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="MartianChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_martian.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="MeteoriteChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_meteorite.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="GraniteChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_granite.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="MarbleChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_marble.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="CrystalChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_crystal.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="GoldenChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_golden.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SpiderChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_spider.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LesionChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_lesion.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="DeadMansChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_deadmans.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SolarChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_solar.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="VortexChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_vortex.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="NebulaChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_nebula.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="StardustChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_stardust.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="GolfChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_golf.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SandstoneChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_sandstone.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="BambooChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_bamboo.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="DesertChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_desert.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LockedDesertChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_desertlocked.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="ReefChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_reef.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="BalloonChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_balloon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="AshWoodChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_ashwood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="AetheriumChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_aetherium.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="FallenStarChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_fallenstar.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="FeywoodChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_feywood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="FancyHallowedChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_fancyhallowed.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="GothicChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_gothic.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="DemoniteChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_demonite.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="CrimtaneChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_crimtane.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SnowChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_snow.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="FlinxFurChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_flinxfur.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="PineChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_pine.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="EasterChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_easter.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="StoneChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_stone.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="JellyfishChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_jellyfish.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="HarpyChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_harpy.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="CloudChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_cloud.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="DuskwareChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_duskware.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LibrarianChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_librarian.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SpikeChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_spike.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="OfficeChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_office.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="ForbiddenChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_forbidden.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="BoulderChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\chest_boulder.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="Amber" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\gem_amber.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="Larva" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\objects_larva.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LihzahrdAltar" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\objects_lihzahrdaltar.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="Pylon" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\objects_pylon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="Golfer" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_golfer.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="Zoologist" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_zoologist.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="Princess" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_princess.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="TownCat" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_towncat.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="TownDog" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_towndog.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="TownBunny" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_townbunny.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="NerdySlime" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_nerdyslime.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="CoolSlime" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_coolslime.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="ElderSlime" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_elderslime.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="ClumsySlime" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_clumsyslime.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="DivaSlime" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_divaslime.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SurlySlime" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_surlyslime.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="MysticSlime" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_mysticslime.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SquireSlime" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_squireslime.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="Cattiva" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_cattiva.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="Foxparks" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\people_foxparks.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -61,6 +62,7 @@ namespace MoreTerra
 		#endregion
 
 		#region GetSet Functions
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public String EntryItem
 		{
 			get
@@ -73,6 +75,7 @@ namespace MoreTerra
 			}
 		}
 
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public String LabelText
 		{
 			set
@@ -81,6 +84,7 @@ namespace MoreTerra
 			}
 		}
 
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public String FormText
 		{
 			set

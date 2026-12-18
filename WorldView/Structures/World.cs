@@ -20,7 +20,6 @@ namespace MoreTerra.Structures
 		private Footer footer;
 
 		// Various file reading items.
-		private BackwardsBinaryReader backReader;
 		private BufferedBinaryReader buffReader;
 		private BinaryReader reader;
 		private FileStream stream;
@@ -50,6 +49,9 @@ namespace MoreTerra.Structures
 
 		// List generated from reading in chest tiles.
 		private Dictionary<Point, ChestType> chestTypeList;
+
+		// Marker tiles hidden under liquid: position -> tile type the marker comes from.
+		private Dictionary<Point, Int32> submergedMarkers = new Dictionary<Point, Int32>();
 
 		#region Structures
 		// Helper structure for storing information for tile scanning.
@@ -239,7 +241,7 @@ namespace MoreTerra.Structures
 			ReadFooter();
 #if (DEBUG == false)
 			}
-			catch (Exception e)
+			catch (Exception)
 			{
 				if (bw != null)
 				{
@@ -249,7 +251,7 @@ namespace MoreTerra.Structures
 
 				reader.Close();
 
-				throw e;
+				throw;
 			}
 #endif
 
@@ -268,35 +270,41 @@ namespace MoreTerra.Structures
 			bw.ReportProgress(progress);
 		}
 
+		// Terraria 1.3.0 is the first version with the "relogic" file metadata and section table.
+		public const Int32 MinimumVersion = 135;
+
 		private void ReadHeader()
 		{
+			if (bw != null)
+				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
+					, "Reading Header");
 
-			int version = reader.ReadInt32();
-			if (version < 94)
-				throw new Exception("Must use version 1.2.3.1 or higher!");
+			Int32 version = reader.ReadInt32();
+			if (version < MinimumVersion)
+				throw new Exception(String.Format("This world was saved by an old version of Terraria (file version {0}). " +
+					"MoreTerra needs a world from Terraria 1.3 or newer.", version));
 
-			ulong fileFormat = reader.ReadUInt64();
+			// 7 bytes of "relogic" followed by the file type, where 2 is a world.
+			UInt64 fileFormat = reader.ReadUInt64();
+			if ((fileFormat & 0x00FFFFFFFFFFFFFFUL) != 0x6369676F6C6572UL || (fileFormat >> 56) != 2)
+				throw new Exception("This is not a Terraria world file.");
 
-			byte fileTypeValue = (byte)(fileFormat >> 56 & (ulong)byte.MaxValue);
-			//Revision
-			uint revision = reader.ReadUInt32();
+			reader.ReadUInt32(); // Revision
+			reader.ReadUInt64(); // Favorite
 
-			//Favorite
-			ulong favorite = reader.ReadUInt64();
-
-			short sectionCount = reader.ReadInt16();
-			sectionPointers = new int[sectionCount];
-			for (int j = 0; j < sectionCount; j++)
-			{
+			Int16 sectionCount = reader.ReadInt16();
+			sectionPointers = new Int32[sectionCount];
+			for (Int32 j = 0; j < sectionCount; j++)
 				sectionPointers[j] = reader.ReadInt32();
-			}
 
-			short tiletypeCount = reader.ReadInt16();
-			tileImportant = new bool[tiletypeCount];
-			byte flags = 0;
-			byte mask = 0x80;
+			if (sectionCount < 5)
+				throw new Exception("The world file's section table is incomplete.");
 
-			for (int k = 0; k < tiletypeCount; k++)
+			Int16 tileTypeCount = reader.ReadInt16();
+			tileImportant = new Boolean[tileTypeCount];
+			Byte flags = 0;
+			Byte mask = 0x80;
+			for (Int32 k = 0; k < tileTypeCount; k++)
 			{
 				if (mask == 0x80)
 				{
@@ -310,72 +318,83 @@ namespace MoreTerra.Structures
 
 				if ((flags & mask) == mask)
 					tileImportant[k] = true;
-
-
 			}
 
 			Int32 x, y, w, h;
 			Int32 i;
 
-			if (bw != null)
-				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
-					, "Reading Header");
-
 			header = new WorldHeader();
 			header.sectionPointers = sectionPointers;
 			header.ReleaseNumber = version;
+
+			stream.Seek(sectionPointers[0], SeekOrigin.Begin);
+
 			header.Name = reader.ReadString();
-            reader.ReadString();
-            var genVersion = reader.ReadUInt64();
-           var headerId = new Guid(reader.ReadBytes(16));
-            reader.ReadInt32();
-            x = reader.ReadInt32();
+
+			if (version >= 179)
+			{
+				// Seed, then the world generator version.
+				if (version == 179)
+					reader.ReadInt32();
+				else
+					reader.ReadString();
+				reader.ReadUInt64();
+			}
+
+			if (version >= 181)
+				reader.ReadBytes(16); // World GUID
+
+			header.Id = reader.ReadInt32();
+
+			x = reader.ReadInt32();
 			w = reader.ReadInt32();
 			y = reader.ReadInt32();
 			h = reader.ReadInt32();
-
 			header.WorldCoords = new Rect(x, w, y, h);
-
 
 			MaxY = reader.ReadInt32();
 			MaxX = reader.ReadInt32();
-
 			header.MaxTiles = new Point(MaxX, MaxY);
 
-			//Expert Mode
-			bool expertMode;
-			if (version >= 112)
-				expertMode = reader.ReadBoolean();
+			// Game mode and the special seed flags.
+			if (version >= 209)
+			{
+				reader.ReadInt32(); // Game mode
+				if (version >= 222) reader.ReadBoolean(); // Drunk world
+				if (version >= 227) reader.ReadBoolean(); // For the worthy
+				if (version >= 238) reader.ReadBoolean(); // Celebrationmk10
+				if (version >= 239) reader.ReadBoolean(); // The Constant
+				if (version >= 241) reader.ReadBoolean(); // Not the bees
+				if (version >= 249) reader.ReadBoolean(); // Don't dig up
+				if (version >= 266) reader.ReadBoolean(); // No traps
+				if (version >= 267) reader.ReadBoolean(); // Zenith
+				if (version >= 302) reader.ReadBoolean(); // Skyblock
+			}
+			else if (version >= 112)
+			{
+				reader.ReadBoolean(); // Expert mode (master mode at 208)
+			}
 
-			//Creation Time
-			DateTime creationTime;
 			if (version >= 141)
-				creationTime = DateTime.FromBinary(reader.ReadInt64());
+				reader.ReadInt64(); // Creation time
+			if (version >= 284)
+				reader.ReadInt64(); // Last played
 
-           
-
-            header.TreeX = new int[3];
-			header.TreeStyle = new int[4];
-			header.CaveBackX = new int[3];
-			header.CaveBackStyle = new int[4];
+			header.TreeX = new Int32[3];
+			header.TreeStyle = new Int32[4];
+			header.CaveBackX = new Int32[3];
+			header.CaveBackStyle = new Int32[4];
 			header.MoonType = reader.ReadByte();
 
 			for (i = 0; i < 3; i++)
-			{
 				header.TreeX[i] = reader.ReadInt32();
-			}
 			for (i = 0; i < 4; i++)
-			{
 				header.TreeStyle[i] = reader.ReadInt32();
-			}
 			for (i = 0; i < 3; i++)
-			{
 				header.CaveBackX[i] = reader.ReadInt32();
-			}
 			for (i = 0; i < 4; i++)
-			{
 				header.CaveBackStyle[i] = reader.ReadInt32();
-			}
+
 			header.IceBackStyle = reader.ReadInt32();
 			header.JungleBackStyle = reader.ReadInt32();
 			header.HellBackStyle = reader.ReadInt32();
@@ -419,6 +438,8 @@ namespace MoreTerra.Structures
 
 			header.AltarsDestroyed = reader.ReadInt32();
 			header.HardMode = reader.ReadBoolean();
+			if (version >= 257)
+				reader.ReadBoolean(); // Party of doom
 
 			header.InvasionDelay = reader.ReadInt32();
 			header.InvasionSize = reader.ReadInt32();
@@ -428,144 +449,32 @@ namespace MoreTerra.Structures
 			if (version >= 118)
 				header.SlimeRainTime = reader.ReadDouble();
 			if (version >= 113)
-				header.SundialCooldown = (int)reader.ReadByte();
+				header.SundialCooldown = (Int32)reader.ReadByte();
 
-			header.OreTiers = new int[3];
-			header.Styles = new byte[8];
-			if (version >= 66)
-			{
-				header.IsRaining = reader.ReadBoolean();
-				header.RainTime = reader.ReadInt32();
-				header.MaxRain = reader.ReadSingle();
+			header.OreTiers = new Int32[3];
+			header.Styles = new Byte[8];
 
-				for (i = 0; i < 3; i++)
-				{
-					header.OreTiers[i] = reader.ReadInt32();
-				}
+			header.IsRaining = reader.ReadBoolean();
+			header.RainTime = reader.ReadInt32();
+			header.MaxRain = reader.ReadSingle();
 
-				for (i = 0; i < 8; i++)
-				{
-					header.Styles[i] = reader.ReadByte();
-				}
+			for (i = 0; i < 3; i++)
+				header.OreTiers[i] = reader.ReadInt32();
+			for (i = 0; i < 8; i++)
+				header.Styles[i] = reader.ReadByte();
 
-				header.CloudsActive = reader.ReadInt32();
-				header.NumClouds = reader.ReadInt16();
-				header.WindSpeed = reader.ReadSingle();
-				List<string> anglerWhoFinishedToday = new List<string>();
-				for (int index = reader.ReadInt32(); index > 0; --index)
-					anglerWhoFinishedToday.Add(reader.ReadString());
-				if (version < 99)
-					return;
-				var savedAngler = reader.ReadBoolean();
-				if (version < 101)
-					return;
-				var anglerQuest = reader.ReadInt32();
+			header.CloudsActive = reader.ReadInt32();
+			header.NumClouds = reader.ReadInt16();
+			header.WindSpeed = reader.ReadSingle();
 
-				//Saved Stylist
-				reader.ReadBoolean();
-				//Saved Tax Collector
-				reader.ReadBoolean();
+			// The rest of the header (angler quest, boss kill flags, events, etc.) isn't used by
+			// MoreTerra. Every section after this is found through the section table.
+			if (MaxX <= 0 || MaxY <= 0 || header.SpawnPoint.X < 0 || header.SpawnPoint.X >= MaxX
+				|| header.SurfaceLevel <= 0 || header.SurfaceLevel >= MaxY)
+				throw new Exception(String.Format("Could not read the header of this world (file version {0}).", version));
 
-				//Inavsion Size Start
-				reader.ReadInt32();
-
-				//temp cultist delay
-				reader.ReadInt32();
-
-				int killCountTotal = (int)reader.ReadInt16();
-				for (int killIndex = 0; killIndex < killCountTotal; killIndex++)
-				{
-					reader.ReadInt32();
-				}
-
-				//fast forward time
-				reader.ReadBoolean();
-
-
-				//downed fishron
-				reader.ReadBoolean();
-
-				// Martians
-				reader.ReadBoolean();
-
-				// Cultists
-				reader.ReadBoolean();
-
-				// Moonlord
-				reader.ReadBoolean();
-
-				// Halloween King
-				reader.ReadBoolean();
-
-				// Halloween Tree
-				reader.ReadBoolean();
-
-				// Christmas Ice Queen
-				reader.ReadBoolean();
-
-				// Christmas Santank
-				reader.ReadBoolean();
-
-				// Christmas Tree
-				reader.ReadBoolean();
-
-				// Tower Solar
-				reader.ReadBoolean();
-
-				// Tower Vortex
-				reader.ReadBoolean();
-
-				// Tower Nebula
-				reader.ReadBoolean();
-
-				// Tower Stardust
-				reader.ReadBoolean();
-
-				// Tower Active Solar
-				reader.ReadBoolean();
-
-				// Tower Active Vortex
-				reader.ReadBoolean();
-
-				// Tower Active Nebula
-				reader.ReadBoolean();
-
-				// Tower Active Stardust
-				reader.ReadBoolean();
-
-				// Lunar Apolocyplse is up
-				reader.ReadBoolean();
-
-               reader.ReadBoolean();
-               reader.ReadBoolean();
-               reader.ReadInt32();
-                int num2 = reader.ReadInt32();
-
-                for (int index = 0; index < num2; ++index)
-                    reader.ReadInt32();
-
-               reader.ReadBoolean();
-               reader.ReadInt32();
-               reader.ReadSingle();
-               reader.ReadSingle();
-
-                //DD2
-                //NPC.savedBartender = 
-                reader.ReadBoolean();
-                //DD2Event.DownedInvasionT1 = 
-                reader.ReadBoolean();
-                //DD2Event.DownedInvasionT2 = 
-                reader.ReadBoolean();
-                //DD2Event.DownedInvasionT3 = 
-                reader.ReadBoolean();
-
-            }
-
-
-			posTiles = stream.Position;
+			posTiles = sectionPointers[1];
 			progressPosition = stream.Position;
-
-
 		}
 
 		private void ReadWorldTiles()
@@ -643,29 +552,31 @@ namespace MoreTerra.Structures
 			Item theItem;
 			Int32 i, j;
 			Int32 maxChests;
-			int maxItems;
+			Int32 maxItems = 40;
+			Int32 chestItems;
+			Int32 version = header.ReleaseNumber;
 			chests = new List<Chest>();
 
 			if (bw != null)
 				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
 					, "Reading Chests");
 
+			stream.Seek(sectionPointers[2], SeekOrigin.Begin);
 
 			maxChests = reader.ReadInt16();
-			maxItems = reader.ReadInt16();
 
+			// Starting with file version 294 each chest stores its own size.
+			if (version < 294)
+				maxItems = reader.ReadInt16();
 
 			for (i = 0; i < maxChests; i++)
 			{
-
 				theChest = new Chest();
 				theChest.ChestId = i;
 				theChest.Active = true;
 
 				theChest.Coordinates = new Point(reader.ReadInt32(), reader.ReadInt32());
-
 				theChest.Name = reader.ReadString();
-
 
 				if (chestTypeList != null)
 				{
@@ -677,41 +588,29 @@ namespace MoreTerra.Structures
 					theChest.Type = ChestType.Chest;
 				}
 
-				for (j = 0; j < maxItems; j++)
+				chestItems = (version >= 294) ? reader.ReadInt32() : maxItems;
+
+				for (j = 0; j < chestItems; j++)
 				{
-					if (header.ReleaseNumber > 68)
-						itemCount = reader.ReadInt16();
-					else
-						itemCount = reader.ReadByte();
+					itemCount = reader.ReadInt16();
 
 					if (itemCount > 0)
 					{
 						theItem = new Item();
 						theItem.Id = j;
 						theItem.Count = itemCount;
-
-						if (header.ReleaseNumber >= 0x26)
-						{
-							theItem.Name = Global.Instance.Info.GetItemName(reader.ReadInt32());
-						}
-						else
-						{
-							theItem.Name = reader.ReadString();
-						}
-
-						if (header.ReleaseNumber >= 0x24)
-							theItem.Prefix = reader.ReadByte();
+						theItem.Name = Global.Instance.Info.GetItemName(reader.ReadInt32());
+						theItem.Prefix = reader.ReadByte();
 
 						theChest.Items.Add(theItem);
 					}
 				}
 				chests.Add(theChest);
 
-
 				progressPosition = stream.Position;
 			}
 
-			posSigns = stream.Position;
+			posSigns = sectionPointers[3];
 		}
 
 		private void ReadSigns()
@@ -723,12 +622,12 @@ namespace MoreTerra.Structures
 				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
 					, "Reading Signs");
 
-			int maxSigns = reader.ReadInt16();
+			stream.Seek(sectionPointers[3], SeekOrigin.Begin);
+
+			Int32 maxSigns = reader.ReadInt16();
 
 			for (Int32 i = 0; i < maxSigns; i++)
 			{
-				//isSign = reader.ReadBoolean();
-
 				theSign = new Sign();
 				theSign.Id = i;
 				theSign.Active = true;
@@ -738,19 +637,18 @@ namespace MoreTerra.Structures
 
 				signs.Add(theSign);
 
-
 				progressPosition = stream.Position;
 			}
 
-			posNpcs = stream.Position;
+			posNpcs = sectionPointers[4];
 		}
 
 		private void ReadNPCs()
 		{
 			Boolean nextNPC;
 			NPC theNPC;
-			NPCType npcType;
 			Int32 i;
+			Int32 version = header.ReleaseNumber;
 
 			npcs = new List<NPC>(20);
 			i = 0;
@@ -759,28 +657,37 @@ namespace MoreTerra.Structures
 				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
 					, "Reading NPCs");
 
+			stream.Seek(sectionPointers[4], SeekOrigin.Begin);
+
+			// Town NPCs that have been through shimmer.
+			if (version >= 268)
+			{
+				for (Int32 count = reader.ReadInt32(); count > 0; count--)
+					reader.ReadInt32();
+			}
+
 			nextNPC = reader.ReadBoolean();
 			while (nextNPC == true)
 			{
 				theNPC = new NPC();
-
 				theNPC.Id = i;
-
 				theNPC.Active = nextNPC;
 
-                theNPC.Type = (NPCType)reader.ReadInt32();
-                
-
-    //            if (Enum.TryParse(reader.ReadString().Replace(" ", ""), true, out npcType))
-				//	theNPC.Type = npcType;
-				//else
-				//	theNPC.Type = NPCType.Unknown;
+				if (version >= 190)
+					theNPC.Type = NPCTypeFromId(reader.ReadInt32());
+				else
+					theNPC.Type = NPCTypeFromName(reader.ReadString());
 
 				theNPC.Name = reader.ReadString();
 				theNPC.Position = new PointSingle(reader.ReadSingle(), reader.ReadSingle());
 				theNPC.Homeless = reader.ReadBoolean();
 				theNPC.HomeTile = new Point(reader.ReadInt32(), reader.ReadInt32());
 
+				if (version >= 213 && (reader.ReadByte() & 1) == 1)
+					reader.ReadInt32(); // Town NPC variation
+
+				if (version >= 315)
+					reader.ReadBoolean(); // Homeless despawn
 
 				npcs.Add(theNPC);
 				i++;
@@ -791,6 +698,26 @@ namespace MoreTerra.Structures
 			}
 
 			posFooter = stream.Position;
+		}
+
+		private static NPCType NPCTypeFromId(Int32 id)
+		{
+			// NPCs added after 1.3 (Zoologist, Golfer, town pets...) don't have markers.
+			if (id != (Int32)NPCType.None && Enum.IsDefined(typeof(NPCType), id))
+				return (NPCType)id;
+
+			return NPCType.Unknown;
+		}
+
+		private static NPCType NPCTypeFromName(String name)
+		{
+			NPCType npcType;
+			String key = name.Replace(" ", "").Replace("Travelling", "Traveling");
+
+			if (Enum.TryParse(key, true, out npcType) && Enum.IsDefined(typeof(NPCType), npcType))
+				return npcType;
+
+			return NPCType.Unknown;
 		}
 
 		private void ReadNPCNames()
@@ -839,25 +766,149 @@ namespace MoreTerra.Structures
 				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
 					, "Reading Footer");
 
-			footer.Active = reader.ReadBoolean();
-			footer.Name = reader.ReadString();
-			footer.Id = reader.ReadInt32();
+			// The last entry in the section table points at the footer.
+			Int32 footerPos = 0;
+			foreach (Int32 pos in sectionPointers)
+			{
+				if (pos > footerPos)
+					footerPos = pos;
+			}
+
+			if (footerPos <= sectionPointers[0] || footerPos >= stream.Length)
+				return;
+
+			try
+			{
+				stream.Seek(footerPos, SeekOrigin.Begin);
+				footer.Active = reader.ReadBoolean();
+				footer.Name = reader.ReadString();
+				footer.Id = reader.ReadInt32();
+			}
+			catch (EndOfStreamException)
+			{
+				footer = new Footer();
+			}
+
+			if (footer.Name != header.Name || footer.Id != header.Id)
+				footer.Active = false;
 
 			posEnd = stream.Position;
 			progressPosition = stream.Position;
 		}
 
+		private Int32 BackgroundTypeForRow(Int32 row)
+		{
+			if (row < header.SurfaceLevel)
+				return TileProperties.BackgroundOffset;
+			else if (row == header.SurfaceLevel)
+				return TileProperties.BackgroundOffset + 1; // Dirt Transition
+			else if (row < (header.RockLayer + 38))
+				return TileProperties.BackgroundOffset + 2; // Dirt
+			else if (row == (header.RockLayer + 38))
+				return TileProperties.BackgroundOffset + 4; // Rock Transition
+			else if (row < (header.MaxTiles.Y - 202))
+				return TileProperties.BackgroundOffset + 3; // Rock
+			else if (row == (header.MaxTiles.Y - 202))
+				return TileProperties.BackgroundOffset + 6; // Underworld Transition
+			else
+				return TileProperties.BackgroundOffset + 5; // Underworld
+		}
+
+		// Turns a framed tile into the pseudo tile MoreTerra uses for its marker, if it has one,
+		// and records chest styles.
+		private Int32 ResolveFramedTile(Int32 tileType, Int16 typeX, Int16 typeY, Int32 col, Int32 row)
+		{
+			if (tileType == TileProperties.ExposedGems)
+			{
+				if (typeX == 0)
+					tileType = TileProperties.Amethyst;
+				else if (typeX == 18)
+					tileType = TileProperties.Topaz;
+				else if (typeX == 36)
+					tileType = TileProperties.Sapphire;
+				else if (typeX == 54)
+					tileType = TileProperties.Emerald;
+				else if (typeX == 72)
+					tileType = TileProperties.Ruby;
+				else if (typeX == 90)
+					tileType = TileProperties.Diamond;
+				// If it's 108 we keep it as ExposedGems so it get the Amber marker.
+			}
+			else if (tileType == TileProperties.SmallDetritus)
+			{
+				if ((typeX % 36 == 0) && (typeY == 18))
+				{
+					Int32 type = typeX / 36;
+
+					if (type == 16)
+						tileType = TileProperties.CopperCache;
+					else if (type == 17)
+						tileType = TileProperties.SilverCache;
+					else if (type == 18)
+						tileType = TileProperties.GoldCache;
+					else if (type == 19)
+						tileType = TileProperties.Amethyst;
+					else if (type == 20)
+						tileType = TileProperties.Topaz;
+					else if (type == 21)
+						tileType = TileProperties.Sapphire;
+					else if (type == 22)
+						tileType = TileProperties.Emerald;
+					else if (type == 23)
+						tileType = TileProperties.Ruby;
+					else if (type == 24)
+						tileType = TileProperties.Diamond;
+				}
+			}
+			else if (tileType == TileProperties.LargeDetritus)
+			{
+				if ((typeX % 54 == 0) && (typeY == 0))
+				{
+					Int32 type = typeX / 54;
+
+					if (type == 16 || type == 17)
+						tileType = TileProperties.CopperCache;
+					else if (type == 18 || type == 19)
+						tileType = TileProperties.SilverCache;
+					else if (type == 20 || type == 21)
+						tileType = TileProperties.GoldCache;
+				}
+			}
+			else if (tileType == TileProperties.LargeDetritus2)
+			{
+				if ((typeX % 54 == 0) && (typeY == 0))
+				{
+					if (typeX / 54 == 17)
+						tileType = TileProperties.EnchantedSword;
+				}
+			}
+			else if (tileType == TileProperties.Chest || tileType == TileProperties.Chest2)
+			{
+				if ((typeX % 36 == 0) && (typeY == 0))
+				{
+					Int32 style = typeX / 36;
+					ChestType chestType = ChestType.Chest;
+
+					// Styles MoreTerra doesn't know yet use the plain chest marker.
+					if (tileType == TileProperties.Chest && style <= (Int32)ChestType.MarbleChest)
+						chestType = (ChestType)style;
+					else if (tileType == TileProperties.Chest2 && style <= ChestType.BoulderChest - ChestType.CrystalChest)
+						chestType = ChestType.CrystalChest + style;
+
+					chestTypeList[new Point(col, row)] = chestType;
+				}
+			}
+
+			return tileType;
+		}
+
 		public int[,] ReadAndProcessWorld(String worldPath, BackgroundWorker worker)
 		{
-
 			Int32[,] retTiles;
-			byte wallType;
 			Timer t = null;
-
 
 			try
 			{
-
 				if (worker != null)
 				{
 					bw = worker;
@@ -867,220 +918,31 @@ namespace MoreTerra.Structures
 					t.Start();
 				}
 
-
-
-				if (SettingsManager.Instance.ShowChestTypes == true)
-					chestTypeList = new Dictionary<Point, ChestType>();
-				else
-					chestTypeList = null;
-
 				readWorldPerc = 45;
 
-				stream = new FileStream(worldPath, FileMode.Open, FileAccess.Read);
-				reader = new BinaryReader(stream, Encoding.Default);
-
-
-
+				stream = new FileStream(worldPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+				reader = new BinaryReader(stream);
 
 				ReadHeader();
 
 				MaxX = header.MaxTiles.X;
 				MaxY = header.MaxTiles.Y;
 
-				// Reset MapTile List
-				retTiles = new int[MaxX, MaxY];
-				// WorldFile wf = new WorldFile();
+				retTiles = new Int32[MaxX, MaxY];
 
 				if (bw != null)
 					bw.ReportProgress(0, "Reading and Processing Tiles");
 
-				byte firstHeader, secondHeader, thirdHeader = 0;
-				int ntileType = TileProperties.BackgroundOffset;
-				//  reader.BaseStream.Seek(sectionPointers[1],SeekOrigin.Begin);
-				int run = 0;
 				chestTypeList = new Dictionary<Point, ChestType>();
-				for (int ncolumn = 0; ncolumn < header.MaxTiles.X; ncolumn++)
-				{
-					for (int nrow = 0; nrow < header.MaxTiles.Y; nrow++)
-					{
-						if (run > 0)
-						{
-							retTiles[ncolumn, nrow] = ntileType;
-							run--;
-							continue;
-						}
 
+				ReadAndProcessTiles(retTiles);
 
-						if (nrow < header.SurfaceLevel)
-							ntileType = TileProperties.BackgroundOffset;
-						else if (nrow == header.SurfaceLevel)
-							ntileType = (Int16)(TileProperties.BackgroundOffset + 1); // Dirt Transition
-						else if (nrow < (header.RockLayer + 38))
-							ntileType = (Int16)(TileProperties.BackgroundOffset + 2); // Dirt
-						else if (nrow == (header.RockLayer + 38))
-							ntileType = (Int16)(TileProperties.BackgroundOffset + 4); // Rock Transition
-						else if (nrow < (header.MaxTiles.Y - 202))
-							ntileType = (Int16)(TileProperties.BackgroundOffset + 3); // Rock 
-						else if (nrow == (header.MaxTiles.Y - 202))
-							ntileType = (Int16)(TileProperties.BackgroundOffset + 6); // Underworld Transition
-						else
-							ntileType = (Int16)(TileProperties.BackgroundOffset + 5); // Underworld
-
-						secondHeader = 0;
-						thirdHeader = 0;
-
-						firstHeader = reader.ReadByte();
-						if ((firstHeader & 1) == 1)
-						{
-							secondHeader = reader.ReadByte();
-							if ((secondHeader & 1) == 1)
-								thirdHeader = reader.ReadByte();
-						}
-
-						if ((firstHeader & 2) == 2)
-						{
-							if ((firstHeader & 32) == 32)
-							{
-								byte num5 = reader.ReadByte();
-								ntileType = reader.ReadByte() << 8 | num5;
-							}
-							else
-								ntileType = reader.ReadByte();
-
-							if (tileImportant[ntileType])
-							{
-								var typeX = reader.ReadInt16();
-								var typeY = reader.ReadInt16();
-								if (ntileType == TileProperties.ExposedGems)
-								{
-									if (typeX == 0)
-										ntileType = TileProperties.Amethyst;
-									else if (typeX == 18)
-										ntileType = TileProperties.Topaz;
-									else if (typeX == 36)
-										ntileType = TileProperties.Sapphire;
-									else if (typeX == 54)
-										ntileType = TileProperties.Emerald;
-									else if (typeX == 72)
-										ntileType = TileProperties.Ruby;
-									else if (typeX == 90)
-										ntileType = TileProperties.Diamond;
-									else if (typeX == 108)
-										ntileType = TileProperties.ExposedGems;
-									// If it's 108 we keep it as ExposedGems so it get the Amber marker.
-								}
-								else if (ntileType == TileProperties.SmallDetritus)
-								{
-									if ((typeX % 36 == 0) && (typeY == 18))
-									{
-										int type = typeX / 36;
-
-										if (type == 16)
-											ntileType = TileProperties.CopperCache;
-										else if (type == 17)
-											ntileType = TileProperties.SilverCache;
-										else if (type == 18)
-											ntileType = TileProperties.GoldCache;
-										else if (type == 19)
-											ntileType = TileProperties.Amethyst;
-										else if (type == 20)
-											ntileType = TileProperties.Topaz;
-										else if (type == 21)
-											ntileType = TileProperties.Sapphire;
-										else if (type == 22)
-											ntileType = TileProperties.Emerald;
-										else if (type == 23)
-											ntileType = TileProperties.Ruby;
-										else if (type == 24)
-											ntileType = TileProperties.Diamond;
-									}
-								}
-								else if (ntileType == TileProperties.LargeDetritus)
-								{
-									if ((typeX % 54 == 0) && (typeY == 0))
-									{
-										int type = typeX / 54;
-
-										if (type == 16 || type == 17)
-											ntileType = TileProperties.CopperCache;
-										else if (type == 18 || type == 19)
-											ntileType = TileProperties.SilverCache;
-										else if (type == 20 || type == 21)
-											ntileType = TileProperties.GoldCache;
-									}
-								}
-								else if (ntileType == TileProperties.LargeDetritus2)
-								{
-									if ((typeX % 54 == 0) && (typeY == 0))
-									{
-										int type = typeX / 54;
-
-										if (type == 17)
-											ntileType = TileProperties.EnchantedSword;
-									}
-								}
-								if ((ntileType == TileProperties.Chest) && (typeX % 36 == 0) && (typeY == 0))
-								{
-									if ((typeX / 36) <= (Int32)ChestType.LockedFrozenChest)
-										chestTypeList.Add(new Point(ncolumn, nrow), (ChestType)(typeX / 36));
-									else
-										chestTypeList.Add(new Point(ncolumn, nrow), ChestType.Unknown);
-								}
-
-							}
-							if ((thirdHeader & 8) == 8)
-								reader.ReadByte();
-
-						}
-						if ((firstHeader & 4) == 4)
-						{
-							wallType = reader.ReadByte();
-							if (ntileType >= TileProperties.Unknown)
-								ntileType = (Int16)(wallType + TileProperties.WallOffset);
-							if ((thirdHeader & 16) == 16)
-								reader.ReadByte();
-						}
-						if ((firstHeader & 8) == 8)
-						{
-							ntileType = TileProperties.Water;
-							reader.ReadByte();
-
-						}
-						else if ((firstHeader & 16) == 16)
-						{
-							ntileType = TileProperties.Lava;
-							reader.ReadByte();
-
-						}
-
-						if ((firstHeader & 64) == 64)
-						{
-							run = reader.ReadByte();
-
-						}
-						if ((firstHeader & 128) == 128)
-							run = reader.ReadInt16();
-
-
-
-						retTiles[ncolumn, nrow] = ntileType;
-
-					}
-
-				}
-
-
-
-
-				//  reader.BaseStream.Seek(sectionPointers[2], SeekOrigin.Begin);
 				ReadChests();
 				ReadSigns();
 				ReadNPCs();
-				//ReadNPCNames();
 				ReadFooter();
-
 			}
-			catch (Exception e)
+			catch (Exception)
 			{
 				if (bw != null)
 				{
@@ -1088,11 +950,10 @@ namespace MoreTerra.Structures
 					bw = null;
 				}
 
-				reader.Close();
-				retTiles = null;
-				throw e;
+				if (reader != null)
+					reader.Close();
+				throw;
 			}
-
 
 			if (bw != null)
 			{
@@ -1103,6 +964,133 @@ namespace MoreTerra.Structures
 			reader.Close();
 
 			return retTiles;
+		}
+
+		private void ReadAndProcessTiles(Int32[,] retTiles)
+		{
+			Int32 version = header.ReleaseNumber;
+			Int32 wallCount = Global.Instance.Info.Walls.Count;
+			Int32 run = 0;
+			Int32 runType = 0;
+			Boolean runIsBackground = false;
+			Int32 runSubmergedMarker = -1;
+
+			submergedMarkers = new Dictionary<Point, Int32>();
+			stream.Seek(sectionPointers[1], SeekOrigin.Begin);
+
+			for (Int32 ncolumn = 0; ncolumn < MaxX; ncolumn++)
+			{
+				for (Int32 nrow = 0; nrow < MaxY; nrow++)
+				{
+					if (run > 0)
+					{
+						retTiles[ncolumn, nrow] = runIsBackground ? BackgroundTypeForRow(nrow) : runType;
+						if (runSubmergedMarker >= 0)
+							submergedMarkers[new Point(ncolumn, nrow)] = runSubmergedMarker;
+						run--;
+						continue;
+					}
+
+					Int32 ntileType = BackgroundTypeForRow(nrow);
+					Boolean isBackground = true;
+					Int32 submergedMarker = -1;
+					Byte header2 = 0, header3 = 0;
+
+					Byte header1 = reader.ReadByte();
+					if ((header1 & 1) == 1)
+					{
+						header2 = reader.ReadByte();
+						if ((header2 & 1) == 1)
+						{
+							header3 = reader.ReadByte();
+
+							// 1.4.4 added a fourth header byte (invisible/fullbright paint coatings).
+							if (version >= 269 && (header3 & 1) == 1)
+								reader.ReadByte();
+						}
+					}
+
+					if ((header1 & 2) == 2)
+					{
+						Int32 tileType;
+						if ((header1 & 32) == 32)
+							tileType = reader.ReadUInt16();
+						else
+							tileType = reader.ReadByte();
+
+						Boolean framed = (tileType >= tileImportant.Length) || tileImportant[tileType];
+						if (framed)
+						{
+							Int16 typeX = reader.ReadInt16();
+							Int16 typeY = reader.ReadInt16();
+							tileType = ResolveFramedTile(tileType, typeX, typeY, ncolumn, nrow);
+						}
+
+						if ((header3 & 8) == 8)
+							reader.ReadByte(); // Tile paint
+
+						ntileType = (tileType < TileProperties.Unknown) ? tileType : TileProperties.Unknown;
+						isBackground = false;
+					}
+
+					Int32 wallType = 0;
+					if ((header1 & 4) == 4)
+					{
+						wallType = reader.ReadByte();
+						if ((header3 & 16) == 16)
+							reader.ReadByte(); // Wall paint
+					}
+
+					Int32 liquidType = (header1 >> 3) & 3;
+					if (liquidType != 0)
+					{
+						reader.ReadByte(); // Liquid amount
+
+						// The liquid is drawn over the tile, but a marker tile (Larva in honey, an
+						// ore under water...) still needs its marker, so remember where it is.
+						if (!isBackground && TileProperties.tileTypeDefs[ntileType].MarkerType != MarkerType.Unknown)
+							submergedMarker = ntileType;
+
+						if (version >= 269 && (header3 & 128) == 128)
+							ntileType = TileProperties.Shimmer;
+						else if (liquidType == 1)
+							ntileType = TileProperties.Water;
+						else if (liquidType == 2)
+							ntileType = TileProperties.Lava;
+						else
+							ntileType = TileProperties.Honey;
+						isBackground = false;
+					}
+
+					// Walls past 255 store their high byte here.
+					if (version >= 222 && (header3 & 64) == 64)
+						wallType |= reader.ReadByte() << 8;
+
+					if (wallType != 0 && isBackground)
+					{
+						ntileType = (wallType <= wallCount) ? wallType + TileProperties.WallOffset : TileProperties.Unknown;
+						isBackground = false;
+					}
+
+					Int32 rleType = header1 >> 6;
+					if (rleType == 1)
+						run = reader.ReadByte();
+					else if (rleType > 1)
+						run = reader.ReadInt16();
+
+					runType = ntileType;
+					runIsBackground = isBackground;
+					runSubmergedMarker = submergedMarker;
+
+					retTiles[ncolumn, nrow] = ntileType;
+					if (submergedMarker >= 0)
+						submergedMarkers[new Point(ncolumn, nrow)] = submergedMarker;
+				}
+
+				progressPosition = stream.Position;
+			}
+
+			posChests = sectionPointers[2];
 		}
 
 		private void ScanPastWorldTiles()
@@ -1227,28 +1215,17 @@ namespace MoreTerra.Structures
 #endif
 			ReadHeader();
 
-			posChests = new BackwardsScanner(stream, header).SeekToChestsBackwards();
-
-			if (posChests != 0)
-			{
-				ReadChests();
-			}
-			else
-			{
-				stream.Seek(posTiles, SeekOrigin.Begin);
-				ScanPastWorldTiles();
-				ReadChests();
-			}
+			ReadChests();
 #if (DEBUG == false)
 			}
-			catch (Exception e)
+			catch (Exception)
 			{
 				if (bw != null)
 				{
 					t.Stop();
 					bw = null;
 				}
-				throw e;
+				throw;
 			}
 #endif
 
@@ -2097,6 +2074,14 @@ namespace MoreTerra.Structures
 			}
 		}
 
+		public Dictionary<Point, Int32> SubmergedMarkers
+		{
+			get
+			{
+				return submergedMarkers;
+			}
+		}
+
 		public Footer Footer
 		{
 			get
@@ -2109,71 +2094,35 @@ namespace MoreTerra.Structures
 		public String GetWorldName(String worldFile)
 		{
 			String worldName;
-			String headerName;
-			int headerId;
 
 			try
 			{
-				stream = new FileStream(worldFile, FileMode.Open, FileAccess.Read);
+				stream = new FileStream(worldFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 				reader = new BinaryReader(stream);
-				backReader = new BackwardsBinaryReader(stream);
 			}
-			catch (Exception e)
+			catch (Exception)
 			{
-				e.ToString();
 				return "Error loading worldname";
 			}
 
-			// Skip the release number.
-			reader.ReadInt32();
-			headerName = reader.ReadString();
-			headerId = reader.ReadInt32();
+			try
+			{
+				ReadHeader();
+				ReadFooter();
 
-			if (CompareFooter(headerName, headerId) == true)
-				worldName = headerName;
-			else
+				if (footer.Active == true)
+					worldName = header.Name;
+				else
+					worldName = "Not a valid World file";
+			}
+			catch (Exception)
+			{
 				worldName = "Not a valid World file";
+			}
 
 			reader.Close();
 
 			return worldName;
-		}
-
-		private Boolean CompareFooter(String worldName, Int32 worldId)
-		{
-			Boolean returnVal = false;
-
-			long position = this.stream.Position;
-
-			this.stream.Seek(0, SeekOrigin.End);
-
-#if (DEBUG == false)
-			try
-			{
-#endif
-			footer = new Footer();
-
-			footer.Id = backReader.ReadBackwardsInt32();
-			footer.Name = backReader.ReadBackwardsString();
-			footer.Active = backReader.ReadBackwardsBoolean();
-
-			if (footer.Active == true && footer.Name == worldName && footer.Id == worldId)
-				returnVal = true;
-#if (DEBUG == false)
-			}
-			catch (EndOfStreamException e)
-			{
-				// We don't need to do this but I do just so the compiler will not throw an warning
-				// for never using it.
-				e.GetType();
-
-				// If we read past the end of the stream we know it did not match.
-				returnVal = false;
-			}
-#endif
-			// We set the position back to where it was when we were called.
-			this.stream.Seek(position, SeekOrigin.Begin);
-			return returnVal;
 		}
 	}
 }

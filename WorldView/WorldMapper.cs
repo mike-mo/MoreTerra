@@ -247,6 +247,18 @@
 				}
 			}
 
+			Dictionary<Point, Int32> submerged = new Dictionary<Point, Int32>(world.SubmergedMarkers);
+
+			// Marker kind at a position: the tile, or the marker tile under liquid there.
+			Int32 Kind(Int32 x, Int32 y)
+			{
+				Int32 t = tiles[x, y];
+				Int32 s;
+				if (t != TileProperties.Cropped && submerged.Count > 0 && submerged.TryGetValue(new Point(x, y), out s))
+					return s;
+				return t;
+			}
+
             for (row = 0; row < maxY; row++)
             {
                 progress = (int)(((float)row / (float)maxY) * 40f + 50f);
@@ -264,9 +276,15 @@
                     if (!SettingsManager.Instance.DrawWalls && tileType > TileProperties.BackgroundOffset)
 						tileType = TileProperties.BackgroundOffset;
 
-					if (tileType < TileProperties.Processed)
+					// A marker tile hidden under liquid still gets its marker.
+					Int32 markerKind = tileType;
+					Int32 submergedKind;
+					if (submerged.Count > 0 && submerged.TryGetValue(new Point(col, row), out submergedKind))
+						markerKind = submergedKind;
+
+					if (markerKind < TileProperties.Processed)
 					{
-						tileInfo = TileProperties.tileTypeDefs[tileType];
+						tileInfo = TileProperties.tileTypeDefs[markerKind];
 
 						if (tileInfo.DrawMarker)
 						{
@@ -342,14 +360,14 @@
 
 										#region ExpandLeft
 
-										if (tiles[bounds.X, j] == tileType)
+										if (Kind(bounds.X, j) == markerKind)
 										{
 											for (i = bounds.X - 1; i > (col - boundsMax); i--)
 											{
 												if (i <= 0)
 													break;
 
-												if (tiles[i, j] == tileType)
+												if (Kind(i, j) == markerKind)
 												{
 													bounds.X = i;
 													bounds.Width++;
@@ -366,14 +384,14 @@
 										#endregion
 
 										#region ExpandRight
-										if (tiles[bounds.Right - 1, j] == tileType)
+										if (Kind(bounds.Right - 1, j) == markerKind)
 										{
 											for (i = bounds.Right; i < (bounds.X + boundsMax); i++)
 											{
 												if (i >= screenMaxWidth)
 													break;
 
-												if (tiles[i, j] == tileType)
+												if (Kind(i, j) == markerKind)
 												{
 													bounds.Width++;
 													expandedHoriz = true;
@@ -399,9 +417,9 @@
 										{
 											for (i = bounds.X; i < (bounds.Right); i++)
 											{
-												if (tiles[i, j] == tileType)
+												if (Kind(i, j) == markerKind)
 												{
-													if (tiles[i, j + 1] == tileType)
+													if (Kind(i, j + 1) == markerKind)
 													{
 														if (j + 1 >= bounds.Bottom)
 														{
@@ -432,9 +450,13 @@
 
 							for (j = bounds.Y; j < bounds.Bottom; j++)
 								for (i = bounds.X; i < bounds.Right; i++)
-									if (tiles[i, j] == tileType)
+									if (Kind(i, j) == markerKind)
 									{
 										tileCount++;
+
+										// Under liquid: counts toward the marker, the liquid stays drawn.
+										if (submerged.Remove(new Point(i, j)))
+											continue;
 
 										tiles[i, j] = TileProperties.Processed;
 										tilePos = (j - CropAmount) * bmpData.Stride + 
@@ -449,7 +471,7 @@
 							foundCol = (int)(bounds.X + (bounds.Width / 2));
 							foundRow = (int)(bounds.Y + (bounds.Height / 2));
 
-							markerType = TileProperties.tileTypeDefs[tileType].MarkerType;
+							markerType = TileProperties.tileTypeDefs[markerKind].MarkerType;
 
 							tileMarkersToAdd[markerType].Add(new MarkerLoc(new Point(foundCol, foundRow), tileCount));
 						}
