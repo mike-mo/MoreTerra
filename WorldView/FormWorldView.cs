@@ -246,7 +246,8 @@ namespace MoreTerra
 			{
 				folder = SettingsManager.Instance.InputWorldDirectory;
 			}
-			else if (Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games\\Terraria")))
+			else if (!Global.HasDataDirectoryOverride &&
+				Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games\\Terraria")))
 			{
 				folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games\\Terraria");
 				SettingsManager.Instance.InputWorldDirectory = folder;
@@ -300,6 +301,16 @@ namespace MoreTerra
 
 		private void comboBoxWorldFilePath_TextChanged(object sender, EventArgs e)
 		{
+			if (worldPath != comboBoxWorldFilePath.Text)
+			{
+				// Filtering and export must not reuse the previous world's chests.
+				mapper = null;
+				worldPropertyGrid.SelectedObject = null;
+				treeViewChestInformation.Nodes.Clear();
+				Image previous = pictureBox.Image;
+				pictureBox.Image = null;
+				previous?.Dispose();
+			}
 			worldPath = comboBoxWorldFilePath.Text;
 
 			if (File.Exists(comboBoxWorldFilePath.Text) && Directory.Exists(SettingsManager.Instance.OutputPreviewDirectory))
@@ -500,6 +511,7 @@ namespace MoreTerra
 				filterCount = SettingsManager.Instance.FilterItemStates.Count();
 
 				groupBoxSelectWorld.Enabled = false;
+				groupBox8.Enabled = false;
 				groupBoxImageOutput.Enabled = false;
 				(this.tabPageMarkers as Control).Enabled = false;
 				(this.tabPageWorldInformation as Control).Enabled = false;
@@ -511,7 +523,7 @@ namespace MoreTerra
 				mapper = new WorldMapper();
 				mapper.Initialize();
 
-				if (textBoxOutputFile.Text.Substring(textBoxOutputFile.Text.Length - 4).CompareTo(".png") != 0)
+				if (!textBoxOutputFile.Text.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
 				{
 					textBoxOutputFile.Text += ".png";
 				}
@@ -528,8 +540,20 @@ namespace MoreTerra
 				mapperWorker.RunWorkerAsync(true);
 
 				progForm.FormClosed += new FormClosedEventHandler(worker_Completed);
-				progForm.Show(this);
+				ShowProgress(progForm);
 			}
+		}
+
+		protected virtual void ShowProgress(FormProgressDialog progress)
+		{
+			progress.Show(this);
+		}
+
+		protected virtual void ReportWorldError(Exception ex)
+		{
+			FormWorldView.MessageBoxShow(ex.Message + Environment.NewLine + Environment.NewLine +
+				"Details: " + ex.ToString() + Environment.NewLine + "Version: " + GetVersion(),
+				"Error Opening World", MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
 		}
 
 		private void worker_GenerateMap(object sender, DoWorkEventArgs e)
@@ -539,51 +563,34 @@ namespace MoreTerra
 
 			tmrMapperProgress.Start();
 
-#if  (!DEBUG)
 			try
 			{
-#endif
-			mapper.OpenWorld();
+				mapper.OpenWorld();
+				bool draw = (bool)e.Argument;
+				if (draw)
+					mapper.ProcessWorld(worldPath, bw);
+				else
+					mapper.ReadChests(worldPath, bw);
 
-			//we're drawing a map
-			if ((bool)e.Argument == true)
-				mapper.ProcessWorld(worldPath, bw);
-			else
-				mapper.ReadChests(worldPath, bw);
+				TreeNode[] chests = GetChests();
+				PopulateWorldTree();
+				PopulateChestTree(chests);
 
-			TreeNode[] chests = GetChests();
-
-			PopulateWorldTree();
-			PopulateChestTree(chests);
-
-			//we're drawing a map
-			if ((bool)e.Argument == true)
-			{
-			//    pictureBox.BackgroundImageLayout = ImageLayout.
-				 
-				Bitmap rendered = mapper.CreatePreviewPNG(renderOutputPath, bw);
-				pictureBox.Image = rendered;
-				pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
-			  //  pictureBox.Update();
-
-				// Opened after the render succeeded, outside the render error handling below.
-				openRenderedImage = SettingsManager.Instance.OpenImage && rendered != null;
+				if (draw)
+				{
+					Bitmap rendered = mapper.CreatePreviewPNG(renderOutputPath, bw);
+					Invoke(() =>
+					{
+						pictureBox.Image = rendered;
+						pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
+					});
+					openRenderedImage = SettingsManager.Instance.OpenImage && rendered != null;
+				}
 			}
-
-			tmrMapperProgress.Stop();
-#if  (!DEBUG)
-			}
-			catch (Exception ex)
+			finally
 			{
 				tmrMapperProgress.Stop();
-				FormWorldView.MessageBoxShow(ex.Message + Environment.NewLine + Environment.NewLine +
-					"Details: " + ex.ToString() + Environment.NewLine + "Version: " + GetVersion(),
-					"Error Opening World", MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
-
-
-				return;
 			}
-#endif
 
 			String launchError;
 			if (openRenderedImage && !ShellLauncher.TryOpenImage(renderOutputPath, out launchError))
@@ -601,8 +608,6 @@ namespace MoreTerra
 
 		private void worker_Completed(object sender, FormClosedEventArgs e)
 		{
-			Boolean v = progForm.Success;
-
 			mapper.Cleanup();
 			GC.Collect();
 
@@ -613,9 +618,13 @@ namespace MoreTerra
 			buttonDrawWorld.Enabled = true;
 
 			groupBoxSelectWorld.Enabled = true;
+			groupBox8.Enabled = true;
 			groupBoxImageOutput.Enabled = true;
 			(this.tabPageMarkers as Control).Enabled = true;
 			(this.tabPageWorldInformation as Control).Enabled = true;
+
+			if (progForm.Error != null)
+				ReportWorldError(progForm.Error);
 		}
 
 		private void PopulateWorldTree()
@@ -1477,6 +1486,7 @@ namespace MoreTerra
 				buttonDrawWorld.Enabled = false;
 
 				groupBoxSelectWorld.Enabled = false;
+				groupBox8.Enabled = false;
 				groupBoxImageOutput.Enabled = false;
 				(this.tabPageMarkers as Control).Enabled = false;
 				(this.tabPageWorldInformation as Control).Enabled = false;
@@ -1499,7 +1509,7 @@ namespace MoreTerra
 				mapperWorker.RunWorkerAsync(false);
 
 				progForm.FormClosed += new FormClosedEventHandler(worker_Completed);
-				progForm.Show(this);
+				ShowProgress(progForm);
 			}
 		}
 

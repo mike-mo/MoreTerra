@@ -49,6 +49,8 @@ namespace MoreTerra
                 IsChestFilterEnabled = copy.IsChestFilterEnabled;
                 UseOfficialColors = copy.UseOfficialColors;
                 AreWallsDrawable = copy.AreWallsDrawable;
+                AreWiresDrawable = copy.AreWiresDrawable;
+                CropImageType = copy.CropImageType;
                 OpenImageAfterDraw = copy.OpenImageAfterDraw;
                 ShowChestTypes = copy.ShowChestTypes;
                 UseCustomMarkers = copy.UseCustomMarkers;
@@ -59,7 +61,7 @@ namespace MoreTerra
                 MarkerStates = new Dictionary<String, MarkerSettings>();
 
                 foreach (KeyValuePair<String, MarkerSettings> kvp in copy.MarkerStates)
-                    MarkerStates.Add(kvp.Key, kvp.Value);
+                    MarkerStates.Add(kvp.Key, new MarkerSettings(kvp.Value));
 
                 ChestFilterItems = new List<String>();
 
@@ -136,6 +138,12 @@ namespace MoreTerra
 
             us.ChestListSortType = 0;
             us.CropImageType = 0;
+
+            if (Global.HasDataDirectoryOverride)
+            {
+                us.InputWorldDirectory = us.OutputPreviewDirectory = String.Empty;
+                return;
+            }
 
             us.InputWorldDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games\\Terraria\\Worlds");
             if (!Directory.Exists(us.InputWorldDirectory))

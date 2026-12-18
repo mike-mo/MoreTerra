@@ -35,6 +35,7 @@ function New-FakeGitHub {
         Releases = [System.Collections.Generic.List[object]]::new()
         Calls = [System.Collections.Generic.List[string]]::new()
         Notes = $null
+        HiddenDraftReads = 0
         FailWhen = $null    # scriptblock($arguments) -> error text to simulate an API failure
         OnCall = $null      # scriptblock($arguments) run before each call, to change state mid-run
         NextId = 100
@@ -128,6 +129,10 @@ function Invoke-FakeGh($gh, [string[]]$a, [string]$OutFile) {
                 return & $ok '{}'
             }
             "^repos/$Repo/releases\?per_page=100$" {
+                if ($gh.Releases.Count -gt 0 -and $gh.HiddenDraftReads -gt 0) {
+                    $gh.HiddenDraftReads--
+                    return & $ok ''
+                }
                 $filter = Get-Flag $a '--jq'
                 if ($filter -notmatch 'tag_name == "([^"]+)"') { throw "Unexpected jq filter: $filter" }
                 $tag = $Matches[1]
@@ -157,8 +162,9 @@ function Invoke-FakeGh($gh, [string[]]$a, [string]$OutFile) {
         foreach ($flag in '--draft', '--verify-tag', '--generate-notes') { if ($flag -notin $a) { throw "release create without ${flag}: $line" } }
         if (-not $gh.Refs.ContainsKey("refs/tags/$tag")) { return & $err "tag $tag doesn't exist in the repo, aborting due to --verify-tag" }
         $gh.Notes = Get-Content -LiteralPath (Get-Flag $a '--notes-file') -Raw
-        Add-FakeRelease $gh $tag $true | Out-Null
-        return & $ok "https://github.com/$Repo/releases/tag/untagged-123"
+        $created = Add-FakeRelease $gh $tag $true
+        $created.html_url = "https://github.com/$Repo/releases/tag/untagged-$($created.id)"
+        return & $ok $created.html_url
     }
     throw "Unexpected gh call: $line"
 }
@@ -234,6 +240,54 @@ Test-Case 'First run creates annotated tag, draft and both assets' {
     Assert-True ($result.Tag -eq 'v2.0.0') 'Wrong tag.'
     Assert-True ($gh.Notes -match 'DesktopRuntime\.11' -and $gh.Notes -match '\.NET 11 Desktop Runtime') 'Notes must state the runtime requirement.'
     Assert-True (@($gh.Calls | Where-Object { $_ -match "release create v2.0.0 .*--title MoreTerra v2.0.0" }).Count -eq 1) 'Draft title should be "MoreTerra v2.0.0".'
+}
+
+Test-Case 'A delayed draft becomes visible without another creation' {
+    $gh = New-FakeGitHub; $assets = New-Assets
+    $gh.HiddenDraftReads = 2
+    Invoke-Draft $gh $assets | Out-Null
+    Assert-FinishedDraft $gh $assets
+    Assert-True (@($gh.Calls -like 'release create *').Count -eq 1) 'Expected one draft creation.'
+    Assert-True (@($gh.Calls -match '/releases\?').Count -eq 4) 'Expected preflight and three visibility checks.'
+}
+
+Test-Case 'An invisible draft times out without recreating it or uploading' {
+    $gh = New-FakeGitHub; $assets = New-Assets
+    $gh.HiddenDraftReads = 10
+    Assert-Throws { Invoke-Draft $gh $assets } 'not visible after 5'
+    Assert-True (@($gh.Calls -match '/releases\?').Count -eq 6) 'Expected preflight and five visibility checks.'
+    Assert-True (@($gh.Calls -like 'release create *').Count -eq 1) 'Expected one draft creation.'
+    Assert-True (@($gh.Calls -match 'uploads\.github\.com').Count -eq 0) 'Unexpected upload.'
+}
+
+Test-Case 'A conflict or API failure during visibility checks is not retried' {
+    foreach ($conflict in 'published', 'duplicate', 'replacement', 'error') {
+        $gh = New-FakeGitHub; $assets = New-Assets
+        $gh.HiddenDraftReads = 1
+        $gh.FailWhen = {
+            param($a)
+            if ($gh.Releases.Count -and !$gh.HiddenDraftReads -and $a[1] -match '/releases\?') {
+                switch ($conflict) {
+                    'published' { $gh.Releases[0].draft = $false }
+                    'duplicate' { Add-FakeRelease $gh 'v2.0.0' $true | Out-Null }
+                    'replacement' {
+                        $gh.Releases[0].tag_name = 'v9.9.9'
+                        Add-FakeRelease $gh 'v2.0.0' $true | Out-Null
+                    }
+                    'error' { 'HTTP 503' }
+                }
+            }
+        }.GetNewClosure()
+        $expected = switch ($conflict) {
+            'error' { 'HTTP 503' }
+            'replacement' { 'does not match the newly created draft' }
+            default { 'expected exactly one unpublished draft' }
+        }
+        Assert-Throws { Invoke-Draft $gh $assets } $expected
+        Assert-True (@($gh.Calls -match '/releases\?').Count -eq 3) "Retried after $conflict."
+        Assert-True (@($gh.Calls -like 'release create *').Count -eq 1) "Recreated after $conflict."
+        Assert-True (@($gh.Calls -match 'uploads\.github\.com').Count -eq 0) "Uploaded after $conflict."
+    }
 }
 
 Test-Case 'Draft from a branch other than master is refused before any GitHub call' {

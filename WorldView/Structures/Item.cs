@@ -70,7 +70,7 @@ namespace MoreTerra.Structures
 			}
 			set
 			{
-				id = value;
+				prefix = value;
 			}
 		}
 		#endregion

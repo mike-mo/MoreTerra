@@ -48,7 +48,7 @@ namespace MoreTerra
         public void Initialize()
         {
             // Check to see if root folder directory exists
-            if (!Directory.Exists(Global.ApplicationRootDirectory))
+            if (!Global.HasDataDirectoryOverride && !Directory.Exists(Global.ApplicationRootDirectory))
             {
 
 				String oldRoot;

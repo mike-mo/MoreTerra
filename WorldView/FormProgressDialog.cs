@@ -55,16 +55,22 @@ namespace MoreTerra
 		}
 
 
+		protected override void OnFormClosing(FormClosingEventArgs e)
+		{
+			// FormClosed releases the mapper and unlocks world selection.
+			if (e.CloseReason == CloseReason.UserClosing && bw.IsBusy)
+				e.Cancel = true;
+			base.OnFormClosing(e);
+		}
+
 		public void worker_Completed(object sender, RunWorkerCompletedEventArgs e)
 		{
-
-			if (e.Cancelled)
-				success = false;
-
-			success = true;
-
+			Error = e.Error;
+			success = !e.Cancelled && Error == null;
 			this.Close();
 		}
+
+		public Exception Error { get; private set; }
 
 		public void worker_ProgressChanged(object sender, ProgressChangedEventArgs e)
 		{
