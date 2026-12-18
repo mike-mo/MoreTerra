@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using MoreTerra.Structures;
 using MoreTerra.Utilities;
 
@@ -73,6 +74,52 @@ public sealed class ReaderTests : AppTest
             Assert.Equal(969f, guide.Position.X);
             Assert.Equal(new Point(30, 40), guide.HomeTile);
         });
+    }
+
+    [Fact]
+    public void XmlPreservesSpecialCharactersAndSparseSlotsAcrossChests()
+    {
+        const string worldName = "A & B's \"<world>\"";
+        WorldFixture.Write(WorldPath, version: 191, firstStyle: 2, secondStyle: 5);
+        var world = new World();
+        world.ReadAndProcessWorld(WorldPath, null);
+        var items = world.Chests[0].Items;
+        items[0].Name = "Moonman & Company";
+        items[1].Name = "\"Iron\" <Pickaxe>";
+        items[0].Prefix = items[1].Prefix = 7;
+
+        using var stream = new MemoryStream();
+        ChestExport.WriteXml(stream, worldName, world.Chests);
+        stream.Position = 0;
+        var root = XDocument.Load(stream).Root!;
+        Assert.Equal("chests", root.Name);
+        Assert.Equal(worldName, (string?)root.Attribute("worldName"));
+        var chests = root.Elements("chest").ToArray();
+        Assert.Equal(new[] { ("Gold Chest (Locked)", 60, 180), ("Barrel", 100, 180) },
+            chests.Select(c => ((string)c.Attribute("type")!, (int)c.Attribute("xPosition")!, (int)c.Attribute("yPosition")!)));
+        static IEnumerable<(int, string, int)> Items(XElement chest) =>
+            chest.Elements("item").Select(i => ((int)i.Attribute("id")!, (string)i.Attribute("name")!, (int)i.Attribute("count")!));
+        Assert.Equal(new[] { (0, "Moonman & Company", 5), (1, "\"Iron\" <Pickaxe>", 2), (39, "Life Crystal", 1) }, Items(chests[0]));
+        Assert.Equal(new[] { (0, "Dirt Block", 5), (1, "Iron Pickaxe", 2), (39, "Gold Ore", 1) }, Items(chests[1]));
+    }
+
+    [Fact]
+    public void ExportsDistinguishChestStylesFromBothTileSheets()
+    {
+        WorldFixture.Write(WorldPath, firstStyle: 13, secondStyle: 51);
+        var world = new World();
+        world.ReadAndProcessWorld(WorldPath, null);
+        Assert.Equal([ChestType.LockedDesertChest, ChestType.MarbleChest], world.Chests.Select(c => c.Type));
+        using var stream = new MemoryStream();
+        ChestExport.WriteXml(stream, "Fixture World", world.Chests);
+        stream.Position = 0;
+        Assert.Equal(["Locked Desert Chest", "Marble Chest"],
+            XDocument.Load(stream).Root!.Elements("chest").Select(c => (string?)c.Attribute("type")));
+        using var csv = new StringWriter();
+        ChestExport.WriteCsv(csv, world.Chests);
+        var rows = csv.ToString().Split(Environment.NewLine);
+        Assert.StartsWith("Locked Desert Chest,60,180,", rows[1]);
+        Assert.StartsWith("Marble Chest,100,180,", rows[2]);
     }
 
     [Fact]

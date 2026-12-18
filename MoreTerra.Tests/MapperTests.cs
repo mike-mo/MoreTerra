@@ -9,6 +9,11 @@ public sealed class MapperTests : AppTest
     {
         foreach (string key in Settings.MarkerStates.Keys)
             Settings.MarkerVisible(key, markers.Contains(key));
+        return RenderCurrentPreset();
+    }
+
+    private Bitmap RenderCurrentPreset()
+    {
         var mapper = new WorldMapper();
         mapper.Initialize();
         mapper.OpenWorld();
@@ -27,6 +32,7 @@ public sealed class MapperTests : AppTest
     private static void Marker(Bitmap plain, Bitmap marked, int x, int y, MarkerType? type)
     {
         var art = type.HasValue ? ResourceManager.Instance.GetMarker(type.Value) : null;
+        if (type.HasValue) Assert.NotNull(art);
         for (int i = 0; i < 16; i++)
         for (int j = 0; j < 16; j++)
         {
@@ -34,6 +40,86 @@ public sealed class MapperTests : AppTest
             var expected = art?.GetPixel(i, j) is { A: 255 } color ? color : plain.GetPixel(px, py);
             Pixel(marked, px, py, expected.ToArgb() & 0xffffff);
         }
+    }
+
+    [Fact]
+    public void ExposedAndLooseGemsUseTheirOwnMarkers()
+    {
+        CheckFrames([
+            (178, 0, 18, 67, MarkerType.Amethyst),
+            (178, 18, 0, 66, MarkerType.Topaz),
+            (178, 36, 0, 63, MarkerType.Sapphire),
+            (178, 54, 0, 65, MarkerType.Emerald),
+            (178, 72, 0, 64, MarkerType.Ruby),
+            (178, 90, 0, 68, MarkerType.Diamond),
+            (178, 108, 0, 178, MarkerType.Amber),
+            (185, 684, 18, 67, MarkerType.Amethyst),
+            (185, 720, 18, 66, MarkerType.Topaz),
+            (185, 756, 18, 63, MarkerType.Sapphire),
+            (185, 792, 18, 65, MarkerType.Emerald),
+            (185, 828, 18, 64, MarkerType.Ruby),
+            (185, 864, 18, 68, MarkerType.Diamond),
+            (185, 882, 18, 185, null),
+            (185, 864, 0, 185, null),
+            (185, 900, 18, 185, null)
+        ]);
+    }
+
+    [Fact]
+    public void OnlyCacheAndSwordAnchorsMarkDebris()
+    {
+        CheckFrames([
+            (185, 576, 18, 754, MarkerType.CopperCache),
+            (185, 612, 18, 755, MarkerType.SilverCache),
+            (185, 648, 18, 756, MarkerType.GoldCache),
+            (186, 864, 0, 754, MarkerType.CopperCache),
+            (186, 918, 0, 754, MarkerType.CopperCache),
+            (186, 972, 0, 755, MarkerType.SilverCache),
+            (186, 1026, 0, 755, MarkerType.SilverCache),
+            (186, 1080, 0, 756, MarkerType.GoldCache),
+            (186, 1134, 0, 756, MarkerType.GoldCache),
+            (186, 1152, 0, 186, null),
+            (186, 1134, 18, 186, null),
+            (186, 1188, 0, 186, null),
+            (187, 918, 0, 757, MarkerType.EnchantedSword),
+            (187, 864, 0, 187, null),
+            (187, 936, 0, 187, null),
+            (187, 918, 18, 187, null)
+        ]);
+    }
+
+    private void CheckFrames((int Tile, int FrameX, int FrameY, int ExpectedTile, MarkerType? Marker)[] cases)
+    {
+        // Separate the individual frame samples so their marker cells cannot overlap.
+        var samples = cases.Select((c, i) => (X: 24 * (i + 1), c.Tile, c.FrameX, c.FrameY)).ToArray();
+        WorldFixture.Write(WorldPath, samples: samples);
+        var tiles = new World().ReadAndProcessWorld(WorldPath, null);
+        using var plain = Render();
+        using var marked = Render("Amethyst", "Topaz", "Sapphire", "Emerald", "Ruby", "Diamond",
+            "Amber", "Copper Cache", "Silver Cache", "Gold Cache", "Enchanted Sword");
+        for (int i = 0; i < cases.Length; i++)
+        {
+            Assert.Equal(cases[i].ExpectedTile, tiles[samples[i].X, 320]);
+            Marker(plain, marked, samples[i].X, 320, cases[i].Marker);
+        }
+    }
+
+    [Theory]
+    [InlineData(13, ChestType.LockedDesertChest, MarkerType.LockedDesertChest, 2, ChestType.LockedGoldChest, MarkerType.LockedGoldChest)]
+    [InlineData(37, ChestType.BoulderChest, MarkerType.BoulderChest, 51, ChestType.MarbleChest, MarkerType.MarbleChest)]
+    [InlineData(38, ChestType.Chest, MarkerType.Chest, 52, ChestType.Chest, MarkerType.Chest)]
+    public void ChestSheetsUseSeparateStyleRanges(int first, ChestType firstType, MarkerType firstMarker,
+        int second, ChestType secondType, MarkerType secondMarker)
+    {
+        WorldFixture.Write(WorldPath, firstStyle: first, secondStyle: second);
+        var world = new World();
+        world.ReadAndProcessWorld(WorldPath, null);
+        Assert.Equal(2, world.ChestTypeList.Count);
+        Assert.Equal([firstType, secondType], world.Chests.Select(c => c.Type));
+        using var plain = Render();
+        using var marked = Render("Chest", "Locked Desert Chest", "Locked Gold Chest", "Boulder Chest", "Marble Chest");
+        Marker(plain, marked, 60, 180, firstMarker);
+        Marker(plain, marked, 100, 180, secondMarker);
     }
 
     [Theory]
@@ -81,6 +167,36 @@ public sealed class MapperTests : AppTest
         using var marked = Render("Crystal Chest", "Chest");
         Marker(plain, marked, 60, 180, crystal ? MarkerType.CrystalChest : null);
         Marker(plain, marked, 100, 180, normal ? MarkerType.Chest : null);
+    }
+
+    [Fact]
+    public void SwitchingPresetsRestoresChestFiltersAndMarkerSelection()
+    {
+        WorldFixture.Write(WorldPath);
+        using var plain = Render();
+        Settings.MarkerVisible("Chest", true);
+        Settings.MarkerVisible("Crystal Chest", true);
+        Settings.FilterChests = true;
+        Settings.FilterItem("Life Crystal", true);
+        Assert.True(Settings.AddNewSettings("Ore"));
+        Settings.CurrentSettings = 1;
+        Settings.FilterItem("Life Crystal", false);
+        Settings.FilterItem("Copper Ore", true);
+        Settings.FilterItem("Gold Ore", true);
+        using var ore = RenderCurrentPreset();
+        Marker(plain, ore, 60, 180, null);
+        Marker(plain, ore, 100, 180, MarkerType.Chest);
+
+        Settings.FilterItem("Life Crystal", true);
+        Settings.MarkerVisible("Crystal Chest", false);
+        using var hidden = RenderCurrentPreset();
+        Marker(plain, hidden, 60, 180, null);
+        Marker(plain, hidden, 100, 180, MarkerType.Chest);
+
+        Settings.CurrentSettings = 0;
+        using var original = RenderCurrentPreset();
+        Marker(plain, original, 60, 180, MarkerType.CrystalChest);
+        Marker(plain, original, 100, 180, null);
     }
 
     [Fact]

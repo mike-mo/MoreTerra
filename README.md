@@ -31,7 +31,7 @@ dotnet test WorldView\MoreTerra.sln -c Debug --no-restore
 dotnet test WorldView\MoreTerra.sln -c Release --no-restore
 ```
 
-Restore needs NuGet packages once. The tests themselves run offline, without Terraria, personal saves or GitHub Actions. They generate small `.wld` files, use temporary settings and exercise the real reader, PNG renderer, executable and batch file. They check chest slots, item filters, marker pixels and cropping, settings recovery, quoted arguments and failure exit codes. See the [PC compatibility matrix](docs/compatibility.md) for the separate historical-world checks and their limits.
+Restore needs NuGet packages once. The tests themselves run offline, without Terraria, personal saves or GitHub Actions. They generate small `.wld` files, use temporary settings and exercise the real reader, PNG renderer, executable and batch file. They check marker pixels for gems, caches, Enchanted Swords and chest styles, including frames that should not produce markers. They also cover cropping, CSV and XML chest exports, preset and item filter changes, settings recovery, quoted arguments and failure exit codes. They don't operate the WinForms UI. See the [PC compatibility matrix](docs/compatibility.md) for the separate historical-world checks and their limits.
 
 ## Changing the markers
 The map markers are 16x16 pixel art in [tools/markers/markers.png](tools/markers/markers.png), one marker per 16x16 cell. [markers.json](tools/markers/markers.json) maps each cell to a file in `WorldView\Resources`. Edit the sheet in any pixel editor (hard pixels, no antialiasing), then run `python tools\markers\slice_markers.py` (needs Pillow) and rebuild. `python tools\markers\make_legend.py` refreshes the symbol legend below.

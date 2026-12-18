@@ -3,7 +3,8 @@ namespace MoreTerra.Tests;
 // A sectioned PC world, independent of MoreTerra's reader, writer and tile definitions.
 internal static class WorldFixture
 {
-    public static void Write(string path, int version = 318)
+    public static void Write(string path, int version = 318, int firstStyle = 0, int secondStyle = 0,
+        (int X, int Tile, int FrameX, int FrameY)[]? samples = null)
     {
         using var file = File.Create(path);
         using var w = new BinaryWriter(file);
@@ -16,7 +17,7 @@ internal static class WorldFixture
         w.Write(new byte[6 * sizeof(int)]);
         w.Write((short)512);
         var frames = new byte[64];
-        foreach (int id in new[] { 12, 21, 467 })
+        foreach (int id in new[] { 12, 21, 178, 185, 186, 187, 467 })
             frames[id / 8] |= (byte)(1 << (id % 8));
         w.Write(frames);
 
@@ -71,26 +72,29 @@ internal static class WorldFixture
                 next = y;
             }
 
-            void Object(int left, int top, int id, bool water = false)
+            void Frame(int id, int frameX, int frameY, bool water = false)
+            {
+                w.Write((byte)(2 | (id > 255 ? 32 : 0) | (water ? 8 : 0)));
+                if (id > 255) w.Write((ushort)id);
+                else w.Write((byte)id);
+                w.Write((short)frameX);
+                w.Write((short)frameY);
+                if (water) w.Write((byte)255);
+                next++;
+            }
+
+            void Object(int left, int top, int id, bool water = false, int style = 0)
             {
                 if (x != left && x != left + 1) return;
                 AirUntil(top);
                 for (int dy = 0; dy < 2; dy++)
-                {
-                    w.Write((byte)(2 | (id > 255 ? 32 : 0) | (water ? 8 : 0)));
-                    if (id > 255) w.Write((ushort)id);
-                    else w.Write((byte)id);
-                    w.Write((short)((x - left) * 18));
-                    w.Write((short)(dy * 18));
-                    if (water) w.Write((byte)255);
-                    next++;
-                }
+                    Frame(id, style * 36 + (x - left) * 18, dy * 18, water);
             }
 
             Object(60, 120, 12, water: true);
             Object(100, 120, 12);
-            Object(60, 180, version >= 225 ? 467 : 21);
-            Object(100, 180, 21);
+            Object(60, 180, version >= 225 ? 467 : 21, style: firstStyle);
+            Object(100, 180, 21, style: secondStyle);
             if (x is >= 139 and <= 141)
             {
                 AirUntil(120);
@@ -111,6 +115,15 @@ internal static class WorldFixture
                 w.Write(new byte[] { 9, 1, 0x80, 255 }); // Shimmer
                 w.Write(new byte[] { 2, 1 }); // Stone after variable-length fields
                 next += 4;
+            }
+            if (samples != null)
+            {
+                foreach (var sample in samples)
+                {
+                    if (sample.X != x) continue;
+                    AirUntil(320);
+                    Frame(sample.Tile, sample.FrameX, sample.FrameY);
+                }
             }
             AirUntil(420);
         }

@@ -37,8 +37,13 @@ namespace MoreTerra.Utilities
 					chestType = "Trash Can";
 					break;
 				case ChestType.Chest:
-				default:
 					chestType = "Chest";
+					break;
+				default:
+					// Keep the original export labels above, and use the map labels for newer styles.
+					chestType = Global.Instance.Info?.MarkerImageToName(c.Type.ToString());
+					if (String.IsNullOrEmpty(chestType))
+						chestType = "Chest";
 					break;
 			}
 			return chestType;
