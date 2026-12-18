@@ -445,14 +445,29 @@ function Invoke-PrepareDraftRelease {
         $notes = Join-Path ([IO.Path]::GetTempPath()) ("moreterra-notes-" + [Guid]::NewGuid().ToString('n') + '.md')
         try {
             Set-Content -LiteralPath $notes -Value (Get-RuntimeNotes $Version) -Encoding utf8NoBOM
-            Invoke-Gh @('release', 'create', $tag, '--repo', $Repo, '--draft', '--verify-tag',
-                '--title', $title, '--notes-file', $notes, '--generate-notes') | Out-Null
+            $createdUrl = Invoke-Gh @('release', 'create', $tag, '--repo', $Repo, '--draft', '--verify-tag',
+                '--title', $title, '--notes-file', $notes, '--generate-notes')
         }
         finally {
             Remove-Item -LiteralPath $notes -Force -ErrorAction SilentlyContinue
         }
-        $releases = @(Get-ReleasesForTag -Repo $Repo -Tag $tag)
-        if ($releases.Count -ne 1 -or -not $releases[0].draft) { throw "Could not find the new draft release for $tag." }
+        # The list can lag a successful create. Retry only an empty list, never the write.
+        $maxChecks = 5
+        for ($check = 1; $check -le $maxChecks; $check++) {
+            if ($check -gt 1) { Start-Sleep -Seconds ($check - 1) }
+            $releases = @(Get-ReleasesForTag -Repo $Repo -Tag $tag)
+            if ($releases.Count -gt 0) { break }
+        }
+        if ($releases.Count -eq 0) {
+            throw "The new draft for $tag was not visible after $maxChecks checks. Check GitHub and re-run the failed job."
+        }
+        if ($releases.Count -ne 1 -or -not $releases[0].draft) {
+            throw "Expected exactly one unpublished draft for $tag. Check the releases before retrying."
+        }
+        # gh release create prints the draft's unique untagged URL, not its numeric ID.
+        if (-not $createdUrl -or $releases[0].html_url -cne $createdUrl) {
+            throw "The release listed for $tag does not match the newly created draft. Nothing was uploaded."
+        }
         $log.Add("Created draft release $title.")
     }
     $releaseId = [long]$releases[0].id
