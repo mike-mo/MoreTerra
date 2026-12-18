@@ -1,0 +1,121 @@
+using MoreTerra.Structures;
+using MoreTerra.Utilities;
+
+namespace MoreTerra.Tests;
+
+public sealed class ReaderTests : AppTest
+{
+    [Theory]
+    [InlineData(146)]
+    [InlineData(156)]
+    [InlineData(179)]
+    [InlineData(188)]
+    [InlineData(189)]
+    [InlineData(190)]
+    [InlineData(191)]
+    [InlineData(230)]
+    [InlineData(268)]
+    [InlineData(269)]
+    [InlineData(293)]
+    [InlineData(294)]
+    [InlineData(314)]
+    [InlineData(315)]
+    [InlineData(318)]
+    [InlineData(329)]
+    public void ReadsSectionedWorld(int version)
+    {
+        WorldFixture.Write(WorldPath, version);
+        var world = new World();
+        Assert.Equal("Fixture World", world.GetWorldName(WorldPath));
+        var tiles = world.ReadAndProcessWorld(WorldPath, null);
+        Assert.Equal(version, world.Header.ReleaseNumber);
+        Assert.Equal(new Point(480, 420), world.Header.MaxTiles);
+        Assert.Equal(new Point(140, 60), world.Header.SpawnPoint);
+        Assert.Equal(90, world.Header.SurfaceLevel);
+        Assert.Equal(130, world.Header.RockLayer);
+        Assert.Equal(TileProperties.BackgroundOffset + 5, tiles[23, 419]);
+        Assert.Equal(TileProperties.BackgroundOffset, tiles[24, 0]);
+        Assert.Equal(0, tiles[24, 24]);
+        Assert.Equal(TileProperties.BackgroundOffset + 1, tiles[24, 90]);
+        Assert.Equal(TileProperties.BackgroundOffset + 4, tiles[24, 168]);
+        Assert.Equal(TileProperties.BackgroundOffset + 6, tiles[24, 218]);
+        Assert.Equal(8, tiles[140, 122]);
+        Assert.NotEqual(8, tiles[140, 123]);
+        Assert.Equal(12, tiles[100, 120]);
+        Assert.Equal(4, world.SubmergedMarkers.Count);
+        Assert.Equal(12, world.SubmergedMarkers[new Point(61, 121)]);
+        Assert.Equal(TileProperties.Water, tiles[61, 121]);
+        if (version >= 269)
+        {
+            Assert.Equal(500, tiles[70, 250]);
+            Assert.Equal(TileProperties.WallOffset + 256, tiles[70, 251]);
+            Assert.Equal(TileProperties.Shimmer, tiles[70, 252]);
+            Assert.Equal(1, tiles[70, 253]);
+        }
+
+        Assert.Equal(version >= 225 ? ChestType.CrystalChest : ChestType.Chest, world.Chests[0].Type);
+        Assert.Equal(ChestType.Chest, world.Chests[1].Type);
+        foreach (var chests in new[] { world.Chests, new World().GetChests(WorldPath) })
+        {
+            Assert.Equal(2, chests.Count);
+            Assert.Equal(new Point(60, 180), chests[0].Coordinates);
+            Assert.Equal("Chest 100", chests[1].Name);
+            Assert.Equal(new[] { (0, 5, "Dirt Block", 0), (1, 2, "Iron Pickaxe", 0), (39, 1, "Life Crystal", 7) },
+                chests[0].Items.Select(i => (i.Id, i.Count, i.Name, (int)i.Prefix)));
+            Assert.Equal(new[] { (0, 5, "Dirt Block", 0), (1, 2, "Iron Pickaxe", 0), (version < 294 ? 39 : 2, 1, "Gold Ore", 7) },
+                chests[1].Items.Select(i => (i.Id, i.Count, i.Name, (int)i.Prefix)));
+        }
+        Assert.Equal("Readable sign", Assert.Single(world.Signs).Text);
+        Assert.Collection(world.Npcs, n => Assert.Equal(NPCType.Unknown, n.Type), guide =>
+        {
+            Assert.Equal(NPCType.Guide, guide.Type);
+            Assert.Equal("Brian", guide.Name);
+            Assert.Equal(969f, guide.Position.X);
+            Assert.Equal(new Point(30, 40), guide.HomeTile);
+        });
+    }
+
+    [Fact]
+    public void ExportsSparseSlotsWithoutCollapsingItemsWithTheSamePrefix()
+    {
+        WorldFixture.Write(WorldPath);
+        var chests = new World().GetChests(WorldPath);
+        using var csv = new StringWriter();
+        ChestExport.WriteCsv(csv, chests);
+        var fields = csv.ToString().Split(Environment.NewLine)[1].Split(',');
+        Assert.Equal(83, fields.Length);
+        Assert.Equal("Dirt Block", fields[4]);
+        Assert.Equal("Iron Pickaxe", fields[6]);
+        Assert.Equal("Life Crystal", fields[82]);
+    }
+
+    [Theory]
+    [InlineData("legacy", "old version")]
+    [InlineData("player", "not a Terraria world")]
+    [InlineData("truncated", null)]
+    public void InvalidWorldFailsAndReleasesFile(string scenario, string? expected)
+    {
+        WorldFixture.Write(WorldPath);
+        using (var file = File.Open(WorldPath, FileMode.Open))
+        {
+            if (scenario == "legacy") file.Write(BitConverter.GetBytes(87));
+            if (scenario == "player") { file.Position = 11; file.WriteByte(3); }
+            if (scenario == "truncated")
+            {
+                file.Position = 26 + 2 * sizeof(int);
+                using var reader = new BinaryReader(file);
+                file.SetLength(reader.ReadInt32() + 8);
+            }
+        }
+        Assert.Equal("Not a valid World file", new World().GetWorldName(WorldPath));
+        foreach (Action read in new Action[] {
+            () => new World().ReadAndProcessWorld(WorldPath, null),
+            () => new World().GetChests(WorldPath) })
+        {
+            var error = Assert.ThrowsAny<Exception>(read);
+            if (expected == null) Assert.IsType<EndOfStreamException>(error);
+            else Assert.Contains(expected, error.Message);
+            using var exclusive = File.Open(WorldPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        }
+    }
+}

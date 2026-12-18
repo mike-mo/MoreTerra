@@ -246,7 +246,8 @@ namespace MoreTerra
 			{
 				folder = SettingsManager.Instance.InputWorldDirectory;
 			}
-			else if (Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games\\Terraria")))
+			else if (!Global.HasDataDirectoryOverride &&
+				Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games\\Terraria")))
 			{
 				folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games\\Terraria");
 				SettingsManager.Instance.InputWorldDirectory = folder;

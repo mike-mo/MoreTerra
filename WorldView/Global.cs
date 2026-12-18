@@ -36,7 +36,11 @@ namespace MoreTerra
 		public const Int32 OldLightingCrop = 24;
 		public const Int32 NewLightingCrop = 41;
 
-		public static readonly string ApplicationRootDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MoreTerra");
+		private static readonly string DataDirectory = Environment.GetEnvironmentVariable("MORETERRA_DATA_DIRECTORY");
+		internal static bool HasDataDirectoryOverride => !String.IsNullOrEmpty(DataDirectory);
+		public static readonly string ApplicationRootDirectory = HasDataDirectoryOverride
+			? Path.GetFullPath(DataDirectory)
+			: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MoreTerra");
 
 		public static readonly string ApplicationLogDirectory = System.IO.Path.Combine(ApplicationRootDirectory, "Logs");
 		public static readonly string ApplicationResourceDirectory = System.IO.Path.Combine(ApplicationRootDirectory, "Resources");

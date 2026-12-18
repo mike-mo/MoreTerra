@@ -1,0 +1,49 @@
+using MoreTerra.Structures;
+
+namespace MoreTerra.Tests;
+
+public sealed class SettingsTests : AppTest
+{
+    [Fact]
+    public void CopiedPresetRetainsOptionsAndDoesNotEditTheOriginal()
+    {
+        Settings.CropImageUsing = 2;
+        Settings.DrawWires = false;
+        Settings.FilterChests = true;
+        Settings.FilterItem("Life Crystal", true);
+        Assert.True(Settings.AddNewSettings("My preset"));
+        Settings.CurrentSettingsName = "My preset";
+        Settings.MarkerVisible("Heart", false);
+        Settings.FilterItem("Gold Ore", true);
+        string path = Path.Combine(Temp.FullName, "settings.xml");
+        Settings.SaveSettings(path);
+        Settings.CurrentSettings = 0;
+        Settings.DeleteSettings(1);
+        Settings.FilterItemStates.Clear();
+        Settings.Initialize(path);
+
+        Assert.Equal("My preset", Settings.CurrentSettingsName);
+        Assert.Equal(2, Settings.CropImageUsing);
+        Assert.False(Settings.DrawWires);
+        Assert.True(Settings.FilterChests);
+        Assert.Equal(["Life Crystal", "Gold Ore"], Settings.FilterItemStates);
+        Assert.False(Settings.DrawMarker(MarkerType.Heart));
+        Settings.CurrentSettingsName = "Default";
+        Assert.True(Settings.DrawMarker(MarkerType.Heart));
+        Assert.Equal(["Life Crystal"], Settings.FilterItemStates);
+    }
+
+    [Theory]
+    [InlineData("<UserSettings version=\"99\"/>", true)]
+    [InlineData("<broken", false)]
+    public void PreservesUnreadableSettings(string original, bool newer)
+    {
+        string path = Path.Combine(Temp.FullName, "settings.xml");
+        File.WriteAllText(path, original);
+        Assert.Throws<InvalidDataException>(() => Settings.Initialize(path));
+        Settings.SaveSettings();
+        string preserved = newer ? path : Assert.Single(Directory.GetFiles(Temp.FullName, "*.unreadable-*"));
+        Assert.Equal(original, File.ReadAllText(preserved));
+        if (!newer) Assert.Contains("<UserSettings", File.ReadAllText(path));
+    }
+}

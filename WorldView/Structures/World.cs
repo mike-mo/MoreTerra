@@ -1194,11 +1194,14 @@ namespace MoreTerra.Structures
 		// This is used to get only the chests from the file.  For the LoadInformation button.
 		public List<Chest> GetChests(String world, BackgroundWorker worker = null)
 		{
-			Timer t = null;
+			using var input = new FileStream(world, FileMode.Open, FileAccess.Read);
+			using var binary = new BinaryReader(input);
+			stream = input;
+			reader = binary;
+			using Timer t = worker == null ? null : new Timer(333);
 			if (worker != null)
 			{
 				bw = worker;
-				t = new Timer(333);
 				t.Elapsed += new ElapsedEventHandler(timer_ReadWorld);
 				t.Start();
 				progressPosition = 0;
@@ -1206,41 +1209,17 @@ namespace MoreTerra.Structures
 
 			readWorldPerc = 100;
 
-			stream = new FileStream(world, FileMode.Open, FileAccess.Read);
-			reader = new BinaryReader(stream);
-
-#if (DEBUG == false)
 			try
 			{
-#endif
-			ReadHeader();
-
-			ReadChests();
-#if (DEBUG == false)
+				ReadHeader();
+				ReadChests();
+				return chests;
 			}
-			catch (Exception)
+			finally
 			{
-				if (bw != null)
-				{
-					t.Stop();
-					bw = null;
-				}
-				throw;
-			}
-#endif
-
-			reader.Close();
-
-
-			if (bw != null)
-			{
-				t.Stop();
+				t?.Stop();
 				bw = null;
 			}
-
-			reader.Close();
-
-			return chests;
 		}
 		#endregion
 

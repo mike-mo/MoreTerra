@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MoreTerra", "MoreTerra.csproj", "{8D756393-E7C9-466E-868F-76EC3BFADBA8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MoreTerra.Tests", "..\MoreTerra.Tests\MoreTerra.Tests.csproj", "{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,18 @@ Global
 		{8D756393-E7C9-466E-868F-76EC3BFADBA8}.Release|x64.Build.0 = Release|Any CPU
 		{8D756393-E7C9-466E-868F-76EC3BFADBA8}.Release|x86.ActiveCfg = Release|Any CPU
 		{8D756393-E7C9-466E-868F-76EC3BFADBA8}.Release|x86.Build.0 = Release|Any CPU
+		{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}.Debug|x64.Build.0 = Debug|Any CPU
+		{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}.Debug|x86.Build.0 = Debug|Any CPU
+		{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}.Release|x64.ActiveCfg = Release|Any CPU
+		{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}.Release|x64.Build.0 = Release|Any CPU
+		{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}.Release|x86.ActiveCfg = Release|Any CPU
+		{554BB27C-A6CF-44E2-BE89-9EEA04B9F62E}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

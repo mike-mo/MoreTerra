@@ -22,6 +22,17 @@ Install the .NET 11 SDK (`winget install Microsoft.DotNet.SDK.11`), then:
 dotnet build WorldView\MoreTerra.sln -c Release
 ```
 
+## Local tests
+On Windows x64 with the .NET 11 SDK, run from the repository root:
+
+```powershell
+dotnet restore WorldView\MoreTerra.sln
+dotnet test WorldView\MoreTerra.sln -c Debug --no-restore
+dotnet test WorldView\MoreTerra.sln -c Release --no-restore
+```
+
+Restore needs NuGet packages once. The tests themselves run offline, without Terraria, personal saves or GitHub Actions. They generate small `.wld` files, use temporary settings and exercise the real reader, PNG renderer, executable and batch file. They check chest slots, item filters, marker pixels and cropping, settings recovery, quoted arguments and failure exit codes. See the [PC compatibility matrix](docs/compatibility.md) for the separate historical-world checks and their limits.
+
 ## Changing the markers
 The map markers are 16x16 pixel art in [tools/markers/markers.png](tools/markers/markers.png), one marker per 16x16 cell. [markers.json](tools/markers/markers.json) maps each cell to a file in `WorldView\Resources`. Edit the sheet in any pixel editor (hard pixels, no antialiasing), then run `python tools\markers\slice_markers.py` (needs Pillow) and rebuild. `python tools\markers\make_legend.py` refreshes the symbol legend below.
 
@@ -35,6 +46,8 @@ Releases are built by the **MoreTerra: Build and release** GitHub Actions workfl
 3. Open the draft under **Releases**, check the notes and downloads, then select **Publish release**. Nothing is ever published automatically.
 
 The ZIP is framework-dependent and needs the .NET 11 Desktop Runtime. To check a download, compare `Get-FileHash MoreTerra_Binaries.zip` (PowerShell) or `sha256sum -c SHA256SUMS` with the hash in `SHA256SUMS`.
+
+After creating a draft, the workflow checks up to five times for it to appear in GitHub's release list (waits of 1, 2, 3 and 4 seconds). It retries only an empty result for that tag, never the creation request. A conflict, a different draft URL or an API error stops the run immediately.
 
 **If a draft run fails or a version already exists:** the workflow never moves a tag, replaces an uploaded file or changes a published release, and it leaves anything it created in place. After fixing the cause, use **Re-run failed jobs** on the same run: it reuses that run's verified build, keeps an annotated tag that already points to the same commit and only uploads files that are missing. It stops if the tag points to a different commit or is a lightweight (not annotated) tag, the release is already published, the draft has a file with different bytes or an unexpected file, or GitHub returns an error. To start over, delete the draft (and, if needed, the unpublished tag) by hand, or raise the version.
 
@@ -60,3 +73,5 @@ To build and check the package locally: `pwsh tools\release\package.ps1 -OutputD
 ### How do I use MoreTerra in the command line with my server?
 * Just navigate to the folder where you extracted the ZIP, and you should see the .exe file and a .bat file. There, enter **MoreTerraNoGui.bat --help** for more instructions.
   * When passing a path to the program, remember to put quotation marks around paths that have a space in them!
+* Example: `MoreTerraNoGui.bat --world "C:\Worlds\My World.wld" --output "C:\Maps\My Map.png" --config "Server map"`. The preset is optional. If supplied, its name must match an existing preset exactly. Help and successful renders return zero. Invalid arguments, missing files or presets, initialization failures and failed renders return nonzero.
+* To isolate a run, set `MORETERRA_DATA_DIRECTORY` to a separate writable folder for settings, logs and marker resources. This skips migration of old profile folders and starts with blank world and output directory preferences.
