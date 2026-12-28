@@ -136,11 +136,8 @@
   <data name="Barrel" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\chest_barrel.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="BigCannon" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\BigCannon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="Cannon" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\SmallCannon.ico;System.Drawing.Icon, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  <data name="AppIcon" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\MoreTerra.ico;System.Drawing.Icon, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Chest" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\chest_chest.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -615,6 +612,204 @@
   </data>
   <data name="BoulderChest" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\chest_boulder.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="Dresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_wood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="EbonwoodDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_ebonwood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="RichMahoganyDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_rich_mahogany.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="PearlwoodDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_pearlwood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="ShadewoodDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_shadewood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="BlueDungeonDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_blue_dungeon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="GreenDungeonDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_green_dungeon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="PinkDungeonDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_pink_dungeon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="GoldenDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_golden.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="ObsidianDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_obsidian.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="BoneDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_bone.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="CactusDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_cactus.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SpookyDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_spooky.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SkywareDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_skyware.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="HoneyDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_honey.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LihzahrdDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_lihzahrd.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="PalmWoodDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_palm_wood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="MushroomDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_mushroom.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="BorealWoodDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_boreal_wood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SlimeDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_slime.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="PumpkinDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_pumpkin.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SteampunkDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_steampunk.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="GlassDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_glass.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="FleshDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_flesh.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="MartianDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_martian.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="MeteoriteDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_meteorite.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="GraniteDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_granite.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="MarbleDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_marble.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="CrystalDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_crystal.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="DynastyDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_dynasty.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="FrozenDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_frozen.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LivingWoodDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_living_wood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SpiderDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_spider.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LesionDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_lesion.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SolarDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_solar.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="VortexDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_vortex.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="NebulaDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_nebula.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="StardustDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_stardust.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SandstoneDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_sandstone.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="BambooDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_bamboo.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="ReefDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_reef.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="BalloonDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_balloon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="AshWoodDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_ash_wood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="AetheriumDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_aetherium.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="FallenStarDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_fallen_star.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="FeywoodDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_feywood.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="HallowedDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_hallowed.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="GothicDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_gothic.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="DemoniteDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_demonite.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="CrimtaneDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_crimtane.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SnowDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_snow.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="FlinxFurDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_flinx_fur.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="PineDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_pine.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="EasterDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_easter.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="StoneDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_stone.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="JellyfishDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_jellyfish.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="HarpyDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_harpy.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="CloudDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_cloud.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="DuskwareDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_duskware.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LibrarianDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_librarian.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SpikeDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_spike.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="OfficeDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_office.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="ForbiddenDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_forbidden.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="AquariumDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_aquarium.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="BoulderDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_boulder.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="UnknownDresser" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\dresser_unknown.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Amber" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\gem_amber.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>

@@ -3,145 +3,71 @@
     using System;
     using System.ComponentModel;
     using System.Drawing;
-    using System.Runtime.InteropServices;
-	using MoreTerra;
 
     public struct WorldHeader
     {
-        private int releaseNumber;
-        private string name;
-        private int id;
-        private Rect worldCoords;
         private Point maxTiles;
-		private byte moonType;
-		private int[] treeX;
-		private int[] treeStyle;
-		private int[] caveBackX;
-		private int[] caveBackStyle;
-		private int iceBackStyle;
-		private int jungleBackStyle;
-		private int hellBackStyle;
-        private Point spawnPoint;
-        private double surfaceLevel;
-        private double rockLayer;
-        private double temporaryTime;
-        private bool isDayTime;
-        private int moonPhase;
-        private bool isBloodMoon;
-        private bool isEclipse;
-        private Point dungeonPoint;
-		private bool crimson; // What is this?
-        private bool isBoss1Dead;
-        private bool isBoss2Dead;
-        private bool isBoss3Dead;
-		private bool isQueenBeeDead;
-        private bool isMechBoss1Dead;
-		private bool isMechBoss2Dead;
-		private bool isMechBoss3Dead;
-		private bool isMechBossAnyDead;
-		private bool isSlimeKingDead;
-		private bool isPlantBossDead;
-		private bool isGolemBossDead;
-		private bool isGoblinSaved;
-		private bool isWizardSaved;
-		private bool isMechanicSaved;
-		private bool isGoblinArmyDefeated;
-		private bool isClownDefeated;
-        private bool isFrostDefeated;
-        private bool isPiratesDefeated;
-        private bool isShadowOrbSmashed;
-        private bool isMeteorSpawned;
-        private byte shadowOrbsSmashed;
-		private int altarsDestroyed;
-		private bool hardMode;
-        private int invasionDelay;
-        private int invasionSize;
-        private int invasionType;
-        private double invasionPointX;
-		private double slimeRainTime;
-		private int sundialCooldown;
-		private bool isRaining;
-		private int rainTime;
-		private Single maxRain;
-		private int[] oreTiers;
-		private byte[] styles;
-		private int cloudsActive;
-		private short numClouds;
-		private Single windSpeed;
-
-		private String merchantsName; //0x11
-		private String nursesName; //0x12
-		private String armsDealersName; //0x13
-		private String dryadsName; //0x14
-		private String guidesName; //0x16
-		private String clothiersName; //0x36
-		private String demolitionistsName; //0x26
-		private String tinkerersName; //0x6B
-		private String wizardsName; //0x6C
-		private String mechanicsName; //0x7C
-		private String trufflesName; //160
-		private String steampunkersName; // 178
-		private String dyetradersName; // 207
-		private String partygirlsName; // 208
-		private String cyborgsName; // 209
-		private String paintersName; // 227
-		private String witchdoctorsName; // 228
-		private String piratesName; // 229
-        private String stylistName;
 
         public int[] sectionPointers;
 
-        [CategoryAttribute("General"), ReadOnlyAttribute(true)]
-        public int ReleaseNumber
+        [Category("General"), DisplayName("Seed")]
+        public string Seed { get; internal set; }
+        internal Guid WorldGuid { get; set; }
+
+        [Browsable(false)]
+        public int? GameMode { get; internal set; }
+
+        [Category("General"), DisplayName("Difficulty")]
+        public string DifficultyName => GameMode switch
         {
-            get
-            {
-                return this.releaseNumber;
-            }
-            set
-            {
-                this.releaseNumber = value;
-            }
-        }
+            0 => "Classic",
+            1 => "Expert",
+            2 => "Master",
+            3 => "Journey",
+            _ => "Unknown"
+        };
+
+        // Only mapped save versions, not intervening development builds or exact patches.
+        // TEdit.Terraria/Data/versions.json at 6bb94b44d6073ea717e940ee5ac718daa57296e6.
+        [Category("General"), DisplayName("Terraria series")]
+        public string TerrariaSeries => ReleaseNumber switch
+        {
+            146 or 147 or 149 or 151 or >= 153 and <= 156 => "1.3.0",
+            168 or 169 => "1.3.1",
+            172 or 173 => "1.3.2",
+            >= 175 and <= 177 => "1.3.3",
+            >= 184 and <= 188 => "1.3.4",
+            >= 191 and <= 194 => "1.3.5",
+            >= 225 and <= 228 or 230 => "1.4.0",
+            >= 232 and <= 234 => "1.4.1",
+            >= 235 and <= 238 => "1.4.2",
+            >= 242 and <= 248 => "1.4.3",
+            >= 269 and <= 279 => "1.4.4",
+            >= 315 and <= 319 or 325 or 326 => "1.4.5",
+            329 => "1.4.6",
+            _ => null
+        };
+
+        [Category("General")]
+        public DateTime? Created { get; internal set; }
+
+        [Category("General"), DisplayName("Last played")]
+        public DateTime? LastPlayed { get; internal set; }
+
+        [Browsable(false)]
+        public WorldProgress Progress { get; internal set; }
 
         [CategoryAttribute("General"), ReadOnlyAttribute(true)]
-        public string Name
-        {
-            get
-            {
-                return this.name;
-            }
-            set
-            {
-                this.name = value;
-            }
-        }
+        public int ReleaseNumber { get; set; }
 
         [CategoryAttribute("General"), ReadOnlyAttribute(true)]
-        public int Id
-        {
-            get
-            {
-                return this.id;
-            }
-            set
-            {
-                this.id = value;
-            }
-        }
+        public string Name { get; set; }
+
+        [CategoryAttribute("General"), ReadOnlyAttribute(true)]
+        public int Id { get; set; }
 
         [CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-        public Rect WorldCoords
-        {
-            get
-            {
-                return this.worldCoords;
-            }
-            set
-            {
-                this.worldCoords = value;
-            }
-        }
+        public Rect WorldCoords { get; set; }
 
         [CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
         public Point MaxTiles
@@ -165,949 +91,227 @@
         }
 
         [CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-		public byte MoonType
-		{
-			get
-			{
-				return this.moonType;
-			}
-			set
-			{
-				this.moonType = value;
-			}
-		}
+		public byte MoonType { get; set; }
 
 		[CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-		public int[] TreeX
-		{
-			get
-			{
-				return this.treeX;
-			}
-			set
-			{
-				this.treeX = value;
-			}
-		}
+		public int[] TreeX { get; set; }
 
 		[CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-		public int[] TreeStyle
-		{
-			get
-			{
-				return this.treeStyle;
-			}
-			set
-			{
-				this.treeStyle = value;
-			}
-		}
+		public int[] TreeStyle { get; set; }
 
 		[CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-		public int[] CaveBackX
-		{
-			get
-			{
-				return this.caveBackX;
-			}
-			set
-			{
-				this.caveBackX = value;
-			}
-		}
+		public int[] CaveBackX { get; set; }
 
 		[CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-		public int[] CaveBackStyle
-		{
-			get
-			{
-				return this.caveBackStyle;
-			}
-			set
-			{
-				this.caveBackStyle = value;
-			}
-		}
+		public int[] CaveBackStyle { get; set; }
 
 		[CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-		public int IceBackStyle
-		{
-			get
-			{
-				return this.iceBackStyle;
-			}
-			set
-			{
-				this.iceBackStyle = value;
-			}
-		}
+		public int IceBackStyle { get; set; }
 
 		[CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-		public int JungleBackStyle
-		{
-			get
-			{
-				return this.jungleBackStyle;
-			}
-			set
-			{
-				this.jungleBackStyle = value;
-			}
-		}
+		public int JungleBackStyle { get; set; }
 
 		[CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-		public int HellBackStyle
-		{
-			get
-			{
-				return this.hellBackStyle;
-			}
-			set
-			{
-				this.hellBackStyle = value;
-			}
-		}
+		public int HellBackStyle { get; set; }
 
 		[CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-        public Point SpawnPoint
-        {
-            get
-            {
-                return this.spawnPoint;
-            }
-            set
-            {
-                this.spawnPoint = value;
-            }
-        }
+        public Point SpawnPoint { get; set; }
 
         [CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-        public double SurfaceLevel
-        {
-            get
-            {
-                return this.surfaceLevel;
-            }
-            set
-            {
-                this.surfaceLevel = value;
-            }
-        }
+        public double SurfaceLevel { get; set; }
 
         [CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-        public double RockLayer
-        {
-            get
-            {
-                return this.rockLayer;
-            }
-            set
-            {
-                this.rockLayer = value;
-            }
-        }
+        public double RockLayer { get; set; }
 
         [CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-        public double TemporaryTime
-        {
-            get
-            {
-                return this.temporaryTime;
-            }
-            set
-            {
-                this.temporaryTime = value;
-            }
-        }
+        public double TemporaryTime { get; set; }
 
         [CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-        public bool IsDayTime
-        {
-            get
-            {
-                return this.isDayTime;
-            }
-            set
-            {
-                this.isDayTime = value;
-            }
-        }
+        public bool IsDayTime { get; set; }
 
         [CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-        public int MoonPhase
-        {
-            get
-            {
-                return this.moonPhase;
-            }
-            set
-            {
-                this.moonPhase = value;
-            }
-        }
+        public int MoonPhase { get; set; }
 
         [CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-        public bool IsBloodMoon
-        {
-            get
-            {
-                return this.isBloodMoon;
-            }
-            set
-            {
-                this.isBloodMoon = value;
-            }
-        }
+        public bool IsBloodMoon { get; set; }
 
         [CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-        public bool IsEclipse
-        {
-            get
-            {
-                return this.isEclipse;
-            }
-            set
-            {
-                this.isEclipse = value;
-            }
-        }
+        public bool IsEclipse { get; set; }
 
         [CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-        public Point DungeonPoint
-        {
-            get
-            {
-                return this.dungeonPoint;
-            }
-            set
-            {
-                this.dungeonPoint = value;
-            }
-        }
+        public Point DungeonPoint { get; set; }
 
         [CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-		public bool Crimson
-        {
-            get
-            {
-				return this.crimson;
-            }
-            set
-            {
-				this.crimson = value;
-            }
-        }
+		public bool Crimson { get; set; }
 
         [CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-        public bool IsBoss1Dead
-        {
-            get
-            {
-                return this.isBoss1Dead;
-            }
-            set
-            {
-                this.isBoss1Dead = value;
-            }
-        }
+        public bool IsBoss1Dead { get; set; }
 
         [CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-        public bool IsBoss2Dead
-        {
-            get
-            {
-                return this.isBoss2Dead;
-            }
-            set
-            {
-                this.isBoss2Dead = value;
-            }
-        }
+        public bool IsBoss2Dead { get; set; }
 
         [CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-        public bool IsBoss3Dead
-        {
-            get
-            {
-                return this.isBoss3Dead;
-            }
-            set
-            {
-                this.isBoss3Dead = value;
-            }
-        }
+        public bool IsBoss3Dead { get; set; }
 
         [CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-		public bool IsQueenBeeDead
-		{
-			get
-			{
-				return this.isQueenBeeDead;
-			}
-			set
-			{
-				this.isQueenBeeDead = value;
-			}
-		}
+		public bool IsQueenBeeDead { get; set; }
 
 		[CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-        public bool IsMechBoss1Dead
-        {
-            get
-            {
-                return this.isMechBoss1Dead;
-            }
-            set
-            {
-                this.isMechBoss1Dead = value;
-            }
-        }
+        public bool IsMechBoss1Dead { get; set; }
 
 		[CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-		public bool IsMechBoss2Dead
-		{
-			get
-			{
-				return this.isMechBoss2Dead;
-			}
-			set
-			{
-				this.isMechBoss2Dead = value;
-			}
-		}
+		public bool IsMechBoss2Dead { get; set; }
 
 		[CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-		public bool IsMechBoss3Dead
-		{
-			get
-			{
-				return this.isMechBoss3Dead;
-			}
-			set
-			{
-				this.isMechBoss3Dead = value;
-			}
-		}
+		public bool IsMechBoss3Dead { get; set; }
 
 		[CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-		public bool IsMechBossAnyDead
-		{
-			get
-			{
-				return this.isMechBossAnyDead;
-			}
-			set
-			{
-				this.isMechBossAnyDead = value;
-			}
-		}
+		public bool IsMechBossAnyDead { get; set; }
 
 		[CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-		public bool IsSlimeKingDead
-		{
-			get
-			{
-				return this.isSlimeKingDead;
-			}
-			set
-			{
-				this.isSlimeKingDead = value;
-			}
-		}
+		public bool IsSlimeKingDead { get; set; }
 
 
 
 		[CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-		public bool IsPlantBossDead
-		{
-			get
-			{
-				return this.isPlantBossDead;
-			}
-			set
-			{
-				this.isPlantBossDead = value;
-			}
-		}
+		public bool IsPlantBossDead { get; set; }
 
 		[CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-		public bool IsGolemBossDead
-		{
-			get
-			{
-				return this.isGolemBossDead;
-			}
-			set
-			{
-				this.isGolemBossDead = value;
-			}
-		}
+		public bool IsGolemBossDead { get; set; }
 
 		[CategoryAttribute("NPC Information"), ReadOnlyAttribute(true)]
-		public Boolean IsGoblinSaved
-		{
-			get
-			{
-				return this.isGoblinSaved;
-			}
-			set
-			{
-				this.isGoblinSaved = value;
-			}
-		}
+		public Boolean IsGoblinSaved { get; set; }
 
 		[CategoryAttribute("NPC Information"), ReadOnlyAttribute(true)]
-		public Boolean IsWizardSaved
-		{
-			get
-			{
-				return this.isWizardSaved;
-			}
-			set
-			{
-				this.isWizardSaved = value;
-			}
-		}
+		public Boolean IsWizardSaved { get; set; }
 
 		[CategoryAttribute("NPC Information"), ReadOnlyAttribute(true)]
-		public Boolean IsMechanicSaved
-		{
-			get
-			{
-				return this.isMechanicSaved;
-			}
-			set
-			{
-				this.isMechanicSaved = value;
-			}
-		}
+		public Boolean IsMechanicSaved { get; set; }
 
 		[CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-		public Boolean IsClownDefeated
-		{
-			get
-			{
-				return this.isClownDefeated;
-			}
-			set
-			{
-				this.isClownDefeated = value;
-			}
-		}
+		public Boolean IsClownDefeated { get; set; }
 
         [CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-		public Boolean IsFrostDefeated
-        {
-            get
-            {
-				return this.isFrostDefeated;
-            }
-            set
-            {
-				this.isFrostDefeated = value;
-            }
-        }
+		public Boolean IsFrostDefeated { get; set; }
 
 		[CategoryAttribute("Boss Information"), ReadOnlyAttribute(true)]
-		public Boolean IsPiratesDefeated
-		{
-			get
-			{
-				return this.isPiratesDefeated;
-			}
-			set
-			{
-				this.isPiratesDefeated = value;
-			}
-		}
+		public Boolean IsPiratesDefeated { get; set; }
 
 		[CategoryAttribute("Meteor Information"), ReadOnlyAttribute(true)]
-        public bool IsShadowOrbSmashed
-        {
-            get
-            {
-                return this.isShadowOrbSmashed;
-            }
-            set
-            {
-                this.isShadowOrbSmashed = value;
-            }
-        }
+        public bool IsShadowOrbSmashed { get; set; }
 
         [CategoryAttribute("Meteor Information"), ReadOnlyAttribute(true)]
-        public bool IsMeteorSpawned
-        {
-            get
-            {
-                return this.isMeteorSpawned;
-            }
-            set
-            {
-                this.isMeteorSpawned = value;
-            }
-        }
+        public bool IsMeteorSpawned { get; set; }
 
         [CategoryAttribute("Meteor Information"), ReadOnlyAttribute(true)]
-        public byte ShadowOrbsSmashed
-        {
-            get
-            {
-                return this.shadowOrbsSmashed;
-            }
-            set
-            {
-                this.shadowOrbsSmashed = value;
-            }
-        }
+        public byte ShadowOrbsSmashed { get; set; }
 
 		[CategoryAttribute("Hard Mode Information"), ReadOnlyAttribute(true)]
-		public Int32 AltarsDestroyed
-		{
-			get
-			{
-				return this.altarsDestroyed;
-			}
-			set
-			{
-				this.altarsDestroyed = value;
-			}
-		}
+		public Int32 AltarsDestroyed { get; set; }
 
 		[CategoryAttribute("Hard Mode Information"), ReadOnlyAttribute(true)]
-		public Boolean HardMode
-		{
-			get
-			{
-				return this.hardMode;
-			}
-			set
-			{
-				this.hardMode = value;
-			}
-		}
+		public Boolean HardMode { get; set; }
 
 		[CategoryAttribute("Invasion Information"), ReadOnlyAttribute(true)]
-        public int InvasionDelay
-        {
-            get
-            {
-                return this.invasionDelay;
-            }
-            set
-            {
-                this.invasionDelay = value;
-            }
-        }
+        public int InvasionDelay { get; set; }
 
         [CategoryAttribute("Invasion Information"), ReadOnlyAttribute(true)]
-        public int InvasionSize
-        {
-            get
-            {
-                return this.invasionSize;
-            }
-            set
-            {
-                this.invasionSize = value;
-            }
-        }
+        public int InvasionSize { get; set; }
 
         [CategoryAttribute("Invasion Information"), ReadOnlyAttribute(true)]
-        public int InvasionType
-        {
-            get
-            {
-                return this.invasionType;
-            }
-            set
-            {
-                this.invasionType = value;
-            }
-        }
+        public int InvasionType { get; set; }
 
 		[CategoryAttribute("Invasion Information"), ReadOnlyAttribute(true)]
-		public double InvasionPointX
-		{
-			get
-			{
-				return this.invasionPointX;
-			}
-			set
-			{
-				this.invasionPointX = value;
-			}
-		}
+		public double InvasionPointX { get; set; }
 
 		[CategoryAttribute("Invasion Information"), ReadOnlyAttribute(true)]
-		public double SlimeRainTime
-		{
-			get
-			{
-				return this.slimeRainTime;
-			}
-			set
-			{
-				this.slimeRainTime = value;
-			}
-		}
+		public double SlimeRainTime { get; set; }
 		[CategoryAttribute("Invasion Information"), ReadOnlyAttribute(true)]
-		public int SundialCooldown
-		{
-			get
-			{
-				return this.sundialCooldown;
-			}
-			set
-			{
-				this.sundialCooldown = value;
-			}
-		}
+		public int SundialCooldown { get; set; }
 
 		[CategoryAttribute("Invasion Information"), ReadOnlyAttribute(true)]
-		public Boolean IsGoblinArmyDefeated
-		{
-			get
-			{
-				return isGoblinArmyDefeated;
-			}
-			set
-			{
-				isGoblinArmyDefeated = value;
-			}
-		}
+		public Boolean IsGoblinArmyDefeated { get; set; }
 
 		[CategoryAttribute("Weather Information"), ReadOnlyAttribute(true)]
-		public bool IsRaining
-		{
-			get
-			{
-				return this.isRaining;
-			}
-			set
-			{
-				this.isRaining = value;
-			}
-		}
+		public bool IsRaining { get; set; }
 
 		[CategoryAttribute("Weather Information"), ReadOnlyAttribute(true)]
-		public int RainTime
-		{
-			get
-			{
-				return this.rainTime;
-			}
-			set
-			{
-				this.rainTime = value;
-			}
-		}
+		public int RainTime { get; set; }
 
 		[CategoryAttribute("Weather Information"), ReadOnlyAttribute(true)]
-		public Single MaxRain
-		{
-			get
-			{
-				return this.maxRain;
-			}
-			set
-			{
-				this.maxRain = value;
-			}
-		}
+		public Single MaxRain { get; set; }
 
 		[CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-		public int[] OreTiers
-		{
-			get
-			{
-				return this.oreTiers;
-			}
-			set
-			{
-				this.oreTiers = value;
-			}
-		}
+		public int[] OreTiers { get; set; }
 
 		[CategoryAttribute("World Information"), ReadOnlyAttribute(true)]
-		public byte[] Styles
-		{
-			get
-			{
-				return this.styles;
-			}
-			set
-			{
-				this.styles = value;
-			}
-		}
+		public byte[] Styles { get; set; }
 
 		[CategoryAttribute("Weather Information"), ReadOnlyAttribute(true)]
-		public int CloudsActive
-		{
-			get
-			{
-				return this.cloudsActive;
-			}
-			set
-			{
-				this.cloudsActive = value;
-			}
-		}
+		public int CloudsActive { get; set; }
 
 		[CategoryAttribute("Weather Information"), ReadOnlyAttribute(true)]
-		public short NumClouds
-		{
-			get
-			{
-				return this.numClouds;
-			}
-			set
-			{
-				this.numClouds = value;
-			}
-		}
+		public short NumClouds { get; set; }
 
 		[CategoryAttribute("Weather Information"), ReadOnlyAttribute(true)]
-		public Single WindSpeed
-		{
-			get
-			{
-				return this.windSpeed;
-			}
-			set
-			{
-				this.windSpeed = value;
-			}
-		}
+		public Single WindSpeed { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String MerchantsName
-		{
-			get {
-				return merchantsName;
-			}
-			set {
-				merchantsName = value;
-			}
-		}
+		public String MerchantsName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String NursesName
-		{
-			get {
-				return nursesName;
-			}
-			set {
-				nursesName = value;
-			}
-		}
+		public String NursesName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String ArmsDealersName
-		{
-			get {
-				return armsDealersName;
-			}
-			set {
-				armsDealersName = value;
-			}
-		}
+		public String ArmsDealersName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String DryadsName
-		{
-			get {
-				return dryadsName;
-			}
-			set {
-				dryadsName = value;
-			}
-		}
+		public String DryadsName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String GuidesName
-		{
-			get {
-				return guidesName;
-			}
-			set {
-				guidesName = value;
-			}
-		}
+		public String GuidesName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String ClothiersName
-		{
-			get {
-				return clothiersName;
-			}
-			set {
-				clothiersName = value;
-			}
-		}
+		public String ClothiersName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String DemolitionistsName
-		{
-			get {
-				return demolitionistsName;
-			}
-			set {
-				demolitionistsName = value;
-			}
-		}
+		public String DemolitionistsName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String TinkerersName
-		{
-			get {
-				return tinkerersName;
-			}
-			set {
-				tinkerersName = value;
-			}
-		}
+		public String TinkerersName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String WizardsName
-		{
-			get {
-				return wizardsName;
-			}
-			set {
-				wizardsName = value;
-			}
-		}
+		public String WizardsName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String MechanicsName
-		{
-			get
-			{
-				return mechanicsName;
-			}
-			set
-			{
-				mechanicsName = value;
-			}
-		}
+		public String MechanicsName { get; set; }
 
         [CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String TrufflesName
-		{
-			get
-			{
-				return trufflesName;
-			}
-			set
-			{
-				trufflesName = value;
-			}
-		}
+		public String TrufflesName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String SteamPunkersName
-		{
-			get
-			{
-				return steampunkersName;
-			}
-			set
-			{
-				steampunkersName = value;
-			}
-		}
+		public String SteamPunkersName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String DyeTradersName
-		{
-			get
-			{
-				return dyetradersName;
-			}
-			set
-			{
-				dyetradersName = value;
-			}
-		}
+		public String DyeTradersName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String PartyGirlsName
-		{
-			get
-			{
-				return partygirlsName;
-			}
-			set
-			{
-				partygirlsName = value;
-			}
-		}
+		public String PartyGirlsName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String CyborgsName
-		{
-			get
-			{
-				return cyborgsName;
-			}
-			set
-			{
-				cyborgsName = value;
-			}
-		}
+		public String CyborgsName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String PaintersName
-		{
-			get
-			{
-				return paintersName;
-			}
-			set
-			{
-				paintersName = value;
-			}
-		}
+		public String PaintersName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String WitchDoctorsName
-		{
-			get
-			{
-				return witchdoctorsName;
-			}
-			set
-			{
-				witchdoctorsName = value;
-			}
-		}
+		public String WitchDoctorsName { get; set; }
 
 		[CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-		public String PiratesName
-		{
-			get
-			{
-				return piratesName;
-			}
-			set
-			{
-				piratesName = value;
-			}
-		}
+		public String PiratesName { get; set; }
 
         [CategoryAttribute("NPC Names"), ReadOnlyAttribute(true)]
-        public String StylistName
-        {
-            get
-            {
-                return stylistName;
-            }
-            set
-            {
-                stylistName = value;
-            }
-        }
+        public String StylistName { get; set; }
 
 
 	}

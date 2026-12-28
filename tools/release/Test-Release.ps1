@@ -608,6 +608,18 @@ if ($PackageDirectory) {
         $root = Join-Path ([IO.Path]::GetTempPath()) ("moreterra-pkg-" + [Guid]::NewGuid().ToString('n'))
         Expand-Archive -LiteralPath (Join-Path $PackageDirectory 'MoreTerra_Binaries.zip') -DestinationPath $root
         Assert-PackageContents -Directory $root -Version $version
+        $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes((Join-Path $root 'MoreTerra.dll')))
+        foreach ($asset in 'Desktop\Desktop.html', 'Desktop\Desktop.js', 'Desktop\Desktop.css', 'Desktop\Viewport.js',
+            'Desktop\MarkerLabels.js', 'Desktop\MarkerKeys.json', 'InteractiveMap.html') {
+            $resource = 'MoreTerra.' + $asset.Replace('\', '.')
+            $stream = $assembly.GetManifestResourceStream($resource)
+            Assert-True ($null -ne $stream) "Missing embedded asset: $resource"
+            $reader = [IO.StreamReader]::new($stream)
+            try {
+                $expected = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..' '..' 'WorldView' $asset) -Raw
+                Assert-True ($reader.ReadToEnd().ReplaceLineEndings() -ceq $expected.ReplaceLineEndings()) "Stale embedded asset: $resource"
+            } finally { $reader.Dispose() }
+        }
         Assert-Throws { Assert-PackageContents -Directory $root -Version '9.9.9' } 'expected .9\.9\.9.'
         Set-Content -LiteralPath (Join-Path $root 'MoreTerra.pdb') -Value 'x'
         Assert-Throws { Assert-PackageContents -Directory $root -Version $version } 'unexpected files: MoreTerra.pdb'

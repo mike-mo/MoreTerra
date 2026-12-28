@@ -10,7 +10,6 @@ namespace MoreTerra.Structures
 		private Boolean isImportant;
 		private Color color;
         private Color officialColor;
-        private Boolean transparent;
 		private Boolean drawMarker;
 		private MarkerType markerType;
 
@@ -20,7 +19,6 @@ namespace MoreTerra.Structures
 			this.isImportant = false;
 			this.color = Color.Magenta;
             this.officialColor = Color.Magenta;
-            this.transparent = false;
 			this.markerType = MarkerType.Unknown;
 		}
 
@@ -29,7 +27,6 @@ namespace MoreTerra.Structures
 			this.isImportant = isTileImportant;
 			this.color = color;
             this.officialColor = officialColor;
-            this.transparent = false;
 			this.drawMarker = false;
 			this.markerType = hasMarker;
 		}
@@ -129,7 +126,10 @@ namespace MoreTerra.Structures
 		public static TileDataArray tileTypeDefs;
 
 		public static Int16 Sign;
-		public static Int16 Chest;
+        // The two frame style ranges belong to tile IDs, not catalog display names.
+        public const Int16 Chest = 21;
+        public const Int16 Dresser = 88;
+        public const Int16 Chest2 = 467;
         public static Int16 Amethyst;
         public static Int16 Diamond;
         public static Int16 Emerald;
@@ -137,7 +137,6 @@ namespace MoreTerra.Structures
         public static Int16 Sapphire;
         public static Int16 Topaz;
         public static Int16 ExposedGems;
-        public static Int16 Chest2 = -1;
         public static Int16 SmallDetritus;
         public static Int16 LargeDetritus;
         public static Int16 LargeDetritus2;
@@ -172,10 +171,6 @@ namespace MoreTerra.Structures
 			{
 				if (kvp.Value.name == "Signs")
                     TileProperties.Sign = (Int16)kvp.Key;
-				else if (kvp.Value.name == "Containers")
-                    TileProperties.Chest = (Int16)kvp.Key;
-                else if (kvp.Value.name == "Chests (Group 2)")
-                    TileProperties.Chest2 = (Int16)kvp.Key;
                 else if (kvp.Value.name == "Amethyst")
                     TileProperties.Amethyst = (Int16)kvp.Key;
                 else if (kvp.Value.name == "Diamond")

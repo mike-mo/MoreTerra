@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>MoreTerra</title>
+    <style>
+      /*STYLES*/
+    </style>
+  </head>
+  <body>
+    <header id="topbar"></header>
+    <main id="workspace">
+      <div id="chart">
+        <div id="page"></div>
+        <section id="notebook" aria-label="Selected source">
+          <div id="notes"></div>
+          <div id="bottom"></div>
+        </section>
+      </div>
+    </main>
+    <div id="studio" hidden>
+      <aside id="rail"></aside>
+      <div id="shade" data-action="panel"></div>
+      <div id="stage">
+        <canvas
+          tabindex="0"
+          aria-label="Interactive map. Arrow keys pan, plus and minus zoom, Home fits the world. Shift+F10 copies coordinates or adds a pin at the center. Square bracket keys cycle through visible markers. Enter inspects a marker."
+        ></canvas>
+        <div id="results" aria-live="polite" hidden></div>
+        <div id="bubble" role="region" aria-label="Marker details" aria-live="polite" hidden></div>
+        <div id="tip" hidden></div>
+        <div id="ruler"></div>
+        <div id="tools" class="glass"></div>
+      </div>
+    </div>
+    <footer></footer>
+    <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+    <div id="toast" role="status"></div>
+    <dialog id="loading" aria-label="Working"></dialog>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>

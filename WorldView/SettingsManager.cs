@@ -70,22 +70,23 @@ namespace MoreTerra
             }
         }
 
-        public class ColorSettings
-        {
-
-        }
-
         private static SettingsManager instance = null;
         private static readonly object mutex = new object();
         private Dictionary<string, UserSettings> settingsList;
         private UserSettings settings;
 
-        private List<ColorSettings> colorSettingsList;
-        private ColorSettings colorSettings;
-
         // These items get saved into the settings file.
         // These are our Global Settings.
         private const Int32 UserSettingsVersion = 1;
+        private const int RecentWorldLimit = 10;
+        internal sealed record SavedFile(string Path, bool Recent, bool Favorite = false, DateTime? Opened = null,
+            string ImageName = null, int Width = 0, int Height = 0, DateTime? ImageModified = null);
+        internal List<SavedFile> CatalogFiles { get; } = [];
+        // Keep the original XML names so themes and favorites round-trip with earlier builds.
+        private const string ThemeKey = "AtlasDark";
+        private const string FavoriteKey = "AtlasFavorite";
+        internal bool DarkTheme { get; set; }
+        internal int LastMapFormat { get; set; }
         private Int32 curSettings;
         private Int32 HighestVersion;
         private String curSettingsName;
@@ -145,7 +146,7 @@ namespace MoreTerra
                 return;
             }
 
-            us.InputWorldDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games\\Terraria\\Worlds");
+            us.InputWorldDirectory = WorldDiscovery.LocalDirectory;
             if (!Directory.Exists(us.InputWorldDirectory))
             {
                 us.InputWorldDirectory = string.Empty;
@@ -182,6 +183,9 @@ namespace MoreTerra
         {
             settingsPath = path;
             settingsLoadFailed = false;
+            CatalogFiles.Clear();
+            DarkTheme = false;
+            LastMapFormat = 0;
 
             if (!File.Exists(path))
                 return;
@@ -233,6 +237,9 @@ namespace MoreTerra
 
         private void ResetToDefaults()
         {
+            CatalogFiles.Clear();
+            DarkTheme = false;
+            LastMapFormat = 0;
             UserSettings us = new UserSettings();
 
             this.settingsList = new Dictionary<string, UserSettings>();
@@ -406,6 +413,32 @@ namespace MoreTerra
         #endregion
 
         #region GetSet Functions
+        internal IReadOnlyList<string> RecentWorlds => CatalogFiles.Where(f => f.Recent && f.ImageName == null)
+            .Select(f => f.Path).ToArray();
+
+        internal SavedFile FindFile(string path) =>
+            CatalogFiles.Find(f => String.Equals(f.Path, path, StringComparison.OrdinalIgnoreCase));
+
+        internal void RememberWorld(string path) => RememberFile(new SavedFile(path, true));
+
+        internal void RememberFile(SavedFile file)
+        {
+            var previous = FindFile(file.Path);
+            if (previous != null)
+            {
+                CatalogFiles.Remove(previous);
+                file = file with { Favorite = previous.Favorite, Opened = file.Opened ?? previous.Opened };
+            }
+            CatalogFiles.Insert(0, file);
+            var expired = CatalogFiles.Where(f => f.Recent).Skip(RecentWorldLimit).FirstOrDefault();
+            if (expired != null)
+            {
+                CatalogFiles.Remove(expired);
+                if (expired.Favorite)
+                    CatalogFiles.Add(expired with { Recent = false });
+            }
+        }
+
         public string InputWorldDirectory
         {
             get
@@ -684,6 +717,19 @@ namespace MoreTerra
 
                                 if (parseNode != null)
                                     this.HighestVersion = Int32.Parse(parseNode.Value);
+                                break;
+                            case ThemeKey:
+                                DarkTheme = Boolean.TryParse(node.Attributes["value"]?.Value, out bool dark) && dark;
+                                break;
+                            case "LastMapFormat":
+                                if (int.TryParse(node.Attributes["value"]?.Value, NumberStyles.None,
+                                    CultureInfo.InvariantCulture, out int format) && format is >= 0 and <= 2)
+                                    LastMapFormat = format;
+                                break;
+                            case "RecentWorld":
+                            case "RecentPng":
+                            case FavoriteKey:
+                                LoadFile((XmlElement)node, parseNode.Value);
                                 break;
                             default:
                                 break;
@@ -1015,6 +1061,56 @@ namespace MoreTerra
             }
         }
 
+        private void LoadFile(XmlElement item, string kind)
+        {
+            string path = item.GetAttribute("value");
+            if (!Path.IsPathFullyQualified(path))
+                return;
+            try { path = Path.GetFullPath(path); }
+            catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException) { return; }
+
+            bool recent = kind != FavoriteKey;
+            if (FindFile(path) != null || (recent && CatalogFiles.Count(f => f.Recent) >= RecentWorldLimit))
+                return;
+
+            static DateTime? Timestamp(string text) =>
+                DateTime.TryParseExact(text, "O", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var timestamp)
+                    ? timestamp.ToUniversalTime() : null;
+
+            bool favorite = !recent || item.GetAttribute("favorite") == "true";
+            var file = new SavedFile(path, recent, favorite, Timestamp(item.GetAttribute("opened")));
+            if (kind != "RecentWorld" && path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!item.HasAttribute("title") || !Int32.TryParse(item.GetAttribute("width"), out int width) ||
+                    !Int32.TryParse(item.GetAttribute("height"), out int height) || width <= 0 || height <= 0 ||
+                    Timestamp(item.GetAttribute("modified")) is not DateTime modified)
+                    return;
+                file = file with { ImageName = item.GetAttribute("title"), Width = width, Height = height, ImageModified = modified };
+            }
+            else if (kind == "RecentPng" || !WorldDiscovery.IsWorldFile(path, out _))
+                return;
+            CatalogFiles.Add(file);
+        }
+
+        private static void WriteFile(XmlWriter w, SavedFile file)
+        {
+            w.WriteStartElement("item");
+            w.WriteAttributeString("name", !file.Recent ? FavoriteKey : file.ImageName == null ? "RecentWorld" : "RecentPng");
+            w.WriteAttributeString("value", file.Path);
+            if (file.Favorite)
+                w.WriteAttributeString("favorite", "true");
+            if (file.Opened.HasValue)
+                w.WriteAttributeString("opened", file.Opened.Value.ToString("O", CultureInfo.InvariantCulture));
+            if (file.ImageName != null)
+            {
+                w.WriteAttributeString("title", file.ImageName);
+                w.WriteAttributeString("width", file.Width.ToString(CultureInfo.InvariantCulture));
+                w.WriteAttributeString("height", file.Height.ToString(CultureInfo.InvariantCulture));
+                w.WriteAttributeString("modified", file.ImageModified.Value.ToString("O", CultureInfo.InvariantCulture));
+            }
+            w.WriteEndElement();
+        }
+
         public void SaveSettings()
         {
             // Never replace a settings file we couldn't read with defaults.
@@ -1044,6 +1140,10 @@ namespace MoreTerra
                 w.WriteStartElement("GlobalSettings");
                 WriteItem(w, "UseSettings", this.settings.SettingsName);
                 WriteItem(w, "HighestVersion", this.HighestVersion.ToString(CultureInfo.InvariantCulture));
+                WriteItem(w, ThemeKey, DarkTheme.ToString());
+                WriteItem(w, "LastMapFormat", LastMapFormat.ToString(CultureInfo.InvariantCulture));
+                foreach (var file in CatalogFiles)
+                    WriteFile(w, file);
                 w.WriteEndElement();
 
                 foreach (UserSettings us in this.settingsList.Values)

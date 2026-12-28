@@ -99,6 +99,29 @@ public sealed class CommandLineTests : AppTest
         Assert.Contains("--help", result.Error);
     }
 
+    [Fact]
+    public async Task BatchBacksUpBrokenSettingsAndLeavesThePreviousMapUntilRetry()
+    {
+        WorldFixture.Write(WorldPath);
+        string settingsPath = Path.Combine(Temp.FullName, "UserSettings.xml");
+        byte[] broken = "<UserSettings version=\"1\"><Settings"u8.ToArray();
+        File.WriteAllBytes(settingsPath, broken);
+        File.WriteAllText(MapPath, "previous map");
+        string args = $"-w \"{WorldPath}\" -o \"{MapPath}\"";
+
+        var failed = await Run(true, args);
+        Assert.NotEqual(0, failed.Code);
+        string backup = Assert.Single(Directory.GetFiles(Temp.FullName, "UserSettings.xml.unreadable-*"));
+        Assert.Contains(backup, failed.Error);
+        Assert.Equal(broken, File.ReadAllBytes(backup));
+        Assert.Equal("previous map", File.ReadAllText(MapPath));
+
+        var retry = await Run(true, args);
+        Assert.True(retry.Code == 0, retry.Error);
+        using var image = new Bitmap(MapPath);
+        Assert.Equal(System.Drawing.Imaging.ImageFormat.Png.Guid, image.RawFormat.Guid);
+    }
+
     [Theory]
     [InlineData("missing file", false)]
     [InlineData("missing world", true)]

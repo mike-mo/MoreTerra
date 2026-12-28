@@ -1,5 +1,6 @@
 using System.Reflection;
 using MoreTerra.Structures;
+using MoreTerra.Utilities;
 
 namespace MoreTerra.Tests;
 
@@ -123,7 +124,12 @@ public sealed class FormWorkflowTests : AppTest
             form.SelectTab("tabPageWorldInformation");
             var grid = form.Find<PropertyGrid>("worldPropertyGrid");
             var tree = form.Find<TreeView>("treeViewChestInformation");
+            var summary = form.Find<TreeView>("worldSummary");
+            var seed = form.Find<TextBox>("worldSeed");
             Assert.Equal(318, Assert.IsType<WorldHeader>(grid.SelectedObject).ReleaseNumber);
+            Assert.Equal("Fixture World", summary.Nodes[0].Text);
+            Assert.Equal("12345", seed.Text);
+            Assert.Equal(WorldPath, Assert.Single(Settings.RecentWorlds));
             Assert.Equal(2, tree.Nodes.Count);
             Assert.Equal("Life Crystal", tree.Nodes[0].Nodes[2].Text);
             worlds.SelectedItem = other;
@@ -131,6 +137,8 @@ public sealed class FormWorkflowTests : AppTest
             Assert.Equal(Path.ChangeExtension(other, ".png"), form.Find<TextBox>("textBoxOutputFile").Text);
             Assert.Null(preview.Image);
             Assert.Null(grid.SelectedObject);
+            Assert.Empty(summary.Nodes);
+            Assert.Empty(seed.Text);
             Assert.Empty(tree.Nodes);
             form.SelectTab("tabPageChestFinder");
             form.Find<CheckBox>("checkBoxFilterChests").Checked = true;
@@ -140,9 +148,54 @@ public sealed class FormWorkflowTests : AppTest
             await form.RunWorker("buttonLoadInformation");
             Assert.Null(form.Error);
             Assert.Equal(191, Assert.IsType<WorldHeader>(grid.SelectedObject).ReleaseNumber);
+            Assert.Equal("Second World", summary.Nodes[0].Text);
+            Assert.Equal([other, WorldPath], Settings.RecentWorlds);
             Assert.Equal(2, tree.Nodes.Count);
         });
     }
+
+    [Fact]
+    public Task RecentBackupLoadsAndDrawsTheSelectedFile() => RunForm(async form =>
+    {
+        string backup = WorldPath + ".bak";
+        WorldFixture.Write(backup, 176, worldName: "Earlier World");
+        form.SelectTab("tabPageWorldInformation");
+        await form.RunWorker("buttonLoadInformation");
+        Assert.Null(form.Error);
+        Assert.Equal(WorldPath, Assert.Single(Settings.RecentWorlds));
+        Assert.True(form.RefreshWorldPicker(backup));
+        Assert.True(form.RefreshWorldPicker());
+        Assert.Equal(backup, form.Find<ComboBox>("comboBoxWorldFilePath").SelectedItem);
+        Assert.Empty(form.Find<TreeView>("worldSummary").Nodes);
+        await form.RunWorker("buttonLoadInformation");
+        Assert.Null(form.Error);
+        Assert.Equal("Earlier World", form.Find<TreeView>("worldSummary").Nodes[0].Text);
+        Assert.False(form.Find<Button>("buttonCopySeed").Visible);
+        form.SelectTab("tabPageDrawWorld");
+        await form.RunWorker("buttonDrawWorld");
+        Assert.Null(form.Error);
+        Assert.True(File.Exists(Path.ChangeExtension(backup, ".png")));
+        Assert.False(File.Exists(Path.ChangeExtension(WorldPath, ".png")));
+        Assert.Equal([backup, WorldPath], Settings.RecentWorlds);
+        Assert.Equal("Earlier World", form.Find<TreeView>("worldSummary").Nodes[0].Text);
+    });
+
+    [Fact]
+    public Task LoadInformationShowsDresserNamesAndMatchingIcons() => RunForm(async form =>
+    {
+        WorldFixture.Write(WorldPath, 329, 7, 9, dressers: true);
+        form.Find<CheckBox>("checkBoxShowChestTypes").Checked = true;
+        form.SelectTab("tabPageWorldInformation");
+        await form.RunWorker("buttonLoadInformation");
+        Assert.Null(form.Error);
+        var tree = form.Find<TreeView>("treeViewChestInformation");
+        Assert.NotNull(tree.ImageList);
+        Assert.Equal("Pink Dungeon Dresser at (60,180)", tree.Nodes[0].Text);
+        Assert.Equal("Obsidian Dresser at (100,180)", tree.Nodes[1].Text);
+        Assert.Equal((int)ChestType.ObsidianDresser + 1, tree.Nodes[1].ImageIndex);
+        Assert.True(tree.Nodes[1].ImageIndex < tree.ImageList.Images.Count);
+        Assert.Empty(tree.Nodes[1].Nodes);
+    });
 
     [Fact]
     public Task ClosingProgressCannotReleaseTheWorldWhileLoading() => RunForm(async form =>
@@ -254,6 +307,130 @@ public sealed class FormWorkflowTests : AppTest
             Assert.Equal(2, form.Find<TreeView>("treeViewChestInformation").Nodes.Count);
         });
     }
+
+    [Fact]
+    public Task InteractiveOutputFollowsTheSelectedBackupAndRecoversAfterSaveFailure() => RunForm(async form =>
+    {
+        var output = form.Find<TextBox>("textBoxOutputFile");
+        var option = form.Find<CheckBox>("checkBoxInteractiveMap");
+        var draw = form.Find<Button>("buttonDrawWorld");
+        output.Text = Path.ChangeExtension(WorldPath, ".HTML");
+        Assert.True(option.Checked);
+        Assert.Contains("chest and dresser contents and sign text", draw.Text);
+        Assert.Contains("hidden layers", draw.Text);
+        form.Find<ComboBox>("comboBoxCropImage").SelectedIndex = 1;
+        var backup = WorldPath + ".bak";
+        WorldFixture.Write(backup, 176, worldName: "Earlier World");
+        Assert.True(form.RefreshWorldPicker(backup));
+        var expected = Path.ChangeExtension(backup, ".html");
+        Assert.Equal(expected, output.Text);
+        form.SelectTab("tabPageWorldInformation");
+        await form.RunWorker("buttonLoadInformation");
+        Assert.Null(form.Error);
+        Assert.False(File.Exists(expected));
+        form.SelectTab("tabPageDrawWorld");
+        output.Text = Path.Combine(Temp.FullName, "missing", "map.html");
+        await form.RunWorker("buttonDrawWorld");
+        Assert.IsType<DirectoryNotFoundException>(form.Error);
+        Assert.True(option.Enabled);
+        output.Text = expected;
+        await form.RunWorker("buttonDrawWorld");
+        Assert.Null(form.Error);
+        Assert.Contains("\"name\":\"Earlier World\"", File.ReadAllText(expected));
+        Assert.Equal(new Size(431, 371), form.Find<PictureBox>("pictureBox").Image!.Size);
+        form.Find<ComboBox>("comboBoxWorldFilePath").SelectedItem = WorldPath;
+        Assert.Null(form.Find<PictureBox>("pictureBox").Image);
+        Assert.Empty(form.Find<TreeView>("worldSummary").Nodes);
+        Assert.Equal(Path.ChangeExtension(WorldPath, ".html"), output.Text);
+        Raise(option, "OnClick", EventArgs.Empty);
+        Assert.Equal(Path.ChangeExtension(WorldPath, ".png"), output.Text);
+        Assert.Equal("Draw World", draw.Text);
+        Assert.Equal(1, Settings.CropImageUsing);
+    });
+
+    [Fact]
+    public Task InteractiveOutputSwitchesFormatsWithoutChangingPngDefault() => RunForm(async form =>
+    {
+        form.SelectTab("tabPageDrawWorld");
+        var option = form.Find<CheckBox>("checkBoxInteractiveMap");
+        var output = form.Find<TextBox>("textBoxOutputFile");
+        Assert.False(option.Checked);
+        Assert.True(option.Right < form.Find<Button>("buttonBrowseOutput").Left);
+        Raise(option, "OnClick", EventArgs.Empty);
+        Assert.True(option.Checked);
+        Assert.Equal(Path.ChangeExtension(WorldPath, ".html"), output.Text);
+        await form.RunWorker("buttonDrawWorld");
+        Assert.Null(form.Error);
+        Assert.StartsWith("<!doctype html>", File.ReadAllText(output.Text));
+        Assert.False(File.Exists(Path.ChangeExtension(WorldPath, ".png")));
+        output.Text = MapPath;
+        Assert.False(option.Checked);
+        await form.RunWorker("buttonDrawWorld");
+        Assert.Null(form.Error);
+        using var png = new Bitmap(MapPath);
+        Assert.Equal(new Size(480, 420), png.Size);
+        using var preview = form.Find<PictureBox>("pictureBox").Image;
+    });
+
+    [Fact]
+    public Task EnhancedPngCanBeEditedAndSavedAsANewFileWithoutTheWorld() => RunForm(async form =>
+    {
+        var option = form.Find<CheckBox>("checkBoxEnhancedPng");
+        var html = form.Find<CheckBox>("checkBoxInteractiveMap");
+        var output = form.Find<TextBox>("textBoxOutputFile");
+        Assert.False(option.Checked);
+        var open = form.Find<Button>("buttonOpenEnhancedPng");
+        Assert.True(option.Right < open.Left && open.Right < form.Find<Button>("buttonBrowseOutput").Left);
+        Raise(html, "OnClick", EventArgs.Empty);
+        Raise(option, "OnClick", EventArgs.Empty);
+        Assert.True(option.Checked);
+        Assert.False(html.Checked);
+        Assert.Contains("Not private", form.Find<Button>("buttonDrawWorld").Text);
+        Assert.Equal(Path.ChangeExtension(WorldPath, ".enhanced.png"), output.Text);
+        await form.RunWorker("buttonDrawWorld");
+        Assert.Null(form.Error);
+        File.Delete(WorldPath);
+        byte[] source = File.ReadAllBytes(output.Text);
+        using var editor = new EnhancedMapForm(output.Text) { TopLevel = false };
+        form.Parent!.Controls.Add(editor);
+        editor.Show();
+        var layers = (ListView)editor.Controls.Find("Layers", true).Single();
+        var filter = editor.Controls.Find("Chest items", true).Single().Parent!.Controls.OfType<CheckBox>().Single();
+        var items = (ListView)editor.Controls.Find("Chest items", true).Single();
+        foreach (ListViewItem layer in layers.Items) layer.Checked = false;
+        string plain = Path.Combine(Temp.FullName, "Clean.png");
+        editor.SaveCopy(plain, false);
+        var clean = EnhancedPng.Load(plain);
+        Assert.All(clean.layers, l => Assert.False(l.visible));
+        using var terrainStream = new MemoryStream(clean.terrain);
+        using var terrain = new Bitmap(terrainStream);
+        using var empty = new Bitmap(plain);
+        EnhancedPngTests.EqualPixels(terrain, empty);
+        foreach (ListViewItem layer in layers.Items)
+            layer.Checked = layer.Text.Contains("Chest");
+        filter.Checked = true;
+        items.Items.Cast<ListViewItem>().Single(i => i.Text == "Life Crystal").Checked = true;
+        Assert.Throws<IOException>(() => editor.SaveCopy(output.Text, false));
+        editor.SaveCopy(MapPath, false);
+        var copy = EnhancedPng.Load(MapPath);
+        Assert.Equal(["Life Crystal"], copy.chestFilter);
+        using var decoded = new Bitmap(MapPath);
+        using var reopened = EnhancedPng.Render(copy);
+        EnhancedPngTests.EqualPixels(decoded, reopened);
+        using var restored = new EnhancedMapForm(MapPath) { TopLevel = false };
+        form.Parent.Controls.Add(restored);
+        restored.Show();
+        var savedItems = (ListView)restored.Controls.Find("Chest items", true).Single();
+        Assert.True(savedItems.Enabled);
+        Assert.Equal("Life Crystal", Assert.Single(savedItems.CheckedItems.Cast<ListViewItem>()).Text);
+        EnhancedPngTests.EqualPixels(decoded, (Bitmap)restored.Controls.OfType<PictureBox>().Single().Image!);
+        Assert.Equal(terrain.GetPixel(100, 180), decoded.GetPixel(100, 180));
+        Assert.NotEqual(terrain.GetPixel(60, 180), decoded.GetPixel(60, 180));
+        Assert.Equal(source, File.ReadAllBytes(output.Text));
+        editor.SaveCopy(Path.ChangeExtension(MapPath, ".html"), true);
+        Assert.Contains("\"chestFilter\":[\"Life Crystal\"]", File.ReadAllText(Path.ChangeExtension(MapPath, ".html")));
+        form.Find<PictureBox>("pictureBox").Image?.Dispose();
+    });
 
     [Theory]
     [InlineData("My map", "My map.png")]

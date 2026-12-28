@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Xml;
 using MoreTerra.Structures;
@@ -13,40 +12,44 @@ namespace MoreTerra.Utilities
 	// (for example "Moonman & Company"), so CSV and XML are written with proper escaping.
 	public static class ChestExport
 	{
-		public static String TypeName(Chest c)
+		private static string TypeName(Chest c, bool classicText = false) => c.Type switch
 		{
-			String chestType;
-			switch (c.Type)
+			ChestType.GoldChest => "Gold Chest",
+			ChestType.LockedGoldChest => "Gold Chest (Locked)",
+			ChestType.ShadowChest => "Shadow Chest",
+			ChestType.LockedShadowChest => "Shadow Chest (Locked)",
+			ChestType.Barrel => "Barrel",
+			ChestType.TrashCan => "Trash Can",
+			ChestType.Chest => "Chest",
+			// Classic text predates the newer styles and reports them as plain chests.
+			_ when classicText && !c.IsDresser => "Chest",
+			_ => Global.Instance.Info?.MarkerImageToName(c.Type.ToString()) is { Length: > 0 } name ? name : "Chest"
+		};
+
+		internal static void WriteFile(string path, string format, string worldName, IList<Chest> chests, bool classicText = false)
+		{
+			using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+			if (format == "xml")
 			{
-				case ChestType.GoldChest:
-					chestType = "Gold Chest";
-					break;
-				case ChestType.LockedGoldChest:
-					chestType = "Gold Chest (Locked)";
-					break;
-				case ChestType.ShadowChest:
-					chestType = "Shadow Chest";
-					break;
-				case ChestType.LockedShadowChest:
-					chestType = "Shadow Chest (Locked)";
-					break;
-				case ChestType.Barrel:
-					chestType = "Barrel";
-					break;
-				case ChestType.TrashCan:
-					chestType = "Trash Can";
-					break;
-				case ChestType.Chest:
-					chestType = "Chest";
-					break;
-				default:
-					// Keep the original export labels above, and use the map labels for newer styles.
-					chestType = Global.Instance.Info?.MarkerImageToName(c.Type.ToString());
-					if (String.IsNullOrEmpty(chestType))
-						chestType = "Chest";
-					break;
+				WriteXml(file, worldName, chests);
+				return;
 			}
-			return chestType;
+			using var writer = new StreamWriter(file);
+			if (format == "csv")
+			{
+				WriteCsv(writer, chests);
+				return;
+			}
+			if (format != "txt") throw new InvalidDataException("Invalid list format.");
+			foreach (var chest in chests)
+			{
+				string empty = classicText && chest.Items.Count == 0 ? "Empty " : "";
+				string name = classicText ? "" : " " + chest.Name;
+				writer.WriteLine($"{empty}{TypeName(chest, classicText)} at {chest.Coordinates.X}, {chest.Coordinates.Y}{name}");
+				foreach (var item in chest.Items)
+					writer.WriteLine($"  #{item.Id + 1} - {item.Count} of {item.Name}");
+				writer.WriteLine();
+			}
 		}
 
 		public static void WriteCsv(TextWriter writer, IList<Chest> chests)

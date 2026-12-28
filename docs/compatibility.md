@@ -1,4 +1,6 @@
-# MoreTerra 2.0.0 PC world checks
+# MoreTerra 3.0.0 PC world checks
+
+[Back to MoreTerra](../README.md)
 
 All 50 version-labelled desktop worlds below loaded and produced readable, uncropped 4200 x 1200 PNGs with all markers enabled. Each label has one sample. The columns list corresponding Terraria releases and **actual save versions** in the same order. The chest total is summed across each row.
 
@@ -19,7 +21,11 @@ All 50 version-labelled desktop worlds below loaded and produced readable, uncro
 
 An additional `test-chest-145.wld.zip` sample (v318, 6400 x 1800) passed the same checks with 341 chests and 33,320 occupied slots. It is not counted in the table. A save version alone does not always identify an exact game patch.
 
+The desktop reader and renderer used in 3.0.0 reproduced the 2.0.0 sample counts and PNG dimensions. For all 51 saves, the picker lookup and full read agreed on size, seed and difficulty. The reader reported no incomplete progression sections. This doesn't independently verify each progression flag.
+
 ## What was checked
+
+These historical checks of external saves predate the updated item catalog and terrain colors. They don't establish pixel or item-name accuracy. Neither the [world in the screenshots](development.md#documentation-screenshots) nor the [Lantern Vale demo](development.md#lantern-vale) is part of this sample set.
 
 The source was TEdit's [WorldFiles](https://github.com/TEdit/Terraria-Map-Editor/tree/6bb94b44d6073ea717e940ee5ac718daa57296e6/src/TEdit.Tests/WorldFiles) and [versions.json](https://github.com/TEdit/Terraria-Map-Editor/blob/6bb94b44d6073ea717e940ee5ac718daa57296e6/src/TEdit.Terraria/Data/versions.json). To repeat the sample selection, use Git LFS at that revision, select `v1.3.*.wld.zip` and `v1.4.*.wld.zip` plus the extra chest archive, verify each ZIP against its LFS SHA-256, and extract read-only copies outside the checkout. No third-party worlds are distributed or needed by the automated suite.
 
@@ -37,4 +43,4 @@ The original changing save was not available. This did not reproduce the intermi
 
 ## Generated regression cases
 
-The [local tests](../README.md#local-tests) write only the sections consumed by MoreTerra. They exercise selected layouts from v146 to v329, including seed and NPC encoding changes, v293/294 chest sizing, frame flags, short and byte runs, high tile and wall IDs, coatings, shimmer, and truncated input. They compare decoded terrain and marker pixels with markers disabled and enabled, including both crop modes, and check embedded art against the marker sheet. Synthetic versions test format branches, not compatibility with additional game releases.
+The [local tests](development.md#local-tests) write only the sections consumed by MoreTerra. They exercise selected layouts from v146 to v329, including seed and NPC encoding changes, v293/294 chest sizing, frame flags, short and byte runs, high tile and wall IDs, coatings, shimmer, and truncated input. They compare decoded terrain and marker pixels with markers disabled and enabled, including both crop modes, and check embedded art against the marker sheet. Synthetic versions test format branches, not compatibility with additional game releases.

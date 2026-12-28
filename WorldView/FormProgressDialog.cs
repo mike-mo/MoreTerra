@@ -25,7 +25,7 @@ namespace MoreTerra
 			this.ShowInTaskbar = false;
 			InitializeComponent();
 
-			this.Icon = Properties.Resources.Cannon;
+			this.Icon = Properties.Resources.AppIcon;
 		}
 
 		private void FormProgressDialog_Load(object sender, EventArgs e)

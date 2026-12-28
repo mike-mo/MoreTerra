@@ -100,7 +100,75 @@ namespace MoreTerra.Structures
 		SpikeChest = 86,
 		OfficeChest = 87,
 		ForbiddenChest = 88,
-		BoulderChest = 89
+		BoulderChest = 89,
+
+		// Tile 88, in frame style order.
+		Dresser = 90,
+		EbonwoodDresser = 91,
+		RichMahoganyDresser = 92,
+		PearlwoodDresser = 93,
+		ShadewoodDresser = 94,
+		BlueDungeonDresser = 95,
+		GreenDungeonDresser = 96,
+		PinkDungeonDresser = 97,
+		GoldenDresser = 98,
+		ObsidianDresser = 99,
+		BoneDresser = 100,
+		CactusDresser = 101,
+		SpookyDresser = 102,
+		SkywareDresser = 103,
+		HoneyDresser = 104,
+		LihzahrdDresser = 105,
+		PalmWoodDresser = 106,
+		MushroomDresser = 107,
+		BorealWoodDresser = 108,
+		SlimeDresser = 109,
+		PumpkinDresser = 110,
+		SteampunkDresser = 111,
+		GlassDresser = 112,
+		FleshDresser = 113,
+		MartianDresser = 114,
+		MeteoriteDresser = 115,
+		GraniteDresser = 116,
+		MarbleDresser = 117,
+		CrystalDresser = 118,
+		DynastyDresser = 119,
+		FrozenDresser = 120,
+		LivingWoodDresser = 121,
+		SpiderDresser = 122,
+		LesionDresser = 123,
+		SolarDresser = 124,
+		VortexDresser = 125,
+		NebulaDresser = 126,
+		StardustDresser = 127,
+		SandstoneDresser = 128,
+		BambooDresser = 129,
+		ReefDresser = 130,
+		BalloonDresser = 131,
+		AshWoodDresser = 132,
+		AetheriumDresser = 133,
+		FallenStarDresser = 134,
+		FeywoodDresser = 135,
+		HallowedDresser = 136,
+		GothicDresser = 137,
+		DemoniteDresser = 138,
+		CrimtaneDresser = 139,
+		SnowDresser = 140,
+		FlinxFurDresser = 141,
+		PineDresser = 142,
+		EasterDresser = 143,
+		StoneDresser = 144,
+		JellyfishDresser = 145,
+		HarpyDresser = 146,
+		CloudDresser = 147,
+		DuskwareDresser = 148,
+		LibrarianDresser = 149,
+		SpikeDresser = 150,
+		OfficeDresser = 151,
+		ForbiddenDresser = 152,
+		AquariumDresser = 153,
+		BoulderDresser = 154,
+		UnknownDresser = 155
 	}
 
 
@@ -138,6 +206,12 @@ namespace MoreTerra.Structures
 
 		#region GetSet Functions
         public string Name { get; set; }
+
+		internal bool IsDresser => Type is >= ChestType.Dresser and <= ChestType.UnknownDresser;
+
+		// The original chest marker range is followed by NPCs, not dressers.
+		internal MarkerType Marker => IsDresser ? MarkerType.Dresser + (Type - ChestType.Dresser)
+			: Type == ChestType.Unknown ? MarkerType.Unknown : MarkerType.Chest + (int)Type;
 
         public Point Coordinates
         {

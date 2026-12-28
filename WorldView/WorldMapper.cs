@@ -75,40 +75,29 @@
 				tileMarkersToAdd.Add(mt, new List<MarkerLoc>());
 			}
 
-        
+			chests = world.Chests;
+		}
 
+		private void CollectPngMarkers(BackgroundWorker bw)
+		{
 			if (bw != null)
 				bw.ReportProgress(45, "Processing Chests");
 
-            List<String> itemFilters = SettingsManager.Instance.FilterItemStates;
+			var settings = SettingsManager.Instance;
 
 			// Read the Chests
-			this.chests = world.Chests;
-
 			foreach (Chest chest in this.chests)
 			{
 				progress = (int)(((float)chest.ChestId / (float)Global.ChestMaxNumber) * 5f + 45f);
 
-				// See if we are bothering to draw chests at all.
-				if (SettingsManager.Instance.DrawMarker(chest.Type) == true)
-				{
-					// Find out if the chest is relevant to our interests based on what is in it.
-					foreach (Item item in chest.Items)
-					{
-						// If we're not filtering or if we want it
-						if (!SettingsManager.Instance.FilterChests || itemFilters.Contains(item.Name))
-						{
-							// It passed all checks, add it to the list.
-							if (chest.Type == ChestType.Chest)
-								tileMarkersToAdd[MarkerType.Chest].Add(new MarkerLoc(chest.Coordinates, 1));
-							else
-								tileMarkersToAdd[MarkerType.Chest + (Int32) chest.Type].Add(
-									new MarkerLoc(chest.Coordinates, 1));
+				if (!settings.DrawMarker(chest.Type)) continue;
+				if (settings.FilterChests
+					? !chest.Items.Exists(item => settings.FilterItemStates.Contains(item.Name))
+					: !chest.IsDresser && chest.Items.Count == 0) continue;
 
-							break;
-						}
-					}
-				}
+				var center = chest.Coordinates;
+				if (chest.IsDresser) center.Offset(1, 1);
+				tileMarkersToAdd[chest.Marker].Add(new MarkerLoc(center, 1));
             }
 
 			if (bw != null)
@@ -166,10 +155,35 @@
         }
 
 		public Bitmap CreatePreviewPNG(string outputPngPath, BackgroundWorker bw)
+		{
+			CollectPngMarkers(bw);
+			return RenderMap(outputPngPath, bw, MapFormat.Png);
+		}
+
+		public Bitmap CreateInteractiveMap(string outputPath, BackgroundWorker bw)
+		{
+			return RenderMap(outputPath, bw, MapFormat.Html);
+		}
+
+		public Bitmap CreateEnhancedPNG(string outputPath, BackgroundWorker bw)
+		{
+			return RenderMap(outputPath, bw, MapFormat.EnhancedPng);
+		}
+
+		internal InteractiveMap.Map CreateMapSnapshot()
+		{
+			using var bitmap = new Bitmap(maxX, maxY, PixelFormat.Format24bppRgb);
+			// The legacy palette maps hundreds of tile types to its magenta "Unknown" color.
+			DrawTerrain(bitmap, 0, true, null, interactive: true);
+			return InteractiveMap.Create(bitmap, 0, world, tileMarkersToAdd, enhanced: true);
+		}
+
+		private enum MapFormat { Png, Html, EnhancedPng }
+
+		private Bitmap RenderMap(string outputPath, BackgroundWorker bw, MapFormat format)
         {
             Boolean useOfficialColors = SettingsManager.Instance.OfficialColors;
 			Int32 CropAmount;
-			int row, col;
 			Bitmap bitmap;
 
 			switch(SettingsManager.Instance.CropImageUsing)
@@ -194,11 +208,42 @@
 			{
 				bitmap = new Bitmap(maxX, maxY, PixelFormat.Format24bppRgb);
 			}
+			try
+			{
+				DrawTerrain(bitmap, CropAmount, useOfficialColors, bw, format != MapFormat.Png);
+				if (format != MapFormat.Png)
+				{
+					bool enhanced = format == MapFormat.EnhancedPng;
+					bw?.ReportProgress(90, enhanced ? "Saving MoreTerra Enhanced PNG" : "Saving interactive map");
+					var map = InteractiveMap.Create(bitmap, CropAmount, world, tileMarkersToAdd, enhanced);
+					if (enhanced)
+					{
+						EnhancedPng.DrawMarkers(map, bitmap);
+						EnhancedPng.Save(outputPath, map, bitmap);
+					}
+					else
+						InteractiveMap.Write(outputPath, map);
+				}
+				else
+				{
+					DrawMarkers(bitmap, CropAmount, bw);
+					bw?.ReportProgress(99, "Saving image");
+					bitmap.Save(outputPath, ImageFormat.Png);
+				}
+				progress = 100;
+				return bitmap;
+			}
+			catch
+			{
+				bitmap.Dispose();
+				throw;
+			}
+		}
+
+		private void DrawTerrain(Bitmap bitmap, int CropAmount, bool useOfficialColors, BackgroundWorker bw, bool interactive)
+		{
             Rectangle rect = new Rectangle(0, 0, bitmap.Width, bitmap.Height);
-            Graphics graphicsHandle = Graphics.FromImage((Image)bitmap);
-
-            //graphicsHandle.FillRectangle(new SolidBrush(Constants.Colors.SKY), 0, 0, bitmap.Width, bitmap.Height);
-
+			int row, col;
             System.Drawing.Imaging.BitmapData bmpData = bitmap.LockBits(rect, System.Drawing.Imaging.ImageLockMode.ReadWrite, bitmap.PixelFormat);
 
             IntPtr ptr = bmpData.Scan0;
@@ -286,7 +331,7 @@
 					{
 						tileInfo = TileProperties.tileTypeDefs[markerKind];
 
-						if (tileInfo.DrawMarker)
+						if (interactive ? tileInfo.MarkerType != MarkerType.Unknown : tileInfo.DrawMarker)
 						{
 							// If we have already processed this then skip it.
 							Int32 tileCount = 1;
@@ -473,7 +518,7 @@
 
 							markerType = TileProperties.tileTypeDefs[markerKind].MarkerType;
 
-							tileMarkersToAdd[markerType].Add(new MarkerLoc(new Point(foundCol, foundRow), tileCount));
+							tileMarkersToAdd[markerType].Add(new MarkerLoc(new Point(foundCol, foundRow), tileCount, bounds.Size));
 						}
 					}
 
@@ -500,8 +545,11 @@
 
             System.Runtime.InteropServices.Marshal.Copy(rgbValues, 0, ptr, bytes);
             bitmap.UnlockBits(bmpData);
+		}
 
-
+		private void DrawMarkers(Bitmap bitmap, int CropAmount, BackgroundWorker bw)
+		{
+			using Graphics graphicsHandle = Graphics.FromImage(bitmap);
             // Add Spawn
 			if (SettingsManager.Instance.DrawMarker(MarkerType.Spawn) == true)
 			{
@@ -523,21 +571,15 @@
 
                 foreach (MarkerLoc sl in kv.Value)
                 {
-                    int x = Math.Max((int)sl.pv.X - (markerBitmap.Width / 2) - CropAmount, 0);
-                    int y = Math.Max((int)sl.pv.Y - (markerBitmap.Height / 2) - CropAmount, 0);
-					
-					if (x > maxX || y > maxY) continue;
-
-                    graphicsHandle.DrawImage(markerBitmap, x, y);
+					DrawMarker(graphicsHandle, markerBitmap, sl.pv.X, sl.pv.Y, CropAmount);
                 }
             }
-			if (bw != null)
-				bw.ReportProgress(99, "Saving image");
-            
-            bitmap.Save(outputPngPath, ImageFormat.Png);
-            progress = 100;
-            return bitmap;
         }
+
+		internal static void DrawMarker(Graphics graphics, Bitmap icon, int x, int y, int crop)
+		{
+			graphics.DrawImage(icon, Math.Max(x - icon.Width / 2 - crop, 0), Math.Max(y - icon.Height / 2 - crop, 0));
+		}
 
 		public void Cleanup()
 		{
@@ -549,29 +591,6 @@
 
 
 		}
-
-		// This code is just to runs tests with.
-
-/*		public void ScanAndCompare(String worldPath, BackgroundWorker bw)
-		{
-			World.TileImportance[] imp;
-
-			world = new World();
-			imp = world.ScanWorld(worldPath, bw);
-
-			for (Int32 j = 0; j < imp.GetLength(0); j++)
-			{
-				for (Int32 i = 0; i < 256; i++)
-				{
-					if (imp[j].isKnown((Byte)i))
-					{
-						if (imp[j].isImportant((Byte)i) != tileTypeDefs[i].IsImportant)
-							i = i;
-					}
-
-				}
-			}
-		}*/
 
 		#region GetSet Functions
 		public List<Chest> Chests

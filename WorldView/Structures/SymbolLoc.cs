@@ -10,11 +10,14 @@ namespace MoreTerra.Structures
         private Point _pv;
         private int _count;
 
+		public Size TileBounds { get; }
+
 		#region Constructors
-		public MarkerLoc(Point p, int c)
+		public MarkerLoc(Point p, int c, Size tileBounds = default)
         {
             _pv = p;
             _count = c;
+            TileBounds = tileBounds;
         }
 		#endregion
 

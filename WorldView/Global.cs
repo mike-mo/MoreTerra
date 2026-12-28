@@ -30,8 +30,6 @@ namespace MoreTerra
                                        
 		public const int ChestMaxItems = 20;
 		public const int ChestMaxNumber = 1000;
-		public const Int32 SignMaxNumber = 1000;
-		public const Int32 SignMaxSize = 1500;
 
 		public const Int32 OldLightingCrop = 24;
 		public const Int32 NewLightingCrop = 41;

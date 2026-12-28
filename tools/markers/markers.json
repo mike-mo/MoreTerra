@@ -1830,6 +1830,666 @@
     6,
     11
    ]
+  },
+  {
+   "file": "dresser_wood",
+   "resource": "Dresser",
+   "set": "Containers",
+   "name": "Dresser",
+   "cell": [
+    0,
+    12
+   ]
+  },
+  {
+   "file": "dresser_ebonwood",
+   "resource": "EbonwoodDresser",
+   "set": "Containers",
+   "name": "Ebonwood Dresser",
+   "cell": [
+    1,
+    12
+   ]
+  },
+  {
+   "file": "dresser_rich_mahogany",
+   "resource": "RichMahoganyDresser",
+   "set": "Containers",
+   "name": "Rich Mahogany Dresser",
+   "cell": [
+    2,
+    12
+   ]
+  },
+  {
+   "file": "dresser_pearlwood",
+   "resource": "PearlwoodDresser",
+   "set": "Containers",
+   "name": "Pearlwood Dresser",
+   "cell": [
+    3,
+    12
+   ]
+  },
+  {
+   "file": "dresser_shadewood",
+   "resource": "ShadewoodDresser",
+   "set": "Containers",
+   "name": "Shadewood Dresser",
+   "cell": [
+    4,
+    12
+   ]
+  },
+  {
+   "file": "dresser_blue_dungeon",
+   "resource": "BlueDungeonDresser",
+   "set": "Containers",
+   "name": "Blue Dungeon Dresser",
+   "cell": [
+    5,
+    12
+   ]
+  },
+  {
+   "file": "dresser_green_dungeon",
+   "resource": "GreenDungeonDresser",
+   "set": "Containers",
+   "name": "Green Dungeon Dresser",
+   "cell": [
+    6,
+    12
+   ]
+  },
+  {
+   "file": "dresser_pink_dungeon",
+   "resource": "PinkDungeonDresser",
+   "set": "Containers",
+   "name": "Pink Dungeon Dresser",
+   "cell": [
+    7,
+    12
+   ]
+  },
+  {
+   "file": "dresser_golden",
+   "resource": "GoldenDresser",
+   "set": "Containers",
+   "name": "Golden Dresser",
+   "cell": [
+    8,
+    12
+   ]
+  },
+  {
+   "file": "dresser_obsidian",
+   "resource": "ObsidianDresser",
+   "set": "Containers",
+   "name": "Obsidian Dresser",
+   "cell": [
+    9,
+    12
+   ]
+  },
+  {
+   "file": "dresser_bone",
+   "resource": "BoneDresser",
+   "set": "Containers",
+   "name": "Bone Dresser",
+   "cell": [
+    10,
+    12
+   ]
+  },
+  {
+   "file": "dresser_cactus",
+   "resource": "CactusDresser",
+   "set": "Containers",
+   "name": "Cactus Dresser",
+   "cell": [
+    11,
+    12
+   ]
+  },
+  {
+   "file": "dresser_spooky",
+   "resource": "SpookyDresser",
+   "set": "Containers",
+   "name": "Spooky Dresser",
+   "cell": [
+    12,
+    12
+   ]
+  },
+  {
+   "file": "dresser_skyware",
+   "resource": "SkywareDresser",
+   "set": "Containers",
+   "name": "Skyware Dresser",
+   "cell": [
+    13,
+    12
+   ]
+  },
+  {
+   "file": "dresser_honey",
+   "resource": "HoneyDresser",
+   "set": "Containers",
+   "name": "Honey Dresser",
+   "cell": [
+    14,
+    12
+   ]
+  },
+  {
+   "file": "dresser_lihzahrd",
+   "resource": "LihzahrdDresser",
+   "set": "Containers",
+   "name": "Lihzahrd Dresser",
+   "cell": [
+    15,
+    12
+   ]
+  },
+  {
+   "file": "dresser_palm_wood",
+   "resource": "PalmWoodDresser",
+   "set": "Containers",
+   "name": "Palm Wood Dresser",
+   "cell": [
+    0,
+    13
+   ]
+  },
+  {
+   "file": "dresser_mushroom",
+   "resource": "MushroomDresser",
+   "set": "Containers",
+   "name": "Mushroom Dresser",
+   "cell": [
+    1,
+    13
+   ]
+  },
+  {
+   "file": "dresser_boreal_wood",
+   "resource": "BorealWoodDresser",
+   "set": "Containers",
+   "name": "Boreal Wood Dresser",
+   "cell": [
+    2,
+    13
+   ]
+  },
+  {
+   "file": "dresser_slime",
+   "resource": "SlimeDresser",
+   "set": "Containers",
+   "name": "Slime Dresser",
+   "cell": [
+    3,
+    13
+   ]
+  },
+  {
+   "file": "dresser_pumpkin",
+   "resource": "PumpkinDresser",
+   "set": "Containers",
+   "name": "Pumpkin Dresser",
+   "cell": [
+    4,
+    13
+   ]
+  },
+  {
+   "file": "dresser_steampunk",
+   "resource": "SteampunkDresser",
+   "set": "Containers",
+   "name": "Steampunk Dresser",
+   "cell": [
+    5,
+    13
+   ]
+  },
+  {
+   "file": "dresser_glass",
+   "resource": "GlassDresser",
+   "set": "Containers",
+   "name": "Glass Dresser",
+   "cell": [
+    6,
+    13
+   ]
+  },
+  {
+   "file": "dresser_flesh",
+   "resource": "FleshDresser",
+   "set": "Containers",
+   "name": "Flesh Dresser",
+   "cell": [
+    7,
+    13
+   ]
+  },
+  {
+   "file": "dresser_martian",
+   "resource": "MartianDresser",
+   "set": "Containers",
+   "name": "Martian Dresser",
+   "cell": [
+    8,
+    13
+   ]
+  },
+  {
+   "file": "dresser_meteorite",
+   "resource": "MeteoriteDresser",
+   "set": "Containers",
+   "name": "Meteorite Dresser",
+   "cell": [
+    9,
+    13
+   ]
+  },
+  {
+   "file": "dresser_granite",
+   "resource": "GraniteDresser",
+   "set": "Containers",
+   "name": "Granite Dresser",
+   "cell": [
+    10,
+    13
+   ]
+  },
+  {
+   "file": "dresser_marble",
+   "resource": "MarbleDresser",
+   "set": "Containers",
+   "name": "Marble Dresser",
+   "cell": [
+    11,
+    13
+   ]
+  },
+  {
+   "file": "dresser_crystal",
+   "resource": "CrystalDresser",
+   "set": "Containers",
+   "name": "Crystal Dresser",
+   "cell": [
+    12,
+    13
+   ]
+  },
+  {
+   "file": "dresser_dynasty",
+   "resource": "DynastyDresser",
+   "set": "Containers",
+   "name": "Dynasty Dresser",
+   "cell": [
+    13,
+    13
+   ]
+  },
+  {
+   "file": "dresser_frozen",
+   "resource": "FrozenDresser",
+   "set": "Containers",
+   "name": "Frozen Dresser",
+   "cell": [
+    14,
+    13
+   ]
+  },
+  {
+   "file": "dresser_living_wood",
+   "resource": "LivingWoodDresser",
+   "set": "Containers",
+   "name": "Living Wood Dresser",
+   "cell": [
+    15,
+    13
+   ]
+  },
+  {
+   "file": "dresser_spider",
+   "resource": "SpiderDresser",
+   "set": "Containers",
+   "name": "Spider Dresser",
+   "cell": [
+    0,
+    14
+   ]
+  },
+  {
+   "file": "dresser_lesion",
+   "resource": "LesionDresser",
+   "set": "Containers",
+   "name": "Lesion Dresser",
+   "cell": [
+    1,
+    14
+   ]
+  },
+  {
+   "file": "dresser_solar",
+   "resource": "SolarDresser",
+   "set": "Containers",
+   "name": "Solar Dresser",
+   "cell": [
+    2,
+    14
+   ]
+  },
+  {
+   "file": "dresser_vortex",
+   "resource": "VortexDresser",
+   "set": "Containers",
+   "name": "Vortex Dresser",
+   "cell": [
+    3,
+    14
+   ]
+  },
+  {
+   "file": "dresser_nebula",
+   "resource": "NebulaDresser",
+   "set": "Containers",
+   "name": "Nebula Dresser",
+   "cell": [
+    4,
+    14
+   ]
+  },
+  {
+   "file": "dresser_stardust",
+   "resource": "StardustDresser",
+   "set": "Containers",
+   "name": "Stardust Dresser",
+   "cell": [
+    5,
+    14
+   ]
+  },
+  {
+   "file": "dresser_sandstone",
+   "resource": "SandstoneDresser",
+   "set": "Containers",
+   "name": "Sandstone Dresser",
+   "cell": [
+    6,
+    14
+   ]
+  },
+  {
+   "file": "dresser_bamboo",
+   "resource": "BambooDresser",
+   "set": "Containers",
+   "name": "Bamboo Dresser",
+   "cell": [
+    7,
+    14
+   ]
+  },
+  {
+   "file": "dresser_reef",
+   "resource": "ReefDresser",
+   "set": "Containers",
+   "name": "Reef Dresser",
+   "cell": [
+    8,
+    14
+   ]
+  },
+  {
+   "file": "dresser_balloon",
+   "resource": "BalloonDresser",
+   "set": "Containers",
+   "name": "Balloon Dresser",
+   "cell": [
+    9,
+    14
+   ]
+  },
+  {
+   "file": "dresser_ash_wood",
+   "resource": "AshWoodDresser",
+   "set": "Containers",
+   "name": "Ash Wood Dresser",
+   "cell": [
+    10,
+    14
+   ]
+  },
+  {
+   "file": "dresser_aetherium",
+   "resource": "AetheriumDresser",
+   "set": "Containers",
+   "name": "Aetherium Dresser",
+   "cell": [
+    11,
+    14
+   ]
+  },
+  {
+   "file": "dresser_fallen_star",
+   "resource": "FallenStarDresser",
+   "set": "Containers",
+   "name": "Fallen Star Dresser",
+   "cell": [
+    12,
+    14
+   ]
+  },
+  {
+   "file": "dresser_feywood",
+   "resource": "FeywoodDresser",
+   "set": "Containers",
+   "name": "Feywood Dresser",
+   "cell": [
+    13,
+    14
+   ]
+  },
+  {
+   "file": "dresser_hallowed",
+   "resource": "HallowedDresser",
+   "set": "Containers",
+   "name": "Hallowed Dresser",
+   "cell": [
+    14,
+    14
+   ]
+  },
+  {
+   "file": "dresser_gothic",
+   "resource": "GothicDresser",
+   "set": "Containers",
+   "name": "Gothic Dresser",
+   "cell": [
+    15,
+    14
+   ]
+  },
+  {
+   "file": "dresser_demonite",
+   "resource": "DemoniteDresser",
+   "set": "Containers",
+   "name": "Demonite Dresser",
+   "cell": [
+    0,
+    15
+   ]
+  },
+  {
+   "file": "dresser_crimtane",
+   "resource": "CrimtaneDresser",
+   "set": "Containers",
+   "name": "Crimtane Dresser",
+   "cell": [
+    1,
+    15
+   ]
+  },
+  {
+   "file": "dresser_snow",
+   "resource": "SnowDresser",
+   "set": "Containers",
+   "name": "Snow Dresser",
+   "cell": [
+    2,
+    15
+   ]
+  },
+  {
+   "file": "dresser_flinx_fur",
+   "resource": "FlinxFurDresser",
+   "set": "Containers",
+   "name": "Flinx Fur Dresser",
+   "cell": [
+    3,
+    15
+   ]
+  },
+  {
+   "file": "dresser_pine",
+   "resource": "PineDresser",
+   "set": "Containers",
+   "name": "Pine Dresser",
+   "cell": [
+    4,
+    15
+   ]
+  },
+  {
+   "file": "dresser_easter",
+   "resource": "EasterDresser",
+   "set": "Containers",
+   "name": "Easter Dresser",
+   "cell": [
+    5,
+    15
+   ]
+  },
+  {
+   "file": "dresser_stone",
+   "resource": "StoneDresser",
+   "set": "Containers",
+   "name": "Stone Dresser",
+   "cell": [
+    6,
+    15
+   ]
+  },
+  {
+   "file": "dresser_jellyfish",
+   "resource": "JellyfishDresser",
+   "set": "Containers",
+   "name": "Jellyfish Dresser",
+   "cell": [
+    7,
+    15
+   ]
+  },
+  {
+   "file": "dresser_harpy",
+   "resource": "HarpyDresser",
+   "set": "Containers",
+   "name": "Harpy Dresser",
+   "cell": [
+    8,
+    15
+   ]
+  },
+  {
+   "file": "dresser_cloud",
+   "resource": "CloudDresser",
+   "set": "Containers",
+   "name": "Cloud Dresser",
+   "cell": [
+    9,
+    15
+   ]
+  },
+  {
+   "file": "dresser_duskware",
+   "resource": "DuskwareDresser",
+   "set": "Containers",
+   "name": "Duskware Dresser",
+   "cell": [
+    10,
+    15
+   ]
+  },
+  {
+   "file": "dresser_librarian",
+   "resource": "LibrarianDresser",
+   "set": "Containers",
+   "name": "Librarian Dresser",
+   "cell": [
+    11,
+    15
+   ]
+  },
+  {
+   "file": "dresser_spike",
+   "resource": "SpikeDresser",
+   "set": "Containers",
+   "name": "Spike Dresser",
+   "cell": [
+    12,
+    15
+   ]
+  },
+  {
+   "file": "dresser_office",
+   "resource": "OfficeDresser",
+   "set": "Containers",
+   "name": "Office Dresser",
+   "cell": [
+    13,
+    15
+   ]
+  },
+  {
+   "file": "dresser_forbidden",
+   "resource": "ForbiddenDresser",
+   "set": "Containers",
+   "name": "Forbidden Dresser",
+   "cell": [
+    14,
+    15
+   ]
+  },
+  {
+   "file": "dresser_aquarium",
+   "resource": "AquariumDresser",
+   "set": "Containers",
+   "name": "Aquarium Dresser",
+   "cell": [
+    15,
+    15
+   ]
+  },
+  {
+   "file": "dresser_boulder",
+   "resource": "BoulderDresser",
+   "set": "Containers",
+   "name": "Boulder Dresser",
+   "cell": [
+    0,
+    16
+   ]
+  },
+  {
+   "file": "dresser_unknown",
+   "resource": "UnknownDresser",
+   "set": "Containers",
+   "name": "Unknown Dresser",
+   "cell": [
+    1,
+    16
+   ]
   }
  ]
 }

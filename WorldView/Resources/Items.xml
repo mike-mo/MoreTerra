@@ -140,7 +140,7 @@
 		<tile name="Wooden Plank" tileImage="124" color="Wood" officialColor="#493324" />
 		<tile name="Crystal Ball" tileImage="125" important="true" color="Decorative" officialColor="#8DAFFF" />
 		<tile name="Disco Ball" tileImage="126" important="true" color="Decorative" officialColor="#9FD1E5" />
-		<tile name="Ice Block" tileImage="127" color="Block" officialColor="#80CCE6" />
+		<tile name="Ice Block" tileImage="127" color="Block" officialColor="#9BDAEE" />
 		<tile name="Mannequin" tileImage="128" important="true" color="Decorative" officialColor="#BF8E6F" />
 		<tile name="Crystals" tileImage="129" important="true" color="#785AD9" officialColor="#FF75E0" />
 
@@ -149,7 +149,7 @@
 		<tile name="Lever" tileImage="132" important="true" color="Mechanical" officialColor="#909490" />
 		<tile name="Adamantite Forge" tileImage="133" important="true" color="Decorative" officialColor="#E73538" />
 		<tile name="Mythril Anvil" tileImage="134" important="true" color="Decorative" officialColor="#A6BB99" />
-		<tile name="Pressure Plates" tileImage="135" important="true" color="Mechanical" officialColor="#FD7272" />
+		<tile name="Pressure Plates" tileImage="135" important="true" color="Mechanical" officialColor="#EA656B" />
 		<tile name="Switches" tileImage="136" important="true" color="Mechanical" officialColor="#D5CBCC" />
 		<tile name="Dart Trap" tileImage="137" important="true" color="Mechanical" officialColor="#909490" />
 		<tile name="Boulder" tileImage="138" important="true" color="Decorative" officialColor="#808080" />
@@ -232,7 +232,7 @@
 		<tile name="Shadewood" tileImage="208" color="Unknown" officialColor="#586976" />
 		<tile name="Cannon" tileImage="209" important="true" color="Unknown" officialColor="#909490" />
 
-		<tile name="Land Mine" tileImage="210" important="true" color="Unknown" officialColor="#C03B3B" />
+		<tile name="Land Mine" tileImage="210" important="true" color="Unknown" officialColor="#BD414C" />
 		<tile name="Chlorophyte Ore" tileImage="211" color="Unknown" officialColor="#BFE973" marker="Chlorophyte" />
 		<tile name="Snowball Launcher" tileImage="212" important="true" color="Unknown" officialColor="#909490" />
 		<tile name="Rope" tileImage="213" color="Unknown" officialColor="#897843" />
@@ -268,7 +268,7 @@
 		<tile name="Picture (3x3)" tileImage="240" important="true" color="Unknown" officialColor="#78553C" marker="Picture" />
 		<tile name="Picture (Catacomb)" tileImage="241" important="true" color="Unknown" officialColor="#4D4A48" marker="Picture" />
 		<tile name="Picture (6x4)" tileImage="242" important="true" color="Unknown" officialColor="#63321E" marker="Picture" />
-		<tile name="Imbuing Station" tileImage="243" important="true" color="Unknown" officialColor="#8CB3FE" />
+		<tile name="Imbuing Station" tileImage="243" important="true" color="Unknown" officialColor="#8FA9E8" />
 		<tile name="Bubble Machine" tileImage="244" important="true" color="Unknown" officialColor="#C8F5FD" />
 		<tile name="Picture (2x3)" tileImage="245" important="true" color="Unknown" officialColor="#63321E" marker="Picture" />
 		<tile name="Picture (3x2)" tileImage="246" important="true" color="Unknown" officialColor="#63321E" marker="Picture" />
@@ -462,342 +462,343 @@
 		<tile name="Lunar Block Nebula" tileImage="417" color="Unknown" officialColor="#A057EA" />
 		<tile name="Lunar Block Stardust" tileImage="418" color="Unknown" officialColor="#16ADFE" />
 
-		<!-- Terraria 1.4 tiles. Names and map colors from TEdit's data files (https://github.com/TEdit/Terraria-Map-Editor, MS-PL). -->
-		<tile name="Logic Lamp" tileImage="419" color="#757D97" officialColor="#757D97" />
-		<tile name="Logic Gates" tileImage="420" color="#757D97" officialColor="#757D97" />
-		<tile name="Conveyor Belt (CW)" tileImage="421" color="#494646" officialColor="#494646" />
-		<tile name="Conveyor Belt (CCW)" tileImage="422" color="#494646" officialColor="#494646" />
-		<tile name="Logic Sensor" tileImage="423" color="#757D97" officialColor="#757D97" />
-		<tile name="Junction Box" tileImage="424" color="#929BBB" officialColor="#929BBB" />
-		<tile name="Announcement Box" tileImage="425" color="#AEC3D7" officialColor="#AEC3D7" />
-		<tile name="Red Team Block" tileImage="426" color="#4D0B23" officialColor="#4D0B23" />
-		<tile name="Red Team Platform" tileImage="427" color="#771634" officialColor="#771634" />
-		<tile name="Weighted Pressure Plates" tileImage="428" color="#D35D35" officialColor="#D35D35" />
-		<tile name="Wire Bulb" tileImage="429" color="#3F3F3F" officialColor="#3F3F3F" />
-		<tile name="Green Team Block" tileImage="430" color="#17774F" officialColor="#17774F" />
-		<tile name="Blue Team Block" tileImage="431" color="#173677" officialColor="#173677" />
-		<tile name="Yellow Team Block" tileImage="432" color="#774417" officialColor="#774417" />
-		<tile name="Pink Team Block" tileImage="433" color="#4A1777" officialColor="#4A1777" />
-		<tile name="White Team Block" tileImage="434" color="#4E526D" officialColor="#4E526D" />
-		<tile name="Green Team Platform" tileImage="435" color="#27A860" officialColor="#27A860" />
-		<tile name="Blue Team Platform" tileImage="436" color="#275EA8" officialColor="#275EA8" />
-		<tile name="Yellow Team Platform" tileImage="437" color="#A87927" officialColor="#A87927" />
-		<tile name="Pink Team Platform" tileImage="438" color="#6F27A8" officialColor="#6F27A8" />
-		<tile name="White Team Platform" tileImage="439" color="#9694AE" officialColor="#9694AE" />
-		<tile name="Gem Locks" tileImage="440" color="#8C8C8C" officialColor="#8C8C8C" />
-		<tile name="Trapped Chests" tileImage="441" color="#AE815C" officialColor="#AE815C" />
-		<tile name="Teal Pressure Pad" tileImage="442" color="#0390C9" officialColor="#0390C9" />
-		<tile name="Geyser" tileImage="443" color="#7B7B7B" officialColor="#7B7B7B" />
-		<tile name="Bee Hive" tileImage="444" color="#BFB07C" officialColor="#BFB07C" />
-		<tile name="Pixel Box" tileImage="445" color="#373749" officialColor="#373749" />
-		<tile name="Silly Pink Balloon Block" tileImage="446" color="#FF4298" officialColor="#FF4298" />
-		<tile name="Silly Purple Balloon Block" tileImage="447" color="#B384FF" officialColor="#B384FF" />
-		<tile name="Silly Green Balloon Block" tileImage="448" color="#00CEB4" officialColor="#00CEB4" />
-		<tile name="Blue Streamer" tileImage="449" color="#5BBAF0" officialColor="#5BBAF0" />
-		<tile name="Green Streamer" tileImage="450" color="#5CF05B" officialColor="#5CF05B" />
-		<tile name="Pink Streamer" tileImage="451" color="#F05B93" officialColor="#F05B93" />
-		<tile name="Silly Balloon Machine" tileImage="452" color="#FF96B5" officialColor="#FF96B5" />
-		<tile name="Silly Tied Balloon" tileImage="453" color="#E2405A" officialColor="#E2405A" />
-		<tile name="Pigronata" tileImage="454" color="#AE10B0" officialColor="#AE10B0" />
-		<tile name="Party Center" tileImage="455" color="#30FF6E" officialColor="#30FF6E" />
-		<tile name="Silly Tied Bundle of Balloons" tileImage="456" color="#B384FF" officialColor="#B384FF" />
-		<tile name="Party Presents" tileImage="457" color="#D33A3A" officialColor="#D33A3A" />
-		<tile name="Sandfall Block" tileImage="458" color="#D3C66F" officialColor="#D3C66F" />
-		<tile name="Snowfall Block" tileImage="459" color="#BEDFE8" officialColor="#BEDFE8" />
-		<tile name="Snow Cloud Block" tileImage="460" color="#8DA3B5" officialColor="#8DA3B5" />
-		<tile name="Sand Drip" tileImage="461" color="#FFDE64" officialColor="#FFDE64" />
-		<tile name="Desert Spirit Lamp" tileImage="462" color="#E7B21C" officialColor="#E7B21C" />
-		<tile name="Defender's Forge" tileImage="463" color="#9BD6F0" officialColor="#9BD6F0" />
-		<tile name="War Table" tileImage="464" color="#E9B780" officialColor="#E9B780" />
-		<tile name="War Table Banner" tileImage="465" color="#3354C3" officialColor="#3354C3" />
-		<tile name="Elder Cystal Stand" tileImage="466" color="#CD9949" officialColor="#CD9949" />
-		<tile name="Chests (Group 2)" tileImage="467" color="#E9CF5E" officialColor="#E9CF5E" />
-		<tile name="Trapped Chests (Group 2)" tileImage="468" color="#AE815C" officialColor="#AE815C" />
-		<tile name="Tables (Group 2)" tileImage="469" color="#BF8E6F" officialColor="#BF8E6F" />
-		<tile name="Mannequins" tileImage="470" color="#7B5B44" officialColor="#7B5B44" />
-		<tile name="Weapon Rack" tileImage="471" color="#6F513A" officialColor="#6F513A" />
-		<tile name="Iron Brick" tileImage="472" color="#8D796F" officialColor="#8D796F" />
-		<tile name="Lead Brick" tileImage="473" color="#42505E" officialColor="#42505E" />
-		<tile name="Lesion Block" tileImage="474" color="#755E60" officialColor="#755E60" />
-		<tile name="Hat Rack" tileImage="475" color="#6B4F3B" officialColor="#6B4F3B" />
-		<tile name="Golf Cup" tileImage="476" color="#85909A" officialColor="#85909A" />
-		<tile name="Mowed Grass Block" tileImage="477" color="#607044" officialColor="#607044" />
-		<tile name="Crimstone Brick" tileImage="478" color="#A55557" officialColor="#A55557" />
-		<tile name="Smooth Sandstone Block" tileImage="479" color="#BC7347" officialColor="#BC7347" />
-		<tile name="Blood Moon Monolith" tileImage="480" color="#827C7F" officialColor="#827C7F" />
-		<tile name="Cracked Blue Brick" tileImage="481" color="#383E50" officialColor="#383E50" />
-		<tile name="Cracked Green Brick" tileImage="482" color="#3E4D47" officialColor="#3E4D47" />
-		<tile name="Cracked Pink Brick" tileImage="483" color="#7A405F" officialColor="#7A405F" />
-		<tile name="Rolling Cactus" tileImage="484" color="#737E3D" officialColor="#737E3D" />
-		<tile name="Antlion Larva" tileImage="485" color="#A17956" officialColor="#A17956" />
-		<tile name="Drum Set" tileImage="486" color="#7A775C" officialColor="#7A775C" />
-		<tile name="Picnic Tables" tileImage="487" color="#8D5A57" officialColor="#8D5A57" />
-		<tile name="Fallen Log" tileImage="488" color="#72654F" officialColor="#72654F" />
-		<tile name="Pin Wheel" tileImage="489" color="#545A83" officialColor="#545A83" />
-		<tile name="Weather Vane" tileImage="490" color="#808789" officialColor="#808789" />
-		<tile name="Void Vault" tileImage="491" color="#8149B1" officialColor="#8149B1" />
-		<tile name="Hallowed Mowed Grass Block" tileImage="492" color="#686C63" officialColor="#686C63" />
-		<tile name="Pin Flags" tileImage="493" color="#8855A1" officialColor="#8855A1" />
-		<tile name="Golf Tee" tileImage="494" color="#A5A4B6" officialColor="#A5A4B6" />
-		<tile name="Shell Pile Block" tileImage="495" color="#AF976E" officialColor="#AF976E" />
-		<tile name="Anti-Portal Block" tileImage="496" color="#655A54" officialColor="#655A54" />
-		<tile name="Toilets" tileImage="497" color="#356D40" officialColor="#356D40" />
-		<tile name="Spider Nest Block" tileImage="498" color="#8E614D" officialColor="#8E614D" />
-		<tile name="Decay Chamber" tileImage="499" color="#8F9475" officialColor="#8F9475" />
-		<tile name="Solar Brick" tileImage="500" color="#7B463E" officialColor="#7B463E" />
-		<tile name="Vortex Brick" tileImage="501" color="#6B6772" officialColor="#6B6772" />
-		<tile name="Nebula Brick" tileImage="502" color="#7995AB" officialColor="#7995AB" />
-		<tile name="Stardust Brick" tileImage="503" color="#BC8C53" officialColor="#BC8C53" />
-		<tile name="Mystic Snake Rope" tileImage="504" color="#5C4B76" officialColor="#5C4B76" />
-		<tile name="Gold Fish Bowl" tileImage="505" color="#73898C" officialColor="#73898C" />
-		<tile name="Bast Statue" tileImage="506" color="#291C13" officialColor="#291C13" />
-		<tile name="Gold Starry Block" tileImage="507" color="#66503D" officialColor="#66503D" />
-		<tile name="Blue Starry Block" tileImage="508" color="#1F3862" officialColor="#1F3862" />
-		<tile name="Void Monolith" tileImage="509" color="#36363A" officialColor="#36363A" />
-		<tile name="Arrow Sign" tileImage="510" color="#73533C" officialColor="#73533C" />
-		<tile name="Painted Arrow Sign" tileImage="511" color="#875E63" officialColor="#875E63" />
-		<tile name="Green Moss Brick" tileImage="512" color="#537069" officialColor="#537069" />
-		<tile name="Brown Moss Brick" tileImage="513" color="#6C6E57" officialColor="#6C6E57" />
-		<tile name="Red Moss Brick" tileImage="514" color="#7E7063" officialColor="#7E7063" />
-		<tile name="Blue Moss Brick" tileImage="515" color="#4C6470" officialColor="#4C6470" />
-		<tile name="Purple Moss Brick" tileImage="516" color="#6A5278" officialColor="#6A5278" />
-		<tile name="Lava Moss Brick" tileImage="517" color="#A1704F" officialColor="#A1704F" />
-		<tile name="Lily Pads" tileImage="518" color="#6C5F84" officialColor="#6C5F84" />
-		<tile name="Cattails" tileImage="519" color="#7F7F99" officialColor="#7F7F99" />
-		<tile name="Plate" tileImage="520" color="#87929C" officialColor="#87929C" />
-		<tile name="Black Dragonfly Jar" tileImage="521" color="#496A6E" officialColor="#496A6E" />
-		<tile name="Blue Dragonfly Jar" tileImage="522" color="#49727D" officialColor="#49727D" />
-		<tile name="Green Dragonfly Jar" tileImage="523" color="#477874" officialColor="#477874" />
-		<tile name="Orange Dragonfly Jar" tileImage="524" color="#5E7167" officialColor="#5E7167" />
-		<tile name="Red Dragonfly Jar" tileImage="525" color="#576870" officialColor="#576870" />
-		<tile name="Yellow Dragonfly Jar" tileImage="526" color="#516D5F" officialColor="#516D5F" />
-		<tile name="Gold Dragonfly Jar" tileImage="527" color="#627C5A" officialColor="#627C5A" />
-		<tile name="Mushroom Vines" tileImage="528" color="#827E5D" officialColor="#827E5D" />
-		<tile name="Sea Oats" tileImage="529" color="#675874" officialColor="#675874" />
-		<tile name="Oasis Plants" tileImage="530" color="#5B546C" officialColor="#5B546C" />
-		<tile name="Boulder Statue" tileImage="531" color="#6B6B6B" officialColor="#6B6B6B" />
-		<tile name="Maggot Cage" tileImage="532" color="#59756E" officialColor="#59756E" />
-		<tile name="Rat Cage" tileImage="533" color="#697476" officialColor="#697476" />
-		<tile name="Krypton Moss Block" tileImage="534" color="#81A05F" officialColor="#81A05F" />
-		<tile name="Krypton Moss Brick" tileImage="535" color="#68904E" officialColor="#68904E" />
-		<tile name="Xenon Moss Block" tileImage="536" color="#589498" officialColor="#589498" />
-		<tile name="Xenon Moss Brick" tileImage="537" color="#41838D" officialColor="#41838D" />
-		<tile name="Ladybug Cage" tileImage="538" color="#555F60" officialColor="#555F60" />
-		<tile name="Argon Moss Block" tileImage="539" color="#9A6387" officialColor="#9A6387" />
-		<tile name="Argon Moss Brick" tileImage="540" color="#8E4B7C" officialColor="#8E4B7C" />
-		<tile name="Echo Block" tileImage="541" color="#326BC5" officialColor="#326BC5" />
-		<tile name="Owl Cage" tileImage="542" color="#6A7867" officialColor="#6A7867" />
-		<tile name="Pupfish Bowl" tileImage="543" color="#509DB7" officialColor="#509DB7" />
-		<tile name="Gold Ladybug Cage" tileImage="544" color="#657D60" officialColor="#657D60" />
-		<tile name="Lawn Flamingo" tileImage="545" color="#AE4C67" officialColor="#AE4C67" />
-		<tile name="Grate Block" tileImage="546" color="#87695E" officialColor="#87695E" />
-		<tile name="Potted Trees" tileImage="547" color="#505D21" officialColor="#505D21" />
-		<tile name="Potted Trees (Group 2)" tileImage="548" color="#866036" officialColor="#866036" />
-		<tile name="Seaweed" tileImage="549" color="#385806" officialColor="#385806" />
-		<tile name="Turtle Cage" tileImage="550" color="#476B65" officialColor="#476B65" />
-		<tile name="Jungle Turtle Cage" tileImage="551" color="#42735F" officialColor="#42735F" />
-		<tile name="Sandcastle Bucket" tileImage="552" color="#888042" officialColor="#888042" />
-		<tile name="Grebe Cage" tileImage="553" color="#616B64" officialColor="#616B64" />
-		<tile name="Seagull Cage" tileImage="554" color="#6F817B" officialColor="#6F817B" />
-		<tile name="Water Strider Cage" tileImage="555" color="#497B90" officialColor="#497B90" />
-		<tile name="Gold Water Strider Cage" tileImage="556" color="#6A886F" officialColor="#6A886F" />
-		<tile name="Grate Block closed" tileImage="557" color="#624840" officialColor="#624840" />
-		<tile name="Seahorse Cage" tileImage="558" color="#657F89" officialColor="#657F89" />
-		<tile name="Gold Seahorse Cage" tileImage="559" color="#71927E" officialColor="#71927E" />
-		<tile name="Golf Trophies" tileImage="560" color="#907F3B" officialColor="#907F3B" />
-		<tile name="Marble Column" tileImage="561" color="#6E7482" officialColor="#6E7482" />
-		<tile name="Bamboo Block" tileImage="562" color="#737A2D" officialColor="#737A2D" />
-		<tile name="Large Bamboo Block" tileImage="563" color="#737A2D" officialColor="#737A2D" />
-		<tile name="Plasma Lamp" tileImage="564" color="#575C70" officialColor="#575C70" />
-		<tile name="Fog Machine" tileImage="565" color="#628195" officialColor="#628195" />
-		<tile name="Amber Stone Block" tileImage="566" color="#A88A64" officialColor="#A88A64" />
-		<tile name="Garden Gnome" tileImage="567" color="#938381" officialColor="#938381" />
-		<tile name="Pink Fairy Jar" tileImage="568" color="#7E88A0" officialColor="#7E88A0" />
-		<tile name="Green Fairy Jar" tileImage="569" color="#7798A4" officialColor="#7798A4" />
-		<tile name="Blue Fairy Jar" tileImage="570" color="#7594A7" officialColor="#7594A7" />
-		<tile name="Bamboo" tileImage="571" color="#638017" officialColor="#638017" />
-		<tile name="Souls in a Bottle" tileImage="572" color="#827995" officialColor="#827995" />
-		<tile name="Tattered Wood Sign" tileImage="573" color="#5E4736" officialColor="#5E4736" />
-		<tile name="Boreal Beam" tileImage="574" color="#44372F" officialColor="#44372F" />
-		<tile name="Rich Mahogany Beam" tileImage="575" color="#60393C" officialColor="#60393C" />
-		<tile name="Granite Column" tileImage="576" color="#242659" officialColor="#242659" />
-		<tile name="Sandstone Column" tileImage="577" color="#885635" officialColor="#885635" />
-		<tile name="Mushroom Beam" tileImage="578" color="#575340" officialColor="#575340" />
-		<tile name="Rock Golem Head" tileImage="579" color="#557D64" officialColor="#557D64" />
-		<tile name="Hell Butterfly Jar" tileImage="580" color="#6E5D5D" officialColor="#6E5D5D" />
-		<tile name="Lavafly in a Bottle" tileImage="581" color="#747179" officialColor="#747179" />
-		<tile name="Magma Snail Cage" tileImage="582" color="#6A6769" officialColor="#6A6769" />
-		<tile name="Topaz Tree" tileImage="583" color="#717171" officialColor="#717171" />
-		<tile name="Amethyst Tree" tileImage="584" color="#717171" officialColor="#717171" />
-		<tile name="Sapphire Tree" tileImage="585" color="#717171" officialColor="#717171" />
-		<tile name="Emerald Tree" tileImage="586" color="#717171" officialColor="#717171" />
-		<tile name="Ruby Tree" tileImage="587" color="#717171" officialColor="#717171" />
-		<tile name="Diamond Tree" tileImage="588" color="#717171" officialColor="#717171" />
-		<tile name="Amber Tree" tileImage="589" color="#717171" officialColor="#717171" />
-		<tile name="Gem Saplings" tileImage="590" color="#8E714F" officialColor="#8E714F" />
-		<tile name="Hanging Pots" tileImage="591" color="#915438" officialColor="#915438" />
-		<tile name="Hanging Brazier" tileImage="592" color="#A57345" officialColor="#A57345" />
-		<tile name="Mini Volcano" tileImage="593" color="#684C43" officialColor="#684C43" />
-		<tile name="Large Volcano" tileImage="594" color="#745540" officialColor="#745540" />
-		<tile name="Sakura Sapling" tileImage="595" color="#935E68" officialColor="#935E68" />
-		<tile name="Vanity Tree Sakura" tileImage="596" color="#6E5B4D" officialColor="#6E5B4D" />
-		<tile name="Pylons" tileImage="597" color="#787F4B" officialColor="#787F4B" marker="Pylon" />
-		<tile name="Lava Serpent Bowl" tileImage="598" color="#92726F" officialColor="#92726F" />
-		<tile name="Amethyst Bunny Cage" tileImage="599" color="#7886A1" officialColor="#7886A1" />
-		<tile name="Topaz Bunny Cage" tileImage="600" color="#7B8E85" officialColor="#7B8E85" />
-		<tile name="Sapphire Bunny Cage" tileImage="601" color="#638B9C" officialColor="#638B9C" />
-		<tile name="Emerald Bunny Cage" tileImage="602" color="#628F90" officialColor="#628F90" />
-		<tile name="Ruby Bunny Cage" tileImage="603" color="#7B838A" officialColor="#7B838A" />
-		<tile name="Diamond Bunny Cage" tileImage="604" color="#73909F" officialColor="#73909F" />
-		<tile name="Amber Bunny Cage" tileImage="605" color="#7A8B84" officialColor="#7A8B84" />
-		<tile name="Amethyst Squirrel Cage" tileImage="606" color="#7F8CA5" officialColor="#7F8CA5" />
-		<tile name="Topaz Squirrel Cage" tileImage="607" color="#839587" officialColor="#839587" />
-		<tile name="Sapphire Squirrel Cage" tileImage="608" color="#6B93A5" officialColor="#6B93A5" />
-		<tile name="Emerald Squirrel Cage" tileImage="609" color="#6D9990" officialColor="#6D9990" />
-		<tile name="Ruby Squirrel Cage" tileImage="610" color="#84888C" officialColor="#84888C" />
-		<tile name="Diamond Squirrel Cage" tileImage="611" color="#73939E" officialColor="#73939E" />
-		<tile name="Amber Squirrel Cage" tileImage="612" color="#838C82" officialColor="#838C82" />
-		<tile name="Potted Lava Plants" tileImage="613" color="#885D34" officialColor="#885D34" />
-		<tile name="Potted Ember Tendrils" tileImage="614" color="#724D31" officialColor="#724D31" />
-		<tile name="Yellow Willow Sapling" tileImage="615" color="#966C4A" officialColor="#966C4A" />
-		<tile name="Vanity Tree Yellow Willow" tileImage="616" color="#854F4D" officialColor="#854F4D" />
-		<tile name="Relic Base" tileImage="617" color="#7E6C2C" officialColor="#7E6C2C" />
-		<tile name="Stone Accent Slab" tileImage="618" color="#828282" officialColor="#828282" />
-		<tile name="Truffle Worm Cage" tileImage="619" color="#557381" officialColor="#557381" />
-		<tile name="Prismatic Lacewing Jar" tileImage="620" color="#485563" officialColor="#485563" />
-		<tile name="Slice of Cake" tileImage="621" color="#8E6A67" officialColor="#8E6A67" />
-		<tile name="Teapot" tileImage="622" color="#918D6A" officialColor="#918D6A" />
-		<tile name="Potted Crystal Plants" tileImage="623" color="#B2919E" officialColor="#B2919E" />
-		<tile name="Abigail's Flower" tileImage="624" color="#BC5543" officialColor="#BC5543" />
-		<tile name="Neon Moss Block" tileImage="625" color="#906094" officialColor="#906094" />
-		<tile name="Neon Moss Brick" tileImage="626" color="#86598D" officialColor="#86598D" />
-		<tile name="Helium Moss Block" tileImage="627" color="#969696" officialColor="#969696" />
-		<tile name="Helium Moss Brick" tileImage="628" color="#858585" officialColor="#858585" />
-		<tile name="Stinkbug Cage" tileImage="629" color="#4C6C60" officialColor="#4C6C60" />
-		<tile name="Stinkbug Blocker" tileImage="630" color="#555E36" officialColor="#555E36" />
-		<tile name="Ghostly Stinkbug Blocker" tileImage="631" color="#449DB6" officialColor="#449DB6" />
-		<tile name="Scarlet Macaw Cage" tileImage="632" color="#6D7B71" officialColor="#6D7B71" />
-		<tile name="Ash Grass Block" tileImage="633" color="#66474A" officialColor="#66474A" />
-		<tile name="Ash Tree" tileImage="634" color="#7D5453" officialColor="#7D5453" />
-		<tile name="Ash Wood" tileImage="635" color="#5F525C" officialColor="#5F525C" />
-		<tile name="Corrupt Vines" tileImage="636" color="#746CA3" officialColor="#746CA3" />
-		<tile name="Ash Short Plants" tileImage="637" color="#884338" officialColor="#884338" />
-		<tile name="Ash Vines" tileImage="638" color="#844A3C" officialColor="#844A3C" />
-		<tile name="Mana Crystal" tileImage="639" color="#5357A1" officialColor="#5357A1" />
-		<tile name="Blue Macaw Cage" tileImage="640" color="#678478" officialColor="#678478" />
-		<tile name="Reef Block" tileImage="641" color="#CD7987" officialColor="#CD7987" />
-		<tile name="Chlorophyte Extractinator" tileImage="642" color="#6E8B81" officialColor="#6E8B81" />
-		<tile name="Toucan Cage" tileImage="643" color="#767A6E" officialColor="#767A6E" />
-		<tile name="Yellow Cockatiel Cage" tileImage="644" color="#757D67" officialColor="#757D67" />
-		<tile name="Gray Cockatiel Cage" tileImage="645" color="#6A7D6E" officialColor="#6A7D6E" />
-		<tile name="Shadow Candle" tileImage="646" color="#54544D" officialColor="#54544D" />
-		<tile name="Large Rubble (3x2)" tileImage="647" color="#828268" officialColor="#828268" />
-		<tile name="Large Rubble (3x2) (Group 2)" tileImage="648" color="#5F7A40" officialColor="#5F7A40" />
-		<tile name="Medium Rubble (2x1)" tileImage="649" color="#5C5C5C" officialColor="#5C5C5C" />
-		<tile name="Small Rubble (1x1)" tileImage="650" color="#646464" officialColor="#646464" />
-		<tile name="Large Rubble (3x2) (Group 3)" tileImage="651" color="#578807" officialColor="#578807" />
-		<tile name="Medium Rubble (2x2)" tileImage="652" color="#4A810A" officialColor="#4A810A" />
-		<tile name="Pots (Rubblemaker)" tileImage="653" color="#533830" officialColor="#533830" />
-		<tile name="TNT Barrel" tileImage="654" color="#8F6768" officialColor="#8F6768" />
-		<tile name="Plantera Thorns" tileImage="655" color="#A85386" officialColor="#A85386" />
-		<tile name="Glow Tulip" tileImage="656" color="#3995B3" officialColor="#3995B3" />
-		<tile name="Echo Chamber" tileImage="657" color="#3D3F4B" officialColor="#3D3F4B" />
-		<tile name="Aether Monolith" tileImage="658" color="#AB8DCE" officialColor="#AB8DCE" />
-		<tile name="Aetherium Block" tileImage="659" color="#C7C9CB" officialColor="#C7C9CB" />
-		<tile name="Faeling in a Bottle" tileImage="660" color="#783232" officialColor="#783232" />
-		<tile name="Corrupt Jungle Grass Block" tileImage="661" color="#42546D" officialColor="#42546D" />
-		<tile name="Crimson Jungle Grass Block" tileImage="662" color="#54643F" officialColor="#54643F" />
-		<tile name="Enchanted Moondial" tileImage="663" color="#6B4463" officialColor="#6B4463" />
-		<tile name="Bouncy Boulder" tileImage="664" color="#497811" officialColor="#497811" />
-		<tile name="Life Crystal Boulder" tileImage="665" color="#C68658" officialColor="#C68658" />
-		<tile name="Poo" tileImage="666" color="#BF8E6F" officialColor="#BF8E6F" />
-		<tile name="Aetherium Brick" tileImage="667" color="#BF8E6F" officialColor="#BF8E6F" />
-		<tile name="The Dirtiest Block" tileImage="668" color="#BF8E6F" officialColor="#BF8E6F" />
-		<tile name="Lunar Rust Brick" tileImage="669" color="#7F5C45" officialColor="#7F5C45" />
-		<tile name="Dark Celestial Brick" tileImage="670" color="#FF1D88" officialColor="#FF1D88" />
-		<tile name="Astra Brick" tileImage="671" color="#D3D3D3" officialColor="#D3D3D3" />
-		<tile name="Cosmic Ember Brick" tileImage="672" color="#3C14A0" officialColor="#3C14A0" />
-		<tile name="Cryocore Brick" tileImage="673" color="#4EC1E3" officialColor="#4EC1E3" />
-		<tile name="Mercury Brick" tileImage="674" color="#FAF9FC" officialColor="#FAF9FC" />
-		<tile name="Star Royale Brick" tileImage="675" color="#F05A5A" officialColor="#F05A5A" />
-		<tile name="Heavenforge Brick" tileImage="676" color="#62E65C" officialColor="#62E65C" />
-		<tile name="Ancient Blue Brick" tileImage="677" color="#5FC5EE" officialColor="#5FC5EE" />
-		<tile name="Ancient Green Brick" tileImage="678" color="#F1DD64" officialColor="#F1DD64" />
-		<tile name="Ancient Pink Brick" tileImage="679" color="#D55CED" officialColor="#D55CED" />
-		<tile name="Ancient Gold Brick" tileImage="680" color="#E0DBEC" officialColor="#E0DBEC" />
-		<tile name="Ancient Silver Brick" tileImage="681" color="#FDE3D7" officialColor="#FDE3D7" />
-		<tile name="Ancient Copper Brick" tileImage="682" color="#A59F99" officialColor="#A59F99" />
-		<tile name="Ancient Obsidian Brick" tileImage="683" color="#BF8E6F" officialColor="#BF8E6F" />
-		<tile name="Ancient Hellstone Brick" tileImage="684" color="#CAAEA5" officialColor="#CAAEA5" />
-		<tile name="Ancient Cobalt Brick" tileImage="685" color="#A0BB8E" officialColor="#A0BB8E" />
-		<tile name="Ancient Mythril Brick" tileImage="686" color="#FE9E23" officialColor="#FE9E23" />
-		<tile name="Lava Moss Brick" tileImage="687" color="#22DD97" officialColor="#22DD97" />
-		<tile name="Argon Moss Brick" tileImage="688" color="#F9AAEC" officialColor="#F9AAEC" />
-		<tile name="Krypton Moss Brick" tileImage="689" color="#23C8FE" officialColor="#23C8FE" />
-		<tile name="Xenon Moss Brick" tileImage="690" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Neon Moss Brick" tileImage="691" color="#3D3D3D" officialColor="#3D3D3D" />
-		<tile name="Helium Moss Brick" tileImage="692" color="#050505" officialColor="#050505" />
-		<tile name="Mitey-Titey" tileImage="693" color="#050505" officialColor="#050505" />
-		<tile name="Stalactite 1x2 Echo" tileImage="694" color="#32323C" officialColor="#32323C" />
-		<tile name="Replica Demon Altar" tileImage="695" color="#BF8E6F" officialColor="#BF8E6F" />
-		<tile name="Replica Shadow Orb" tileImage="696" color="#BB444A" officialColor="#BB444A" />
-		<tile name="Decorative Cobweb" tileImage="697" color="#318672" officialColor="#318672" />
-		<tile name="Item Flask" tileImage="698" color="#7E8631" officialColor="#7E8631" />
-		<tile name="Alchemy Flask" tileImage="699" color="#863B31" officialColor="#863B31" />
-		<tile name="Abigails Flower Replica" tileImage="700" color="#2B568C" officialColor="#2B568C" />
-		<tile name="Glow Tulip Replica" tileImage="701" color="#793186" officialColor="#793186" />
-		<tile name="Life Fruit Replica" tileImage="702" color="#FE7902" officialColor="#FE7902" />
-		<tile name="Jungle Plants Echo" tileImage="703" color="#1AC454" officialColor="#1AC454" />
-		<tile name="Fallen Log Echo" tileImage="704" color="#30D0EA" officialColor="#30D0EA" />
-		<tile name="Oasis Plants Echo" tileImage="705" color="#87C41A" officialColor="#87C41A" />
-		<tile name="Terragrim Shrine Echo" tileImage="706" color="#1CD86D" officialColor="#1CD86D" />
-		<tile name="Books Echo" tileImage="707" color="#6BB600" officialColor="#6BB600" />
-		<tile name="Shimmerfall Block" tileImage="708" color="#4BB8E6" officialColor="#4BB8E6" />
-		<tile name="Magic Shimmer Dropper" tileImage="709" color="#D05050" officialColor="#D05050" />
-		<tile name="Pufferfish Cage" tileImage="710" color="#8D89DF" officialColor="#8D89DF" />
-		<tile name="Rainbow Boulder" tileImage="711" color="#B6AF82" officialColor="#B6AF82" />
-		<tile name="Poo Boulder" tileImage="712" color="#E0DBEC" officialColor="#E0DBEC" />
-		<tile name="Lava Boulder" tileImage="713" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Spider Boulder" tileImage="714" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Ghoulder" tileImage="715" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Friendly Boulder" tileImage="716" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Lava Cloud" tileImage="717" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Star Cloud" tileImage="718" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Rainbow Cloud" tileImage="719" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="CRT Monolith" tileImage="720" color="#B6AF82" officialColor="#B6AF82" />
-		<tile name="Retro Monolith" tileImage="721" color="#639608" officialColor="#639608" />
-		<tile name="Fallen Star Block" tileImage="722" color="#8B9A40" officialColor="#8B9A40" />
-		<tile name="Kite Anchor" tileImage="723" color="#2281A8" officialColor="#2281A8" />
-		<tile name="Critter Anchor" tileImage="724" color="#B45252" officialColor="#B45252" />
-		<tile name="Film Projector" tileImage="725" color="#716CCD" officialColor="#716CCD" />
-		<tile name="Cannonball" tileImage="726" color="#6BB600" officialColor="#6BB600" />
-		<tile name="Dull Red Team Block" tileImage="727" color="#179AD1" officialColor="#179AD1" />
-		<tile name="Dull Green Team Block" tileImage="728" color="#EE615E" officialColor="#EE615E" />
-		<tile name="Dull Blue Team Block" tileImage="729" color="#716CCD" officialColor="#716CCD" />
-		<tile name="Dull Yellow Team Block" tileImage="730" color="#909490" officialColor="#909490" />
-		<tile name="Dull Pink Team Block" tileImage="731" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Dull White Team Block" tileImage="732" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Radio Thing" tileImage="733" color="#72FE02" officialColor="#72FE02" />
-		<tile name="Feywood" tileImage="734" color="#72FE02" officialColor="#72FE02" />
-		<tile name="Hallowed Brick" tileImage="735" color="#00C5D0" officialColor="#00C5D0" />
-		<tile name="Easter Block" tileImage="736" color="#00C5D0" officialColor="#00C5D0" />
-		<tile name="Gothic Brick" tileImage="737" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Flinx Fur Block" tileImage="738" color="#D0007E" officialColor="#D0007E" />
-		<tile name="Jellyfish Block" tileImage="739" color="#D0007E" officialColor="#D0007E" />
-		<tile name="Toybreaker Brick" tileImage="740" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Pine Wood" tileImage="741" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Harpy Block" tileImage="742" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Moonplate Block" tileImage="743" color="#FF7E91" officialColor="#FF7E91" />
-		<tile name="Librarian Block" tileImage="744" color="#3C3C3C" officialColor="#3C3C3C" />
-		<tile name="Spike Block" tileImage="745" color="#786E64" officialColor="#786E64" />
-		<tile name="Office Block" tileImage="746" color="#786E64" officialColor="#786E64" />
-		<tile name="Forbidden Block" tileImage="747" color="#FA6432" officialColor="#FA6432" />
-		<tile name="Aquarium Block" tileImage="748" color="#365314" officialColor="#365314" />
-		<tile name="Boulder Block" tileImage="749" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Sharp Spike Block" tileImage="750" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Sleeping Digtoise" tileImage="751" color="#BAA854" officialColor="#BAA854" />
-		<tile name="Chillet Egg" tileImage="752" color="#7AD9E8" officialColor="#7AD9E8" />
-		<tile name="Giant Tiki" tileImage="753" color="#894C50" officialColor="#894C50" />
+		<!-- Generated tiles -->
+		<tile name="Logic Gate Lamp" tileImage="419" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Logic Gate" tileImage="420" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Conveyor Belt Left" tileImage="421" color="#96A9B7" officialColor="#96A9B7" />
+		<tile name="Conveyor Belt Right" tileImage="422" color="#96A9B7" officialColor="#96A9B7" />
+		<tile name="Logic Sensor" tileImage="423" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Wire Pipe" tileImage="424" color="#96A9B7" officialColor="#96A9B7" />
+		<tile name="Announcement Box" tileImage="425" color="#85808A" officialColor="#85808A" />
+		<tile name="Team Block Red" tileImage="426" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Team Block Red Platform" tileImage="427" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Weighted Pressure Plate" tileImage="428" color="#96A9B7" officialColor="#96A9B7" />
+		<tile name="Wire Bulb" tileImage="429" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Team Block Green" tileImage="430" color="#65B864" officialColor="#65B864" />
+		<tile name="Team Block Blue" tileImage="431" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Team Block Yellow" tileImage="432" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Team Block Pink" tileImage="433" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Team Block White" tileImage="434" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Team Block Green Platform" tileImage="435" color="#65B864" officialColor="#65B864" />
+		<tile name="Team Block Blue Platform" tileImage="436" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Team Block Yellow Platform" tileImage="437" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Team Block Pink Platform" tileImage="438" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Team Block White Platform" tileImage="439" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Gem Locks" tileImage="440" color="#85808A" officialColor="#85808A" />
+		<tile name="Fake Containers" tileImage="441" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Projectile Pressure Pad" tileImage="442" color="#85808A" officialColor="#85808A" />
+		<tile name="Geyser Trap" tileImage="443" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Bee Hive" tileImage="444" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Pixel Box" tileImage="445" color="#85808A" officialColor="#85808A" />
+		<tile name="Silly Balloon Pink" tileImage="446" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Silly Balloon Purple" tileImage="447" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Silly Balloon Green" tileImage="448" color="#65B864" officialColor="#65B864" />
+		<tile name="Silly Streamer Blue" tileImage="449" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Silly Streamer Green" tileImage="450" color="#65B864" officialColor="#65B864" />
+		<tile name="Silly Streamer Pink" tileImage="451" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Silly Balloon Machine" tileImage="452" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Silly Balloon Tile" tileImage="453" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Pigronata" tileImage="454" color="#85808A" officialColor="#85808A" />
+		<tile name="Party Monolith" tileImage="455" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Party Bundle Of Balloon Tile" tileImage="456" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Party Present" tileImage="457" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Sand Fall Block" tileImage="458" color="#D9B774" officialColor="#D9B774" />
+		<tile name="Snow Fall Block" tileImage="459" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Snow Cloud" tileImage="460" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Sand Drip" tileImage="461" color="#D9B774" officialColor="#D9B774" />
+		<tile name="Djinn Lamp" tileImage="462" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Defenders Forge" tileImage="463" color="#85808A" officialColor="#85808A" />
+		<tile name="War Table" tileImage="464" color="#A4724F" officialColor="#A4724F" />
+		<tile name="War Table Banner" tileImage="465" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Elder Crystal Stand" tileImage="466" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Containers 2" tileImage="467" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Fake Containers 2" tileImage="468" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Tables 2" tileImage="469" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Display Doll" tileImage="470" color="#85808A" officialColor="#85808A" />
+		<tile name="Weapons Rack 2" tileImage="471" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Iron Brick" tileImage="472" color="#96A9B7" officialColor="#96A9B7" />
+		<tile name="Lead Brick" tileImage="473" color="#554F69" officialColor="#554F69" />
+		<tile name="Lesion Block" tileImage="474" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Hat Rack" tileImage="475" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Golf Hole" tileImage="476" color="#85808A" officialColor="#85808A" />
+		<tile name="Golf Grass" tileImage="477" color="#65B864" officialColor="#65B864" />
+		<tile name="Crimstone Brick" tileImage="478" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Smooth Sandstone" tileImage="479" color="#D9B774" officialColor="#D9B774" />
+		<tile name="Blood Moon Monolith" tileImage="480" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Cracked Blue Dungeon Brick" tileImage="481" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Cracked Green Dungeon Brick" tileImage="482" color="#65B864" officialColor="#65B864" />
+		<tile name="Cracked Pink Dungeon Brick" tileImage="483" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Rolling Cactus" tileImage="484" color="#65B864" officialColor="#65B864" />
+		<tile name="Antlion Larva" tileImage="485" color="#85808A" officialColor="#85808A" />
+		<tile name="Drum Set" tileImage="486" color="#85808A" officialColor="#85808A" />
+		<tile name="Picnic Table" tileImage="487" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Fallen Log" tileImage="488" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Pin Wheel" tileImage="489" color="#85808A" officialColor="#85808A" />
+		<tile name="Weather Vane" tileImage="490" color="#85808A" officialColor="#85808A" />
+		<tile name="Void Vault" tileImage="491" color="#554F69" officialColor="#554F69" />
+		<tile name="Golf Grass Hallowed" tileImage="492" color="#65B864" officialColor="#65B864" />
+		<tile name="Golf Cup Flag" tileImage="493" color="#85808A" officialColor="#85808A" />
+		<tile name="Golf Tee" tileImage="494" color="#85808A" officialColor="#85808A" />
+		<tile name="Shell Pile" tileImage="495" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Anti Portal Block" tileImage="496" color="#85808A" officialColor="#85808A" />
+		<tile name="Toilets" tileImage="497" color="#85808A" officialColor="#85808A" />
+		<tile name="Spider" tileImage="498" color="#554F69" officialColor="#554F69" />
+		<tile name="Lesion Station" tileImage="499" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Solar Brick" tileImage="500" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Vortex Brick" tileImage="501" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Nebula Brick" tileImage="502" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Stardust Brick" tileImage="503" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Mystic Snake Rope" tileImage="504" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Gold Goldfish Bowl" tileImage="505" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Cat Bast" tileImage="506" color="#85808A" officialColor="#85808A" />
+		<tile name="Gold Starry Glass Block" tileImage="507" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Blue Starry Glass Block" tileImage="508" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Void Monolith" tileImage="509" color="#554F69" officialColor="#554F69" />
+		<tile name="Arrow Sign" tileImage="510" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Painted Arrow Sign" tileImage="511" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Green Moss Brick" tileImage="512" color="#65B864" officialColor="#65B864" />
+		<tile name="Brown Moss Brick" tileImage="513" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Red Moss Brick" tileImage="514" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Blue Moss Brick" tileImage="515" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Purple Moss Brick" tileImage="516" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Lava Moss Brick" tileImage="517" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Lily Pad" tileImage="518" color="#65B864" officialColor="#65B864" />
+		<tile name="Cattail" tileImage="519" color="#D9B774" officialColor="#D9B774" />
+		<tile name="Food Platter" tileImage="520" color="#85808A" officialColor="#85808A" />
+		<tile name="Black Dragonfly Jar" tileImage="521" color="#64C7D4" officialColor="#64C7D4" />
+		<tile name="Blue Dragonfly Jar" tileImage="522" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Green Dragonfly Jar" tileImage="523" color="#65B864" officialColor="#65B864" />
+		<tile name="Orange Dragonfly Jar" tileImage="524" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Red Dragonfly Jar" tileImage="525" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Yellow Dragonfly Jar" tileImage="526" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Gold Dragonfly Jar" tileImage="527" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Mushroom Vines" tileImage="528" color="#65B864" officialColor="#65B864" />
+		<tile name="Sea Oats" tileImage="529" color="#D9B774" officialColor="#D9B774" />
+		<tile name="Oasis Plants" tileImage="530" color="#65B864" officialColor="#65B864" />
+		<tile name="Boulder Statue" tileImage="531" color="#85808A" officialColor="#85808A" />
+		<tile name="Maggot Cage" tileImage="532" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Rat Cage" tileImage="533" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Krypton Moss" tileImage="534" color="#65B864" officialColor="#65B864" />
+		<tile name="Krypton Moss Brick" tileImage="535" color="#65B864" officialColor="#65B864" />
+		<tile name="Xenon Moss" tileImage="536" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Xenon Moss Brick" tileImage="537" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Ladybug Cage" tileImage="538" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Argon Moss" tileImage="539" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Argon Moss Brick" tileImage="540" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Echo Block" tileImage="541" color="#85808A" officialColor="#85808A" />
+		<tile name="Owl Cage" tileImage="542" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Pupfish Bowl" tileImage="543" color="#64C7D4" officialColor="#64C7D4" />
+		<tile name="Gold Ladybug Cage" tileImage="544" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Lawn Flamingo" tileImage="545" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Grate" tileImage="546" color="#96A9B7" officialColor="#96A9B7" />
+		<tile name="Potted Plants 1" tileImage="547" color="#65B864" officialColor="#65B864" />
+		<tile name="Potted Plants 2" tileImage="548" color="#65B864" officialColor="#65B864" />
+		<tile name="Seaweed" tileImage="549" color="#65B864" officialColor="#65B864" />
+		<tile name="Turtle Cage" tileImage="550" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Turtle Jungle Cage" tileImage="551" color="#65B864" officialColor="#65B864" />
+		<tile name="Sandcastles" tileImage="552" color="#D9B774" officialColor="#D9B774" />
+		<tile name="Grebe Cage" tileImage="553" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Seagull Cage" tileImage="554" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Water Strider Cage" tileImage="555" color="#64C7D4" officialColor="#64C7D4" />
+		<tile name="Gold Water Strider Cage" tileImage="556" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Grate Closed" tileImage="557" color="#96A9B7" officialColor="#96A9B7" />
+		<tile name="Seahorse Cage" tileImage="558" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Gold Seahorse Cage" tileImage="559" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Golf Trophies" tileImage="560" color="#85808A" officialColor="#85808A" />
+		<tile name="Marble Column" tileImage="561" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Bamboo Block" tileImage="562" color="#D9B774" officialColor="#D9B774" />
+		<tile name="Large Bamboo Block" tileImage="563" color="#D9B774" officialColor="#D9B774" />
+		<tile name="Plasma Lamp" tileImage="564" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Fog Machine" tileImage="565" color="#96A9B7" officialColor="#96A9B7" />
+		<tile name="Amber Stone Block" tileImage="566" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Garden Gnome" tileImage="567" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Pink Fairy Jar" tileImage="568" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Green Fairy Jar" tileImage="569" color="#65B864" officialColor="#65B864" />
+		<tile name="Blue Fairy Jar" tileImage="570" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Bamboo" tileImage="571" color="#D9B774" officialColor="#D9B774" />
+		<tile name="Soul Bottles" tileImage="572" color="#85808A" officialColor="#85808A" />
+		<tile name="Tattered Wood Sign" tileImage="573" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Boreal Beam" tileImage="574" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Rich Mahogany Beam" tileImage="575" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Granite Column" tileImage="576" color="#554F69" officialColor="#554F69" />
+		<tile name="Sandstone Column" tileImage="577" color="#D9B774" officialColor="#D9B774" />
+		<tile name="Mushroom Beam" tileImage="578" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Rock Golem Head" tileImage="579" color="#85808A" officialColor="#85808A" />
+		<tile name="Hell Butterfly Jar" tileImage="580" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Lavaflyina Bottle" tileImage="581" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Magma Snail Cage" tileImage="582" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Tree Topaz" tileImage="583" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Tree Amethyst" tileImage="584" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Tree Sapphire" tileImage="585" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Tree Emerald" tileImage="586" color="#65B864" officialColor="#65B864" />
+		<tile name="Tree Ruby" tileImage="587" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Tree Diamond" tileImage="588" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Tree Amber" tileImage="589" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Gem Saplings" tileImage="590" color="#7CAD84" officialColor="#7CAD84" />
+		<tile name="Pots Suspended" tileImage="591" color="#85808A" officialColor="#85808A" />
+		<tile name="Brazier Suspended" tileImage="592" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Volcano Small" tileImage="593" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Volcano Large" tileImage="594" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Vanity Tree Sakura Saplings" tileImage="595" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Vanity Tree Sakura" tileImage="596" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Teleportation Pylon" tileImage="597" color="#C3A2EF" officialColor="#C3A2EF" marker="Pylon" />
+		<tile name="Lavafish Bowl" tileImage="598" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Amethyst Bunny Cage" tileImage="599" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Topaz Bunny Cage" tileImage="600" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Sapphire Bunny Cage" tileImage="601" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Emerald Bunny Cage" tileImage="602" color="#65B864" officialColor="#65B864" />
+		<tile name="Ruby Bunny Cage" tileImage="603" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Diamond Bunny Cage" tileImage="604" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Amber Bunny Cage" tileImage="605" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Amethyst Squirrel Cage" tileImage="606" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Topaz Squirrel Cage" tileImage="607" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Sapphire Squirrel Cage" tileImage="608" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Emerald Squirrel Cage" tileImage="609" color="#65B864" officialColor="#65B864" />
+		<tile name="Ruby Squirrel Cage" tileImage="610" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Diamond Squirrel Cage" tileImage="611" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Amber Squirrel Cage" tileImage="612" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Potted Lava Plants" tileImage="613" color="#65B864" officialColor="#65B864" />
+		<tile name="Potted Lava Plant Tendrils" tileImage="614" color="#65B864" officialColor="#65B864" />
+		<tile name="Vanity Tree Willow Saplings" tileImage="615" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Vanity Tree Yellow Willow" tileImage="616" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Master Trophy Base" tileImage="617" color="#85808A" officialColor="#85808A" />
+		<tile name="Accent Slab" tileImage="618" color="#85808A" officialColor="#85808A" />
+		<tile name="Truffle Worm Cage" tileImage="619" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Empress Butterfly Jar" tileImage="620" color="#64C7D4" officialColor="#64C7D4" />
+		<tile name="Slice Of Cake" tileImage="621" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Tea Kettle" tileImage="622" color="#85808A" officialColor="#85808A" />
+		<tile name="Potted Crystal Plants" tileImage="623" color="#65B864" officialColor="#65B864" />
+		<tile name="Abigails Flower" tileImage="624" color="#85808A" officialColor="#85808A" />
+		<tile name="Violet Moss" tileImage="625" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Violet Moss Brick" tileImage="626" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Rainbow Moss" tileImage="627" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Rainbow Moss Brick" tileImage="628" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Stinkbug Cage" tileImage="629" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Stinkbug Housing Blocker" tileImage="630" color="#85808A" officialColor="#85808A" />
+		<tile name="Stinkbug Housing Blocker Echo" tileImage="631" color="#85808A" officialColor="#85808A" />
+		<tile name="Scarlet Macaw Cage" tileImage="632" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Ash Grass" tileImage="633" color="#65B864" officialColor="#65B864" />
+		<tile name="Tree Ash" tileImage="634" color="#554F69" officialColor="#554F69" />
+		<tile name="Ash Wood" tileImage="635" color="#554F69" officialColor="#554F69" />
+		<tile name="Corrupt Vines" tileImage="636" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Ash Plants" tileImage="637" color="#65B864" officialColor="#65B864" />
+		<tile name="Ash Vines" tileImage="638" color="#65B864" officialColor="#65B864" />
+		<tile name="Mana Crystal" tileImage="639" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Blue Macaw Cage" tileImage="640" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Reef Block" tileImage="641" color="#64C7D4" officialColor="#64C7D4" />
+		<tile name="Chlorophyte Extractinator" tileImage="642" color="#7CAD84" officialColor="#7CAD84" />
+		<tile name="Toucan Cage" tileImage="643" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Yellow Cockatiel Cage" tileImage="644" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Gray Cockatiel Cage" tileImage="645" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Shadow Candle" tileImage="646" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Large Piles Echo" tileImage="647" color="#85808A" officialColor="#85808A" />
+		<tile name="Large Piles 2 Echo" tileImage="648" color="#85808A" officialColor="#85808A" />
+		<tile name="Small Piles 2x 1 Echo" tileImage="649" color="#85808A" officialColor="#85808A" />
+		<tile name="Small Piles 1x 1 Echo" tileImage="650" color="#85808A" officialColor="#85808A" />
+		<tile name="Plant Detritus 3x 2 Echo" tileImage="651" color="#65B864" officialColor="#65B864" />
+		<tile name="Plant Detritus 2x 2 Echo" tileImage="652" color="#65B864" officialColor="#65B864" />
+		<tile name="Pots Echo" tileImage="653" color="#85808A" officialColor="#85808A" />
+		<tile name="TNTBarrel" tileImage="654" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Plantera Thorns" tileImage="655" color="#65B864" officialColor="#65B864" />
+		<tile name="Glow Tulip" tileImage="656" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Echo Monolith" tileImage="657" color="#85808A" officialColor="#85808A" />
+		<tile name="Shimmer Monolith" tileImage="658" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Shimmer Block" tileImage="659" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Shimmerflyina Bottle" tileImage="660" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Corrupt Jungle Grass" tileImage="661" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Crimson Jungle Grass" tileImage="662" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Moondial" tileImage="663" color="#85808A" officialColor="#85808A" />
+		<tile name="Bouncy Boulder" tileImage="664" color="#85808A" officialColor="#85808A" />
+		<tile name="Life Crystal Boulder" tileImage="665" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Poop Block" tileImage="666" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Shimmer Brick" tileImage="667" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Dirtiest Block" tileImage="668" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Lunar Rust Brick" tileImage="669" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Dark Celestial Brick" tileImage="670" color="#554F69" officialColor="#554F69" />
+		<tile name="Astra Brick" tileImage="671" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Cosmic Ember Brick" tileImage="672" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Cryocore Brick" tileImage="673" color="#64C7D4" officialColor="#64C7D4" />
+		<tile name="Mercury Brick" tileImage="674" color="#85808A" officialColor="#85808A" />
+		<tile name="Star Royale Brick" tileImage="675" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Heavenforge Brick" tileImage="676" color="#85808A" officialColor="#85808A" />
+		<tile name="Ancient Blue Brick" tileImage="677" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Ancient Green Brick" tileImage="678" color="#65B864" officialColor="#65B864" />
+		<tile name="Ancient Pink Brick" tileImage="679" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Ancient Gold Brick" tileImage="680" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Ancient Silver Brick" tileImage="681" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Ancient Copper Brick" tileImage="682" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Ancient Obsidian Brick" tileImage="683" color="#554F69" officialColor="#554F69" />
+		<tile name="Ancient Hellstone Brick" tileImage="684" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Ancient Cobalt Brick" tileImage="685" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Ancient Mythril Brick" tileImage="686" color="#7CAD84" officialColor="#7CAD84" />
+		<tile name="Lava Moss Block" tileImage="687" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Argon Moss Block" tileImage="688" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Krypton Moss Block" tileImage="689" color="#65B864" officialColor="#65B864" />
+		<tile name="Xenon Moss Block" tileImage="690" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Violet Moss Block" tileImage="691" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Rainbow Moss Block" tileImage="692" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Stalactite 1x 1 Echo" tileImage="693" color="#85808A" officialColor="#85808A" />
+		<tile name="Stalactite 1x 2 Echo" tileImage="694" color="#85808A" officialColor="#85808A" />
+		<tile name="Demon Altar Replica" tileImage="695" color="#85808A" officialColor="#85808A" />
+		<tile name="Shadow Orbs Replica" tileImage="696" color="#9164BF" officialColor="#9164BF" />
+		<tile name="Cobweb Replica" tileImage="697" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Dead Cells Display Jar" tileImage="698" color="#64C7D4" officialColor="#64C7D4" />
+		<tile name="Dead Cells Potion Station" tileImage="699" color="#85808A" officialColor="#85808A" />
+		<tile name="Abigails Flower Replica" tileImage="700" color="#85808A" officialColor="#85808A" />
+		<tile name="Glow Tulip Replica" tileImage="701" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Life Fruit Replica" tileImage="702" color="#85808A" officialColor="#85808A" />
+		<tile name="Jungle Plants Echo" tileImage="703" color="#65B864" officialColor="#65B864" />
+		<tile name="Fallen Log Echo" tileImage="704" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Oasis Plants Echo" tileImage="705" color="#65B864" officialColor="#65B864" />
+		<tile name="Terragrim Shrine Echo" tileImage="706" color="#85808A" officialColor="#85808A" />
+		<tile name="Books Echo" tileImage="707" color="#85808A" officialColor="#85808A" />
+		<tile name="Shimmerfall" tileImage="708" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Shimmer Drip" tileImage="709" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Pufferfish Cage" tileImage="710" color="#64C7D4" officialColor="#64C7D4" />
+		<tile name="Rainbow Boulder" tileImage="711" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Poulder" tileImage="712" color="#85808A" officialColor="#85808A" />
+		<tile name="Lava Boulder" tileImage="713" color="#EA7744" officialColor="#EA7744" />
+		<tile name="Spider Boulder" tileImage="714" color="#554F69" officialColor="#554F69" />
+		<tile name="Ghoulder" tileImage="715" color="#85808A" officialColor="#85808A" />
+		<tile name="Boulder That Spawns Pet" tileImage="716" color="#85808A" officialColor="#85808A" />
+		<tile name="Lava Cloud" tileImage="717" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Star Cloud" tileImage="718" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Rainbow Cloud" tileImage="719" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="CRTMonolith" tileImage="720" color="#85808A" officialColor="#85808A" />
+		<tile name="Retro Monolith" tileImage="721" color="#85808A" officialColor="#85808A" />
+		<tile name="Fallen Star Block" tileImage="722" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Kite Anchor" tileImage="723" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Critter Anchor" tileImage="724" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Noir Monolith" tileImage="725" color="#554F69" officialColor="#554F69" />
+		<tile name="Cannon Ball" tileImage="726" color="#85808A" officialColor="#85808A" />
+		<tile name="Team Block Red Variant" tileImage="727" color="#CD4958" officialColor="#CD4958" />
+		<tile name="Team Block Green Variant" tileImage="728" color="#65B864" officialColor="#65B864" />
+		<tile name="Team Block Blue Variant" tileImage="729" color="#5088D5" officialColor="#5088D5" />
+		<tile name="Team Block Yellow Variant" tileImage="730" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Team Block Pink Variant" tileImage="731" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Team Block White Variant" tileImage="732" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Radio Thing Monolith" tileImage="733" color="#85808A" officialColor="#85808A" />
+		<tile name="Feywood" tileImage="734" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Hallowed Brick" tileImage="735" color="#C3A2EF" officialColor="#C3A2EF" />
+		<tile name="Easter Block" tileImage="736" color="#F292B1" officialColor="#F292B1" />
+		<tile name="Gothic Brick" tileImage="737" color="#554F69" officialColor="#554F69" />
+		<tile name="Flinx Fur Block" tileImage="738" color="#DDE9F4" officialColor="#DDE9F4" />
+		<tile name="Jellyfish Block" tileImage="739" color="#64C7D4" officialColor="#64C7D4" />
+		<tile name="Toy Breaker Block" tileImage="740" color="#85808A" officialColor="#85808A" />
+		<tile name="Pine Wood Block" tileImage="741" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Harpy Block" tileImage="742" color="#D9B774" officialColor="#D9B774" />
+		<tile name="Moonplate Block" tileImage="743" color="#96A9B7" officialColor="#96A9B7" />
+		<tile name="Librarian Block" tileImage="744" color="#A4724F" officialColor="#A4724F" />
+		<tile name="Spike Block" tileImage="745" color="#96A9B7" officialColor="#96A9B7" />
+		<tile name="Office Block" tileImage="746" color="#64C7D4" officialColor="#64C7D4" />
+		<tile name="Forbidden Block" tileImage="747" color="#EDBB49" officialColor="#EDBB49" />
+		<tile name="Water Block" tileImage="748" color="#64C7D4" officialColor="#64C7D4" />
+		<tile name="Boulder Block" tileImage="749" color="#85808A" officialColor="#85808A" />
+		<tile name="Damaging Spike Block" tileImage="750" color="#96A9B7" officialColor="#96A9B7" />
+		<tile name="Palworld Digtoise Sleeping" tileImage="751" color="#85808A" officialColor="#85808A" />
+		<tile name="Palworld Chillet Egg" tileImage="752" color="#85808A" officialColor="#85808A" />
+		<tile name="Giant Tiki" tileImage="753" color="#A4724F" officialColor="#A4724F" />
+		<!-- End tiles -->
 
 		<!-- Pseudo tiles used for markers. They must sit after the last real tile id. -->
 		<tile name="Copper Cache" tileImage="754" color="Unknown" officialColor="#964316" marker="Copper Cache" />
@@ -828,7 +829,7 @@
 		<wall name="Pink Brick Wall" wallImage="19" color="Wall Dungeon Pink" officialColor="#291C24" />
 
 		<wall name="Obsidian Brick Wall" wallImage="20" color="Wall Dirt" officialColor="#0F0F0F" />
-		<wall name="Glass Wall" wallImage="21" color="Wall Brick" officialColor="#365962" transparent="true" />
+		<wall name="Glass Wall" wallImage="21" color="Wall Brick" officialColor="#3C687A" transparent="true" />
 		<wall name="Pearlstone Brick Wall" wallImage="22" color="Wall Brick" officialColor="#716363" />
 		<wall name="Iridescent Brick Wall" wallImage="23" color="Wall Brick" officialColor="#26262B" />
 		<wall name="Mudstone Brick Wall" wallImage="24" color="Wall Brick" officialColor="#352729" />
@@ -901,13 +902,13 @@
 		<wall name="Shadewood Wall" wallImage="85" color="Unknown" officialColor="#363F45" />
 		<wall name="Hive Wall (unsafe)" wallImage="86" color="Unknown" officialColor="#8A4926" />
 		<wall name="Lihzahrd Brick Wall (unsafe)" wallImage="87" color="Unknown" officialColor="#141311" />
-		<wall name="Purple Stained Glass" wallImage="88" color="Unknown" officialColor="#73447C" />
-		<wall name="Yellow Stained Glass" wallImage="89" color="Unknown" officialColor="#81724A" />
+		<wall name="Purple Stained Glass" wallImage="88" color="Unknown" officialColor="#65457C" />
+		<wall name="Yellow Stained Glass" wallImage="89" color="Unknown" officialColor="#997B38" />
 
-		<wall name="Blue Stained Glass" wallImage="90" color="Unknown" officialColor="#3E567B" />
-		<wall name="Green Stained Glass" wallImage="91" color="Unknown" officialColor="#5A795E" />
-		<wall name="Red Stained Glass" wallImage="92" color="Unknown" officialColor="#873E3D" />
-		<wall name="Multicolored Stained Glass" wallImage="93" color="Unknown" officialColor="#646067" />
+		<wall name="Blue Stained Glass" wallImage="90" color="Unknown" officialColor="#345785" />
+		<wall name="Green Stained Glass" wallImage="91" color="Unknown" officialColor="#427B60" />
+		<wall name="Red Stained Glass" wallImage="92" color="Unknown" officialColor="#963842" />
+		<wall name="Multicolored Stained Glass" wallImage="93" color="Unknown" officialColor="#78628B" />
 		<wall name="Blue Slab Wall (unsafe)" wallImage="94" color="Unknown" officialColor="#20282D" />
 		<wall name="Blue Tiled Wall (unsafe)" wallImage="95" color="Unknown" officialColor="#2C2932" />
 		<wall name="Pink Slab Wall (unsafe)" wallImage="96" color="Unknown" officialColor="#48324D" />
@@ -921,8 +922,8 @@
 		<wall name="Pink Tiled Wall" wallImage="103" color="Unknown" officialColor="#4E3245" />
 		<wall name="Green Slab Wall" wallImage="104" color="Unknown" officialColor="#242D2C" />
 		<wall name="Green Tiled Wall" wallImage="105" color="Unknown" officialColor="#263132" />
-		<wall name="Wooden Fence" wallImage="106" color="Unknown" officialColor="#614833" />
-		<wall name="Metal Fence" wallImage="107" color="Unknown" officialColor="#353535" />
+		<wall name="Wooden Fence" wallImage="106" color="Unknown" officialColor="#654939" />
+		<wall name="Metal Fence" wallImage="107" color="Unknown" officialColor="#4A5057" />
 		<wall name="Hive Wall" wallImage="108" color="Unknown" officialColor="#8A4926" />
 		<wall name="Palladium Column Wall" wallImage="109" color="Unknown" officialColor="#5E1911" />
 
@@ -964,15 +965,15 @@
 		<wall name="White Dynasty" wallImage="142" color="Unknown" officialColor="#11AC8F" />
 		<wall name="Blue Dynasty" wallImage="143" color="Unknown" officialColor="#5A7069" />
 		<wall name="Arcane Runes" wallImage="144" color="Unknown" officialColor="#3E1C57" />
-		<wall name="Iron Fence" wallImage="145" color="Unknown" officialColor="#787878" />
+		<wall name="Iron Fence" wallImage="145" color="Unknown" officialColor="#666F7A" />
 		<wall name="Copper Plating" wallImage="146" color="Unknown" officialColor="#783B13" />
 		<wall name="Stone Slab" wallImage="147" color="Unknown" officialColor="#3B3B3B" />
 		<wall name="Sail" wallImage="148" color="Unknown" officialColor="#E5DAA1" />
 		<wall name="Boreal Wood" wallImage="149" color="Unknown" officialColor="#493B32" />
 
-		<wall name="Boreal WoodFence" wallImage="150" color="Unknown" officialColor="#51453E" />
+		<wall name="Boreal WoodFence" wallImage="150" color="Unknown" officialColor="#5E4038" />
 		<wall name="Palm Wood" wallImage="151" color="Unknown" officialColor="#664B22" />
-		<wall name="Palm Wood Fence" wallImage="152" color="Unknown" officialColor="#674C24" />
+		<wall name="Palm Wood Fence" wallImage="152" color="Unknown" officialColor="#76522B" />
 		<wall name="Amber Gemspark" wallImage="153" color="Unknown" officialColor="#FF914F" />
 		<wall name="Amethyst Gemspark" wallImage="154" color="Unknown" officialColor="#DD4FFF" />
 		<wall name="Diamond Gemspark" wallImage="155" color="Unknown" officialColor="#F0F0F7" />
@@ -989,7 +990,7 @@
 		<wall name="Sapphire Gemspark" wallImage="165" color="Unknown" officialColor="#4F66FF" />
 		<wall name="Topaz Gemspark" wallImage="166" color="Unknown" officialColor="#FAFF4F" />
 		<wall name="Tin Plating" wallImage="167" color="Unknown" officialColor="#464433" />
-		<wall name="Confetti" wallImage="168" color="Unknown" officialColor="#546154" />
+		<wall name="Confetti" wallImage="168" color="Unknown" officialColor="#57655B" />
 		<wall name="Confetti Black" wallImage="169" color="Unknown" officialColor="#050505" />
 
 		<wall name="Cave Wall" wallImage="170" color="Unknown" officialColor="#3B2716" />
@@ -1052,149 +1053,150 @@
 		<wall name="Hallow Sandstone" wallImage="222" color="Unknown" officialColor="#46335B" />
 		<wall name="Desert Fossil" wallImage="223" color="Unknown" officialColor="#331204" />
 		<wall name="Lunar Brick Wall" wallImage="224" color="Unknown" officialColor="#393734" />
-		<!-- Terraria 1.4 walls (TEdit data, MS-PL). -->
-		<wall name="Cog Wall" wallImage="225" color="#4C4738" officialColor="#4C4738" />
-		<wall name="Sandfall Wall" wallImage="226" color="#857C42" officialColor="#857C42" />
-		<wall name="Snowfall Wall" wallImage="227" color="#536570" officialColor="#536570" />
-		<wall name="Silly Pink Balloon Wall" wallImage="228" color="#8B0040" officialColor="#8B0040" />
-		<wall name="Silly Purple Balloon Wall" wallImage="229" color="#500CA2" officialColor="#500CA2" />
-		<wall name="Silly Green Balloon Wall" wallImage="230" color="#005D51" officialColor="#005D51" />
-		<wall name="Iron Brick Wall" wallImage="231" color="#51443E" officialColor="#51443E" />
-		<wall name="Lead Brick Wall" wallImage="232" color="#252F39" officialColor="#252F39" />
-		<wall name="Lesion Block Wall" wallImage="233" color="#483537" officialColor="#483537" />
-		<wall name="Crimstone Brick Wall" wallImage="234" color="#672E30" officialColor="#672E30" />
-		<wall name="Smooth Sandstone Wall" wallImage="235" color="#7E442B" officialColor="#7E442B" />
-		<wall name="Spider Nest Wall" wallImage="236" color="#3F2322" officialColor="#3F2322" />
-		<wall name="Solar Brick Wall" wallImage="237" color="#392221" officialColor="#392221" />
-		<wall name="Vortex Brick Wall" wallImage="238" color="#2D2E36" officialColor="#2D2E36" />
-		<wall name="Nebula Brick Wall" wallImage="239" color="#2B3438" officialColor="#2B3438" />
-		<wall name="Stardust Brick Wall" wallImage="240" color="#3E2D21" officialColor="#3E2D21" />
-		<wall name="Orange Stained Glass" wallImage="241" color="#925F35" officialColor="#925F35" />
-		<wall name="Gold Starry Wall" wallImage="242" color="#4E4537" officialColor="#4E4537" />
-		<wall name="Blue Starry Wall" wallImage="243" color="#173456" officialColor="#173456" />
-		<wall name="Living Wood Wall (natural)" wallImage="244" color="#3A2318" officialColor="#3A2318" />
-		<wall name="Wrought Iron Fence" wallImage="245" color="#4A4A4A" officialColor="#4A4A4A" />
-		<wall name="Ebonstone Wall" wallImage="246" color="#2F2935" officialColor="#2F2935" />
-		<wall name="Mud Wall" wallImage="247" color="#312B2C" officialColor="#312B2C" />
-		<wall name="Pearlstone Wall" wallImage="248" color="#4D4651" officialColor="#4D4651" />
-		<wall name="Snow Wall" wallImage="249" color="#647681" officialColor="#647681" />
-		<wall name="Amethyst Stone Wall" wallImage="250" color="#4E4553" officialColor="#4E4553" />
-		<wall name="Topaz Stone Wall" wallImage="251" color="#514A3F" officialColor="#514A3F" />
-		<wall name="Sapphire Stone Wall" wallImage="252" color="#384251" officialColor="#384251" />
-		<wall name="Emerald Stone Wall" wallImage="253" color="#32493B" officialColor="#32493B" />
-		<wall name="Ruby Stone Wall" wallImage="254" color="#523B40" officialColor="#523B40" />
-		<wall name="Diamond Stone Wall" wallImage="255" color="#464F51" officialColor="#464F51" />
-		<wall name="Green Mossy Wall" wallImage="256" color="#2E3A36" officialColor="#2E3A36" />
-		<wall name="Brown Mossy Wall" wallImage="257" color="#38382E" officialColor="#38382E" />
-		<wall name="Red Mossy Wall" wallImage="258" color="#393131" officialColor="#393131" />
-		<wall name="Blue Mossy Wall" wallImage="259" color="#2D3338" officialColor="#2D3338" />
-		<wall name="Purple Mossy Wall" wallImage="260" color="#38303B" officialColor="#38303B" />
-		<wall name="Rocky Dirt Wall" wallImage="261" color="#503F37" officialColor="#503F37" />
-		<wall name="Old Stone Wall" wallImage="262" color="#37281C" officialColor="#37281C" />
-		<wall name="Spider Wall" wallImage="263" color="#201C16" officialColor="#201C16" />
-		<wall name="Corrupt Grass Wall" wallImage="264" color="#242539" officialColor="#242539" />
-		<wall name="Hallowed Grass Wall" wallImage="265" color="#193D43" officialColor="#193D43" />
-		<wall name="Ice Wall" wallImage="266" color="#526C86" officialColor="#526C86" />
-		<wall name="Obsidian Wall" wallImage="267" color="#242141" officialColor="#242141" />
-		<wall name="Crimson Grass Wall" wallImage="268" color="#653434" officialColor="#653434" />
-		<wall name="Crimstone Wall" wallImage="269" color="#3E2C2D" officialColor="#3E2C2D" />
-		<wall name="Cave Dirt Wall" wallImage="270" color="#5D442F" officialColor="#5D442F" />
-		<wall name="Rough Dirt Wall" wallImage="271" color="#543C27" officialColor="#543C27" />
-		<wall name="Marble Wall (unused)" wallImage="272" color="#787F8F" officialColor="#787F8F" />
-		<wall name="Granite Wall (unused)" wallImage="273" color="#0F102D" officialColor="#0F102D" />
-		<wall name="Craggy Stone Wall" wallImage="274" color="#3D3D3D" officialColor="#3D3D3D" />
-		<wall name="Sandstone Wall" wallImage="275" color="#7E442B" officialColor="#7E442B" />
-		<wall name="Corrupt Growth Wall" wallImage="276" color="#3F2F3F" officialColor="#3F2F3F" />
-		<wall name="Corrupt Mass Wall" wallImage="277" color="#41334D" officialColor="#41334D" />
-		<wall name="Corrupt Pustule Wall" wallImage="278" color="#43483B" officialColor="#43483B" />
-		<wall name="Corrupt Tendril Wall" wallImage="279" color="#3C2643" officialColor="#3C2643" />
-		<wall name="Crimson Crust Wall" wallImage="280" color="#7B382F" officialColor="#7B382F" />
-		<wall name="Crimson Scab Wall" wallImage="281" color="#57181A" officialColor="#57181A" />
-		<wall name="Crimson Teeth Wall" wallImage="282" color="#664035" officialColor="#664035" />
-		<wall name="Crimson Blister Wall" wallImage="283" color="#7A2E36" officialColor="#7A2E36" />
-		<wall name="Layered Dirt Wall" wallImage="284" color="#634637" officialColor="#634637" />
-		<wall name="Crumbling Dirt Wall" wallImage="285" color="#664939" officialColor="#664939" />
-		<wall name="Cracked Dirt Wall" wallImage="286" color="#5C4131" officialColor="#5C4131" />
-		<wall name="Wavy Dirt Wall" wallImage="287" color="#6A4B3A" officialColor="#6A4B3A" />
-		<wall name="Hallowed Prism Wall" wallImage="288" color="#512153" officialColor="#512153" />
-		<wall name="Hallowed Cavern Wall" wallImage="289" color="#604F63" officialColor="#604F63" />
-		<wall name="Hallowed Shard Wall" wallImage="290" color="#7C2A68" officialColor="#7C2A68" />
-		<wall name="Hallowed Crystalline Wall" wallImage="291" color="#6F3670" officialColor="#6F3670" />
-		<wall name="Lichen Stone Wall" wallImage="292" color="#4B4437" officialColor="#4B4437" />
-		<wall name="Leafy Jungle Wall" wallImage="293" color="#53533B" officialColor="#53533B" />
-		<wall name="Ivy Stone Wall" wallImage="294" color="#27432C" officialColor="#27432C" />
-		<wall name="Jungle Vine Wall" wallImage="295" color="#4D4D37" officialColor="#4D4D37" />
-		<wall name="Ember Wall" wallImage="296" color="#5C241C" officialColor="#5C241C" />
-		<wall name="Cinder Wall" wallImage="297" color="#603027" officialColor="#603027" />
-		<wall name="Magma Wall" wallImage="298" color="#6C2C1A" officialColor="#6C2C1A" />
-		<wall name="Smouldering Stone Wall" wallImage="299" color="#6A2A26" officialColor="#6A2A26" />
-		<wall name="Worn Stone Wall" wallImage="300" color="#46453D" officialColor="#46453D" />
-		<wall name="Stalactite Stone Wall" wallImage="301" color="#393C39" officialColor="#393C39" />
-		<wall name="Mottled Stone Wall" wallImage="302" color="#45393B" officialColor="#45393B" />
-		<wall name="Fractured Stone Wall" wallImage="303" color="#473C42" officialColor="#473C42" />
-		<wall name="Hardened Sand Wall" wallImage="304" color="#945D34" officialColor="#945D34" />
-		<wall name="Hardened Ebonsand Wall" wallImage="305" color="#332641" officialColor="#332641" />
-		<wall name="Hardened Crimsand Wall" wallImage="306" color="#2B1816" officialColor="#2B1816" />
-		<wall name="Hardened Pearlsand Wall" wallImage="307" color="#4E4972" officialColor="#4E4972" />
-		<wall name="Ebonsandstone Wall" wallImage="308" color="#362444" officialColor="#362444" />
-		<wall name="Crimsandstone Wall" wallImage="309" color="#49120C" officialColor="#49120C" />
-		<wall name="Pearlsandstone Wall" wallImage="310" color="#3A2F51" officialColor="#3A2F51" />
-		<wall name="Desert Fossil Wall" wallImage="311" color="#734122" officialColor="#734122" />
-		<wall name="Bamboo Wall" wallImage="312" color="#244110" officialColor="#244110" />
-		<wall name="Large Bamboo Wall" wallImage="313" color="#213D13" officialColor="#213D13" />
-		<wall name="Amber Stone Wall" wallImage="314" color="#4A3A2C" officialColor="#4A3A2C" />
-		<wall name="Bamboo Fence" wallImage="315" color="#72782D" officialColor="#72782D" />
-		<wall name="Ash Wood Wall" wallImage="316" color="#3A3440" officialColor="#3A3440" />
-		<wall name="Ash Wood Fence" wallImage="317" color="#504652" officialColor="#504652" />
-		<wall name="Echo Wall" wallImage="318" color="#060622" officialColor="#060622" />
-		<wall name="Reef Wall" wallImage="319" color="#5B3052" officialColor="#5B3052" />
-		<wall name="Poo Wall" wallImage="320" color="#42271B" officialColor="#42271B" />
-		<wall name="Aetherium Wall" wallImage="321" color="#3E536C" officialColor="#3E536C" />
-		<wall name="Aetherium Brick Wall" wallImage="322" color="#3A5473" officialColor="#3A5473" />
-		<wall name="Lunar Rust Brick Wall" wallImage="323" color="#635E69" officialColor="#635E69" />
-		<wall name="Dark Celestial Brick Wall" wallImage="324" color="#505C68" officialColor="#505C68" />
-		<wall name="Astra Brick Wall" wallImage="325" color="#385F7C" officialColor="#385F7C" />
-		<wall name="Cosmic Ember Brick Wall" wallImage="326" color="#5C5E50" officialColor="#5C5E50" />
-		<wall name="Cryocore Brick Wall" wallImage="327" color="#3E6674" officialColor="#3E6674" />
-		<wall name="Mercury Brick Wall" wallImage="328" color="#626769" officialColor="#626769" />
-		<wall name="Star Royale Brick Wall" wallImage="329" color="#575C76" officialColor="#575C76" />
-		<wall name="Heavenforge Brick Wall" wallImage="330" color="#545969" officialColor="#545969" />
-		<wall name="Ancient Blue Brick Wall" wallImage="331" color="#2A2C51" officialColor="#2A2C51" />
-		<wall name="Ancient Green Brick Wall" wallImage="332" color="#22421A" officialColor="#22421A" />
-		<wall name="Ancient Pink Brick Wall" wallImage="333" color="#401931" officialColor="#401931" />
-		<wall name="Ancient Gold Brick Wall" wallImage="334" color="#4C4220" officialColor="#4C4220" />
-		<wall name="Ancient Silver Brick Wall" wallImage="335" color="#3C4143" officialColor="#3C4143" />
-		<wall name="Ancient Copper Brick Wall" wallImage="336" color="#4C2D20" officialColor="#4C2D20" />
-		<wall name="Ancient Obsidian Brick Wall" wallImage="337" color="#25243B" officialColor="#25243B" />
-		<wall name="Ancient Hellstone Brick Wall" wallImage="338" color="#392220" officialColor="#392220" />
-		<wall name="Ancient Cobalt Brick Wall" wallImage="339" color="#132B3C" officialColor="#132B3C" />
-		<wall name="Ancient Mythril Brick Wall" wallImage="340" color="#2A433C" officialColor="#2A433C" />
-		<wall name="Lava Moss Brick Wall" wallImage="341" color="#681700" officialColor="#681700" />
-		<wall name="Argon Moss Brick Wall" wallImage="342" color="#5B0941" officialColor="#5B0941" />
-		<wall name="Krypton Moss Brick Wall" wallImage="343" color="#11592B" officialColor="#11592B" />
-		<wall name="Xenon Moss Brick Wall" wallImage="344" color="#05415E" officialColor="#05415E" />
-		<wall name="Neon Moss Brick Wall" wallImage="345" color="#3A0651" officialColor="#3A0651" />
-		<wall name="Helium Moss Brick Wall" wallImage="346" color="#4A3A55" officialColor="#4A3A55" />
-		<wall name="Shimmerfall Wall" wallImage="347" color="#6E5A8C" officialColor="#6E5A8C" />
-		<wall name="Fallen Star Wall" wallImage="348" color="#4A4A6E" officialColor="#4A4A6E" />
-		<wall name="Wall_349" wallImage="349" color="#4A433C" officialColor="#4A433C" />
-		<wall name="Wall_350" wallImage="350" color="#4A433C" officialColor="#4A433C" />
-		<wall name="Feywood Wall" wallImage="351" color="#5A3E6E" officialColor="#5A3E6E" />
-		<wall name="Hallowed Brick Wall" wallImage="352" color="#6E5A7A" officialColor="#6E5A7A" />
-		<wall name="Pine Tree Wall" wallImage="353" color="#2E4A2E" officialColor="#2E4A2E" />
-		<wall name="Easter Wall" wallImage="354" color="#8C6E8C" officialColor="#8C6E8C" />
-		<wall name="Gothic Brick Wall" wallImage="355" color="#3A3640" officialColor="#3A3640" />
-		<wall name="Flinx Fur Wall" wallImage="356" color="#6E6A64" officialColor="#6E6A64" />
-		<wall name="Jellyfish Wall" wallImage="357" color="#3A4A7A" officialColor="#3A4A7A" />
-		<wall name="Pine Wood Wall" wallImage="358" color="#4A3A2A" officialColor="#4A3A2A" />
-		<wall name="Harpy Wall" wallImage="359" color="#4A5A7A" officialColor="#4A5A7A" />
-		<wall name="Crescent Wall" wallImage="360" color="#5A5A3A" officialColor="#5A5A3A" />
-		<wall name="Librarian Wall" wallImage="361" color="#4A3626" officialColor="#4A3626" />
-		<wall name="Spike Wall" wallImage="362" color="#3C3C44" officialColor="#3C3C44" />
-		<wall name="Office Wall" wallImage="363" color="#5A5450" officialColor="#5A5450" />
-		<wall name="Forbidden Wall" wallImage="364" color="#5A4A2E" officialColor="#5A4A2E" />
-		<wall name="Aquarium Wall" wallImage="365" color="#2E5A6E" officialColor="#2E5A6E" />
-		<wall name="Boulder Wall" wallImage="366" color="#4A4440" officialColor="#4A4440" />
+		<!-- Generated walls -->
+		<wall name="Cog Wall" wallImage="225" color="#64717A" officialColor="#64717A" />
+		<wall name="Sand Fall" wallImage="226" color="#917A4D" officialColor="#917A4D" />
+		<wall name="Snow Fall" wallImage="227" color="#939BA3" officialColor="#939BA3" />
+		<wall name="Silly Balloon Pink Wall" wallImage="228" color="#A16176" officialColor="#A16176" />
+		<wall name="Silly Balloon Purple Wall" wallImage="229" color="#61437F" officialColor="#61437F" />
+		<wall name="Silly Balloon Green Wall" wallImage="230" color="#437B43" officialColor="#437B43" />
+		<wall name="Iron Brick" wallImage="231" color="#64717A" officialColor="#64717A" />
+		<wall name="Lead Brick" wallImage="232" color="#393546" officialColor="#393546" />
+		<wall name="Lesion Block" wallImage="233" color="#89313B" officialColor="#89313B" />
+		<wall name="Crimstone Brick" wallImage="234" color="#89313B" officialColor="#89313B" />
+		<wall name="Smooth Sandstone" wallImage="235" color="#917A4D" officialColor="#917A4D" />
+		<wall name="Spider" wallImage="236" color="#393546" officialColor="#393546" />
+		<wall name="Solar Brick" wallImage="237" color="#9C4F2D" officialColor="#9C4F2D" />
+		<wall name="Vortex Brick" wallImage="238" color="#355B8E" officialColor="#355B8E" />
+		<wall name="Nebula Brick" wallImage="239" color="#61437F" officialColor="#61437F" />
+		<wall name="Stardust Brick" wallImage="240" color="#9E7D31" officialColor="#9E7D31" />
+		<wall name="Orange Stained Glass" wallImage="241" color="#9C4F2D" officialColor="#9C4F2D" />
+		<wall name="Gold Starry Glass Wall" wallImage="242" color="#9E7D31" officialColor="#9E7D31" />
+		<wall name="Blue Starry Glass Wall" wallImage="243" color="#355B8E" officialColor="#355B8E" />
+		<wall name="Living Wood Unsafe" wallImage="244" color="#6D4C35" officialColor="#6D4C35" />
+		<wall name="Wrought Iron Fence" wallImage="245" color="#64717A" officialColor="#64717A" />
+		<wall name="Ebonstone Echo" wallImage="246" color="#61437F" officialColor="#61437F" />
+		<wall name="Mud Wall Echo" wallImage="247" color="#6D4C35" officialColor="#6D4C35" />
+		<wall name="Pearlstone Echo" wallImage="248" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Snow Wall Echo" wallImage="249" color="#939BA3" officialColor="#939BA3" />
+		<wall name="Amethyst Echo" wallImage="250" color="#61437F" officialColor="#61437F" />
+		<wall name="Topaz Echo" wallImage="251" color="#9E7D31" officialColor="#9E7D31" />
+		<wall name="Sapphire Echo" wallImage="252" color="#355B8E" officialColor="#355B8E" />
+		<wall name="Emerald Echo" wallImage="253" color="#437B43" officialColor="#437B43" />
+		<wall name="Ruby Echo" wallImage="254" color="#89313B" officialColor="#89313B" />
+		<wall name="Diamond Echo" wallImage="255" color="#939BA3" officialColor="#939BA3" />
+		<wall name="Cave 1 Echo" wallImage="256" color="#59555C" officialColor="#59555C" />
+		<wall name="Cave 2 Echo" wallImage="257" color="#59555C" officialColor="#59555C" />
+		<wall name="Cave 3 Echo" wallImage="258" color="#59555C" officialColor="#59555C" />
+		<wall name="Cave 4 Echo" wallImage="259" color="#59555C" officialColor="#59555C" />
+		<wall name="Cave 5 Echo" wallImage="260" color="#59555C" officialColor="#59555C" />
+		<wall name="Cave 6 Echo" wallImage="261" color="#59555C" officialColor="#59555C" />
+		<wall name="Cave 7 Echo" wallImage="262" color="#59555C" officialColor="#59555C" />
+		<wall name="Spider Echo" wallImage="263" color="#393546" officialColor="#393546" />
+		<wall name="Corrupt Grass Echo" wallImage="264" color="#61437F" officialColor="#61437F" />
+		<wall name="Hallowed Grass Echo" wallImage="265" color="#437B43" officialColor="#437B43" />
+		<wall name="Ice Echo" wallImage="266" color="#43858D" officialColor="#43858D" />
+		<wall name="Obsidian Back Echo" wallImage="267" color="#393546" officialColor="#393546" />
+		<wall name="Crimson Grass Echo" wallImage="268" color="#89313B" officialColor="#89313B" />
+		<wall name="Crimstone Echo" wallImage="269" color="#89313B" officialColor="#89313B" />
+		<wall name="Cave Wall 1 Echo" wallImage="270" color="#59555C" officialColor="#59555C" />
+		<wall name="Cave Wall 2 Echo" wallImage="271" color="#59555C" officialColor="#59555C" />
+		<wall name="Marble Echo Unused" wallImage="272" color="#939BA3" officialColor="#939BA3" />
+		<wall name="Granite Echo Unused" wallImage="273" color="#393546" officialColor="#393546" />
+		<wall name="Cave 8 Echo" wallImage="274" color="#59555C" officialColor="#59555C" />
+		<wall name="Sandstone Echo" wallImage="275" color="#917A4D" officialColor="#917A4D" />
+		<wall name="Corruption 1 Echo" wallImage="276" color="#61437F" officialColor="#61437F" />
+		<wall name="Corruption 2 Echo" wallImage="277" color="#61437F" officialColor="#61437F" />
+		<wall name="Corruption 3 Echo" wallImage="278" color="#61437F" officialColor="#61437F" />
+		<wall name="Corruption 4 Echo" wallImage="279" color="#61437F" officialColor="#61437F" />
+		<wall name="Crimson 1 Echo" wallImage="280" color="#89313B" officialColor="#89313B" />
+		<wall name="Crimson 2 Echo" wallImage="281" color="#89313B" officialColor="#89313B" />
+		<wall name="Crimson 3 Echo" wallImage="282" color="#89313B" officialColor="#89313B" />
+		<wall name="Crimson 4 Echo" wallImage="283" color="#89313B" officialColor="#89313B" />
+		<wall name="Dirt 1 Echo" wallImage="284" color="#6D4C35" officialColor="#6D4C35" />
+		<wall name="Dirt 2 Echo" wallImage="285" color="#6D4C35" officialColor="#6D4C35" />
+		<wall name="Dirt 3 Echo" wallImage="286" color="#6D4C35" officialColor="#6D4C35" />
+		<wall name="Dirt 4 Echo" wallImage="287" color="#6D4C35" officialColor="#6D4C35" />
+		<wall name="Hallow 1 Echo" wallImage="288" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Hallow 2 Echo" wallImage="289" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Hallow 3 Echo" wallImage="290" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Hallow 4 Echo" wallImage="291" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Jungle 1 Echo" wallImage="292" color="#437B43" officialColor="#437B43" />
+		<wall name="Jungle 2 Echo" wallImage="293" color="#437B43" officialColor="#437B43" />
+		<wall name="Jungle 3 Echo" wallImage="294" color="#437B43" officialColor="#437B43" />
+		<wall name="Jungle 4 Echo" wallImage="295" color="#437B43" officialColor="#437B43" />
+		<wall name="Lava 1 Echo" wallImage="296" color="#9C4F2D" officialColor="#9C4F2D" />
+		<wall name="Lava 2 Echo" wallImage="297" color="#9C4F2D" officialColor="#9C4F2D" />
+		<wall name="Lava 3 Echo" wallImage="298" color="#9C4F2D" officialColor="#9C4F2D" />
+		<wall name="Lava 4 Echo" wallImage="299" color="#9C4F2D" officialColor="#9C4F2D" />
+		<wall name="Rocks 1 Echo" wallImage="300" color="#59555C" officialColor="#59555C" />
+		<wall name="Rocks 2 Echo" wallImage="301" color="#59555C" officialColor="#59555C" />
+		<wall name="Rocks 3 Echo" wallImage="302" color="#59555C" officialColor="#59555C" />
+		<wall name="Rocks 4 Echo" wallImage="303" color="#59555C" officialColor="#59555C" />
+		<wall name="Hardened Sand Echo" wallImage="304" color="#917A4D" officialColor="#917A4D" />
+		<wall name="Corrupt Hardened Sand Echo" wallImage="305" color="#61437F" officialColor="#61437F" />
+		<wall name="Crimson Hardened Sand Echo" wallImage="306" color="#89313B" officialColor="#89313B" />
+		<wall name="Hallow Hardened Sand Echo" wallImage="307" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Corrupt Sandstone Echo" wallImage="308" color="#61437F" officialColor="#61437F" />
+		<wall name="Crimson Sandstone Echo" wallImage="309" color="#89313B" officialColor="#89313B" />
+		<wall name="Hallow Sandstone Echo" wallImage="310" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Desert Fossil Echo" wallImage="311" color="#917A4D" officialColor="#917A4D" />
+		<wall name="Bamboo Block Wall" wallImage="312" color="#917A4D" officialColor="#917A4D" />
+		<wall name="Large Bamboo Block Wall" wallImage="313" color="#917A4D" officialColor="#917A4D" />
+		<wall name="Amber Stone Wall Echo" wallImage="314" color="#9E7D31" officialColor="#9E7D31" />
+		<wall name="Bamboo Fence" wallImage="315" color="#917A4D" officialColor="#917A4D" />
+		<wall name="Ash Wood" wallImage="316" color="#393546" officialColor="#393546" />
+		<wall name="Ash Wood Fence" wallImage="317" color="#393546" officialColor="#393546" />
+		<wall name="Echo Wall" wallImage="318" color="#59555C" officialColor="#59555C" />
+		<wall name="Reef Wall" wallImage="319" color="#43858D" officialColor="#43858D" />
+		<wall name="Poop Wall" wallImage="320" color="#6D4C35" officialColor="#6D4C35" />
+		<wall name="Shimmer Block Wall" wallImage="321" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Shimmer Brick Wall" wallImage="322" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Lunar Rust Brick Wall" wallImage="323" color="#9C4F2D" officialColor="#9C4F2D" />
+		<wall name="Dark Celestial Brick Wall" wallImage="324" color="#393546" officialColor="#393546" />
+		<wall name="Astra Brick Wall" wallImage="325" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Cosmic Ember Brick Wall" wallImage="326" color="#9C4F2D" officialColor="#9C4F2D" />
+		<wall name="Cryocore Brick Wall" wallImage="327" color="#43858D" officialColor="#43858D" />
+		<wall name="Mercury Brick Wall" wallImage="328" color="#59555C" officialColor="#59555C" />
+		<wall name="Star Royale Brick Wall" wallImage="329" color="#9E7D31" officialColor="#9E7D31" />
+		<wall name="Heavenforge Brick Wall" wallImage="330" color="#59555C" officialColor="#59555C" />
+		<wall name="Ancient Blue Brick Wall" wallImage="331" color="#355B8E" officialColor="#355B8E" />
+		<wall name="Ancient Green Brick Wall" wallImage="332" color="#437B43" officialColor="#437B43" />
+		<wall name="Ancient Pink Brick Wall" wallImage="333" color="#A16176" officialColor="#A16176" />
+		<wall name="Ancient Gold Brick Wall" wallImage="334" color="#9E7D31" officialColor="#9E7D31" />
+		<wall name="Ancient Silver Brick Wall" wallImage="335" color="#939BA3" officialColor="#939BA3" />
+		<wall name="Ancient Copper Brick Wall" wallImage="336" color="#9C4F2D" officialColor="#9C4F2D" />
+		<wall name="Ancient Obsidian Brick Wall" wallImage="337" color="#393546" officialColor="#393546" />
+		<wall name="Ancient Hellstone Brick Wall" wallImage="338" color="#9C4F2D" officialColor="#9C4F2D" />
+		<wall name="Ancient Cobalt Brick Wall" wallImage="339" color="#355B8E" officialColor="#355B8E" />
+		<wall name="Ancient Mythril Brick Wall" wallImage="340" color="#537358" officialColor="#537358" />
+		<wall name="Lava Moss Block Wall" wallImage="341" color="#9C4F2D" officialColor="#9C4F2D" />
+		<wall name="Argon Moss Block Wall" wallImage="342" color="#61437F" officialColor="#61437F" />
+		<wall name="Krypton Moss Block Wall" wallImage="343" color="#437B43" officialColor="#437B43" />
+		<wall name="Xenon Moss Block Wall" wallImage="344" color="#355B8E" officialColor="#355B8E" />
+		<wall name="Violet Moss Block Wall" wallImage="345" color="#61437F" officialColor="#61437F" />
+		<wall name="Rainbow Moss Block Wall" wallImage="346" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Shimmerfall" wallImage="347" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Fallen Star Wall" wallImage="348" color="#9E7D31" officialColor="#9E7D31" />
+		<wall name="Stone Unsafe" wallImage="349" color="#59555C" officialColor="#59555C" />
+		<wall name="Unbreakable Block Wall" wallImage="350" color="#59555C" officialColor="#59555C" />
+		<wall name="Feywood Wall" wallImage="351" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Hallowed Brick Wall" wallImage="352" color="#826C9F" officialColor="#826C9F" />
+		<wall name="Pine Tree Block Wall" wallImage="353" color="#6D4C35" officialColor="#6D4C35" />
+		<wall name="Easter Block Wall" wallImage="354" color="#A16176" officialColor="#A16176" />
+		<wall name="Gothic Brick Wall" wallImage="355" color="#393546" officialColor="#393546" />
+		<wall name="Flinx Fur Block Wall" wallImage="356" color="#939BA3" officialColor="#939BA3" />
+		<wall name="Jellyfish Block Wall" wallImage="357" color="#43858D" officialColor="#43858D" />
+		<wall name="Pine Wood Block Wall" wallImage="358" color="#6D4C35" officialColor="#6D4C35" />
+		<wall name="Harpy Block Wall" wallImage="359" color="#917A4D" officialColor="#917A4D" />
+		<wall name="Moonplate Block Wall" wallImage="360" color="#64717A" officialColor="#64717A" />
+		<wall name="Librarian Block Wall" wallImage="361" color="#6D4C35" officialColor="#6D4C35" />
+		<wall name="Spike Block Wall" wallImage="362" color="#64717A" officialColor="#64717A" />
+		<wall name="Office Block Wall" wallImage="363" color="#43858D" officialColor="#43858D" />
+		<wall name="Forbidden Block Wall" wallImage="364" color="#9E7D31" officialColor="#9E7D31" />
+		<wall name="Water Block Wall" wallImage="365" color="#43858D" officialColor="#43858D" />
+		<wall name="Boulder Block Wall" wallImage="366" color="#59555C" officialColor="#59555C" />
+		<!-- End walls -->
 	</walls>
 	<items>
 		<item name="1 Second Timer" itemImage="583" />
@@ -3125,7 +3127,7 @@
 		<item name="Zombie Arm" itemImage="1304" />
 		<item name="Zombie Banner" itemImage="1701" />
 		<item name="Zombie Eskimo Banner" itemImage="1643" />
-		<!-- Items added after 1.3 (TEdit data, MS-PL). -->
+		<!-- Generated items -->
 		<item name="Boreal Wood Sofa" itemImage="858" />
 		<item name="Blue Flare" itemImage="1614" />
 		<item name="Sniper Scope" itemImage="1858" />
@@ -3376,7 +3378,7 @@
 		<item name="Spooky Candelabra" itemImage="2103" />
 		<item name="Brain of Cthulhu Mask" itemImage="2104" />
 		<item name="Wall of Flesh Mask" itemImage="2105" />
-		<item name="Twin Mask" itemImage="2106" />
+		<item name="Twins Mask" itemImage="2106" />
 		<item name="Skeletron Prime Mask" itemImage="2107" />
 		<item name="Queen Bee Mask" itemImage="2108" />
 		<item name="Plantera Mask" itemImage="2109" />
@@ -3608,6 +3610,7 @@
 		<item name="Iron Crate" itemImage="2335" />
 		<item name="Golden Crate" itemImage="2336" />
 		<item name="Old Shoe" itemImage="2337" />
+		<item name="Seaweed (2338)" itemImage="2338" />
 		<item name="Tin Can" itemImage="2339" />
 		<item name="Minecart Track" itemImage="2340" />
 		<item name="Reaver Shark" itemImage="2341" />
@@ -4041,11 +4044,20 @@
 		<item name="Cosmic Car Key" itemImage="2769" />
 		<item name="Mothron Wings" itemImage="2770" />
 		<item name="Brain Scrambler" itemImage="2771" />
+		<item name="Vortex Axe" itemImage="2772" />
+		<item name="Vortex Chainsaw" itemImage="2773" />
 		<item name="Vortex Drill" itemImage="2774" />
+		<item name="Vortex Hammer" itemImage="2775" />
 		<item name="Vortex Pickaxe" itemImage="2776" />
+		<item name="Nebula Axe" itemImage="2777" />
+		<item name="Nebula Chainsaw" itemImage="2778" />
 		<item name="Nebula Drill" itemImage="2779" />
+		<item name="Nebula Hammer" itemImage="2780" />
 		<item name="Nebula Pickaxe" itemImage="2781" />
+		<item name="Solar Flare Axe" itemImage="2782" />
+		<item name="Solar Flare Chainsaw" itemImage="2783" />
 		<item name="Solar Flare Drill" itemImage="2784" />
+		<item name="Solar Flare Hammer" itemImage="2785" />
 		<item name="Solar Flare Pickaxe" itemImage="2786" />
 		<item name="Honeyfall Block" itemImage="2787" />
 		<item name="Honeyfall Wall" itemImage="2788" />
@@ -4141,6 +4153,7 @@
 		<item name="Wisp Dye" itemImage="2878" />
 		<item name="Pixie Dye" itemImage="2879" />
 		<item name="Influx Waver" itemImage="2880" />
+		<item name="Phasic Warp Ejector" itemImage="2881" />
 		<item name="Charged Blaster Cannon" itemImage="2882" />
 		<item name="Chlorophyte Dye" itemImage="2883" />
 		<item name="Unicorn Wisp Dye" itemImage="2884" />
@@ -4186,6 +4199,7 @@
 		<item name="Giant Cursed Skull Banner" itemImage="2924" />
 		<item name="Giant Flying Fox Banner" itemImage="2925" />
 		<item name="Gingerbread Man Banner" itemImage="2926" />
+		<item name="Goblin Archer Banner (2927)" itemImage="2927" />
 		<item name="Green Slime Banner" itemImage="2928" />
 		<item name="Headless Horseman Banner" itemImage="2929" />
 		<item name="Hell Armored Bones Banner" itemImage="2930" />
@@ -4476,6 +4490,7 @@
 		<item name="Daybloom Planter Box" itemImage="3215" />
 		<item name="Moonglow Planter Box" itemImage="3216" />
 		<item name="Deathweed Planter Box" itemImage="3217" />
+		<item name="Deathweed Planter Box (3218)" itemImage="3218" />
 		<item name="Blinkroot Planter Box" itemImage="3219" />
 		<item name="Waterleaf Planter Box" itemImage="3220" />
 		<item name="Shiverthorn Planter Box" itemImage="3221" />
@@ -4643,6 +4658,9 @@
 		<item name="Stardust Leggings" itemImage="3383" />
 		<item name="Portal Gun" itemImage="3384" />
 		<item name="Strange Plant" itemImage="3385" />
+		<item name="Strange Plant (3386)" itemImage="3386" />
+		<item name="Strange Plant (3387)" itemImage="3387" />
+		<item name="Strange Plant (3388)" itemImage="3388" />
 		<item name="Terrarian" itemImage="3389" />
 		<item name="Goblin Warlock Banner" itemImage="3390" />
 		<item name="Salamander Banner" itemImage="3391" />
@@ -4716,7 +4734,10 @@
 		<item name="Stardust Fragment" itemImage="3459" />
 		<item name="Luminite" itemImage="3460" />
 		<item name="Luminite Brick" itemImage="3461" />
+		<item name="Stardust Axe" itemImage="3462" />
+		<item name="Stardust Chainsaw" itemImage="3463" />
 		<item name="Stardust Drill" itemImage="3464" />
+		<item name="Stardust Hammer" itemImage="3465" />
 		<item name="Stardust Pickaxe" itemImage="3466" />
 		<item name="Luminite Bar" itemImage="3467" />
 		<item name="Solar Wings" itemImage="3468" />
@@ -4731,6 +4752,48 @@
 		<item name="Blood Water" itemImage="3477" />
 		<item name="Wedding Veil" itemImage="3478" />
 		<item name="Wedding Dress" itemImage="3479" />
+		<item name="Platinum Bow (3480)" itemImage="3480" />
+		<item name="Platinum Hammer (3481)" itemImage="3481" />
+		<item name="Platinum Axe (3482)" itemImage="3482" />
+		<item name="Platinum Shortsword (3483)" itemImage="3483" />
+		<item name="Platinum Broadsword (3484)" itemImage="3484" />
+		<item name="Platinum Pickaxe (3485)" itemImage="3485" />
+		<item name="Tungsten Bow (3486)" itemImage="3486" />
+		<item name="Tungsten Hammer (3487)" itemImage="3487" />
+		<item name="Tungsten Axe (3488)" itemImage="3488" />
+		<item name="Tungsten Shortsword (3489)" itemImage="3489" />
+		<item name="Tungsten Broadsword (3490)" itemImage="3490" />
+		<item name="Tungsten Pickaxe (3491)" itemImage="3491" />
+		<item name="Lead Bow (3492)" itemImage="3492" />
+		<item name="Lead Hammer (3493)" itemImage="3493" />
+		<item name="Lead Axe (3494)" itemImage="3494" />
+		<item name="Lead Shortsword (3495)" itemImage="3495" />
+		<item name="Lead Broadsword (3496)" itemImage="3496" />
+		<item name="Lead Pickaxe (3497)" itemImage="3497" />
+		<item name="Tin Bow (3498)" itemImage="3498" />
+		<item name="Tin Hammer (3499)" itemImage="3499" />
+		<item name="Tin Axe (3500)" itemImage="3500" />
+		<item name="Tin Shortsword (3501)" itemImage="3501" />
+		<item name="Tin Broadsword (3502)" itemImage="3502" />
+		<item name="Tin Pickaxe (3503)" itemImage="3503" />
+		<item name="Copper Bow (3504)" itemImage="3504" />
+		<item name="Copper Hammer (3505)" itemImage="3505" />
+		<item name="Copper Axe (3506)" itemImage="3506" />
+		<item name="Copper Shortsword (3507)" itemImage="3507" />
+		<item name="Copper Broadsword (3508)" itemImage="3508" />
+		<item name="Copper Pickaxe (3509)" itemImage="3509" />
+		<item name="Silver Bow (3510)" itemImage="3510" />
+		<item name="Silver Hammer (3511)" itemImage="3511" />
+		<item name="Silver Axe (3512)" itemImage="3512" />
+		<item name="Silver Shortsword (3513)" itemImage="3513" />
+		<item name="Silver Broadsword (3514)" itemImage="3514" />
+		<item name="Silver Pickaxe (3515)" itemImage="3515" />
+		<item name="Gold Bow (3516)" itemImage="3516" />
+		<item name="Gold Hammer (3517)" itemImage="3517" />
+		<item name="Gold Axe (3518)" itemImage="3518" />
+		<item name="Gold Shortsword (3519)" itemImage="3519" />
+		<item name="Gold Broadsword (3520)" itemImage="3520" />
+		<item name="Gold Pickaxe (3521)" itemImage="3521" />
 		<item name="Solar Flare Hamaxe" itemImage="3522" />
 		<item name="Vortex Hamaxe" itemImage="3523" />
 		<item name="Nebula Hamaxe" itemImage="3524" />
@@ -4914,8 +4977,8 @@
 		<item name="Trapped Meteorite Chest" itemImage="3702" />
 		<item name="Trapped Granite Chest" itemImage="3703" />
 		<item name="Trapped Marble Chest" itemImage="3704" />
-		<item name="ItemName.Fake_newchest1" itemImage="3705" />
-		<item name="ItemName.Fake_newchest2" itemImage="3706" />
+		<item name="Fake_newchest1" itemImage="3705" />
+		<item name="Fake_newchest2" itemImage="3706" />
 		<item name="Teal Pressure Pad" itemImage="3707" />
 		<item name="Wall Creeper Statue" itemImage="3708" />
 		<item name="Unicorn Statue" itemImage="3709" />
@@ -4973,6 +5036,12 @@
 		<item name="Silly Purple Balloon Wall" itemImage="3761" />
 		<item name="Silly Green Balloon Wall" itemImage="3762" />
 		<item name="0x33's Aviators" itemImage="3763" />
+		<item name="Blue Phasesaber (3764)" itemImage="3764" />
+		<item name="Red Phasesaber (3765)" itemImage="3765" />
+		<item name="Green Phasesaber (3766)" itemImage="3766" />
+		<item name="Purple Phasesaber (3767)" itemImage="3767" />
+		<item name="White Phasesaber (3768)" itemImage="3768" />
+		<item name="Yellow Phasesaber (3769)" itemImage="3769" />
 		<item name="Djinn's Curse" itemImage="3770" />
 		<item name="Ancient Horn" itemImage="3771" />
 		<item name="Mandible Blade" itemImage="3772" />
@@ -5050,8 +5119,13 @@
 		<item name="Etherian Wyvern Banner" itemImage="3844" />
 		<item name="Etherian Javelin Thrower Banner" itemImage="3845" />
 		<item name="Etherian Lightning Bug Banner" itemImage="3846" />
+		<item name="Ogre Mask (3847)" itemImage="3847" />
+		<item name="Goblin Mask" itemImage="3848" />
+		<item name="Goblin Bomber Cap" itemImage="3849" />
+		<item name="Etherian Javelin" itemImage="3850" />
+		<item name="Kobold Dynamite Backpack" itemImage="3851" />
 		<item name="Tome of Infinite Wisdom" itemImage="3852" />
-		<item name="ItemName.BoringBow" itemImage="3853" />
+		<item name="Boring Bow" itemImage="3853" />
 		<item name="Phantom Phoenix" itemImage="3854" />
 		<item name="Gato Egg" itemImage="3855" />
 		<item name="Creeper Egg" itemImage="3856" />
@@ -5059,6 +5133,8 @@
 		<item name="Sky Dragon's Fury" itemImage="3858" />
 		<item name="Aerial Bane" itemImage="3859" />
 		<item name="Treasure Bag (Betsy)" itemImage="3860" />
+		<item name="Boss Bag Ogre" itemImage="3861" />
+		<item name="Boss Bag Dark Mage" itemImage="3862" />
 		<item name="Betsy Mask" itemImage="3863" />
 		<item name="Dark Mage Mask" itemImage="3864" />
 		<item name="Ogre Mask" itemImage="3865" />
@@ -5174,6 +5250,7 @@
 		<item name="Lesion Work Bench" itemImage="3975" />
 		<item name="Trapped Lesion Chest" itemImage="3976" />
 		<item name="Hat Rack" itemImage="3977" />
+		<item name="Color Only Dye" itemImage="3978" />
 		<item name="Pearlwood Crate" itemImage="3979" />
 		<item name="Mythril Crate" itemImage="3980" />
 		<item name="Titanium Crate" itemImage="3981" />
@@ -5205,6 +5282,7 @@
 		<item name="Stinger Necklace" itemImage="4007" />
 		<item name="Ultrabright Helmet" itemImage="4008" />
 		<item name="Apple" itemImage="4009" />
+		<item name="Apple Pie Slice" itemImage="4010" />
 		<item name="Apple Pie" itemImage="4011" />
 		<item name="Banana Split" itemImage="4012" />
 		<item name="BBQ Ribs" itemImage="4013" />
@@ -5252,6 +5330,7 @@
 		<item name="Dunerider Boots" foundIn="Chest" itemImage="4055" />
 		<item name="Ancient Chisel" foundIn="Chest" itemImage="4056" />
 		<item name="Rain Song" itemImage="4057" />
+		<item name="Skull Bow" itemImage="4058" />
 		<item name="Fossil Pickaxe" itemImage="4059" />
 		<item name="Super Star Shooter" itemImage="4060" />
 		<item name="Storm Spear" foundIn="Chest" itemImage="4061" />
@@ -5336,6 +5415,7 @@
 		<item name="Spider Nest Wall" itemImage="4140" />
 		<item name="Meteorite Toilet" itemImage="4141" />
 		<item name="Decay Chamber" itemImage="4142" />
+		<item name="Mana Cloak Star" itemImage="4143" />
 		<item name="Terragrim" itemImage="4144" />
 		<item name="Solar Bathtub" itemImage="4145" />
 		<item name="Solar Bed" itemImage="4146" />
@@ -5811,7 +5891,7 @@
 		<item name="Lemonade" itemImage="4616" />
 		<item name="Frozen Banana Daiquiri" itemImage="4617" />
 		<item name="Peach Sangria" itemImage="4618" />
-		<item name="Pi?a Colada" itemImage="4619" />
+		<item name="Pi&#241;a Colada" itemImage="4619" />
 		<item name="Tropical Smoothie" itemImage="4620" />
 		<item name="Bloody Moscato" itemImage="4621" />
 		<item name="Smoothie of Darkness" itemImage="4622" />
@@ -5914,6 +5994,7 @@
 		<item name="Granite Column" itemImage="4719" />
 		<item name="Sandstone Column" itemImage="4720" />
 		<item name="Mushroom Beam" itemImage="4721" />
+		<item name="First Fractal" itemImage="4722" />
 		<item name="Nevermore" itemImage="4723" />
 		<item name="Reborn" itemImage="4724" />
 		<item name="Graveyard" itemImage="4725" />
@@ -6204,7 +6285,7 @@
 		<item name="Treasure Magnet" foundIn="Chest" itemImage="5010" />
 		<item name="Mace" foundIn="Chest" itemImage="5011" />
 		<item name="Flaming Mace" itemImage="5012" />
-		<item name="ItemName.SleepingIcon" itemImage="5013" />
+		<item name="Sleeping Icon" itemImage="5013" />
 		<item name="Otherworldly Music Box (Rain)" itemImage="5014" />
 		<item name="Otherworldly Music Box (Overworld Day)" itemImage="5015" />
 		<item name="Otherworldly Music Box (Night)" itemImage="5016" />
@@ -6670,6 +6751,7 @@
 		<item name="Starcrash" itemImage="5476" />
 		<item name="Vulgar Display of Flower" itemImage="5477" />
 		<item name="Electric Eel" itemImage="5478" />
+		<item name="Constellation (5479)" itemImage="5479" />
 		<item name="Possession" itemImage="5480" />
 		<item name="Portable Kiln" itemImage="5481" />
 		<item name="Alchemy Flask" itemImage="5482" />
@@ -7325,13 +7407,15 @@
 		<item name="Boulder Block" itemImage="6132" />
 		<item name="Boulder Wall" itemImage="6133" />
 		<item name="Sharp Spike Block" itemImage="6134" />
+		<item name="Demon Altar (6135)" itemImage="6135" />
+		<item name="Crimson Altar (6136)" itemImage="6136" />
 		<item name="Luna's Runic Pixie Hood" itemImage="6137" />
 		<item name="Luna's Runic Pixie Shirt" itemImage="6138" />
 		<item name="Luna's Runic Pixie Pants" itemImage="6139" />
 		<item name="Luna's Runic Pixie Wings" itemImage="6140" />
 		<item name="Luna's Runic Pixie Cloak" itemImage="6141" />
 		<item name="Huge Dragon Egg" itemImage="6142" />
-		<item name="ItemName.FoxparksTagEffect" itemImage="6143" />
+		<item name="Deprecated6143" itemImage="6143" />
 		<item name="Music Box (Skeletron)" itemImage="6144" />
 		<item name="Music Box (Rainbow Boulder)" itemImage="6145" />
 		<item name="Music Box (Silence)" itemImage="6146" />
@@ -7384,6 +7468,7 @@
 		<item name="Chaos Cylinder (Random)" itemImage="6193" />
 		<item name="Chaos Cylinder (Simple)" itemImage="6194" />
 		<item name="Guide to Old World Parkour (Inactive)" itemImage="6195" />
+		<!-- End items -->
 	</items>
 	<namechanges>
 		<item name="Ball 'O Hurt" newName="Ball O' Hurt" />
@@ -7558,6 +7643,72 @@
 			<marker name="Office Chest"  />
 			<marker name="Forbidden Chest"  />
 			<marker name="Boulder Chest"  />
+			<marker name="Dresser"  />
+			<marker name="Ebonwood Dresser"  />
+			<marker name="Rich Mahogany Dresser"  />
+			<marker name="Pearlwood Dresser"  />
+			<marker name="Shadewood Dresser"  />
+			<marker name="Blue Dungeon Dresser"  />
+			<marker name="Green Dungeon Dresser"  />
+			<marker name="Pink Dungeon Dresser"  />
+			<marker name="Golden Dresser"  />
+			<marker name="Obsidian Dresser"  />
+			<marker name="Bone Dresser"  />
+			<marker name="Cactus Dresser"  />
+			<marker name="Spooky Dresser"  />
+			<marker name="Skyware Dresser"  />
+			<marker name="Honey Dresser"  />
+			<marker name="Lihzahrd Dresser"  />
+			<marker name="Palm Wood Dresser"  />
+			<marker name="Mushroom Dresser"  />
+			<marker name="Boreal Wood Dresser"  />
+			<marker name="Slime Dresser"  />
+			<marker name="Pumpkin Dresser"  />
+			<marker name="Steampunk Dresser"  />
+			<marker name="Glass Dresser"  />
+			<marker name="Flesh Dresser"  />
+			<marker name="Martian Dresser"  />
+			<marker name="Meteorite Dresser"  />
+			<marker name="Granite Dresser"  />
+			<marker name="Marble Dresser"  />
+			<marker name="Crystal Dresser"  />
+			<marker name="Dynasty Dresser"  />
+			<marker name="Frozen Dresser"  />
+			<marker name="Living Wood Dresser"  />
+			<marker name="Spider Dresser"  />
+			<marker name="Lesion Dresser"  />
+			<marker name="Solar Dresser"  />
+			<marker name="Vortex Dresser"  />
+			<marker name="Nebula Dresser"  />
+			<marker name="Stardust Dresser"  />
+			<marker name="Sandstone Dresser"  />
+			<marker name="Bamboo Dresser"  />
+			<marker name="Reef Dresser"  />
+			<marker name="Balloon Dresser"  />
+			<marker name="Ash Wood Dresser"  />
+			<marker name="Aetherium Dresser"  />
+			<marker name="Fallen Star Dresser"  />
+			<marker name="Feywood Dresser"  />
+			<marker name="Hallowed Dresser"  />
+			<marker name="Gothic Dresser"  />
+			<marker name="Demonite Dresser"  />
+			<marker name="Crimtane Dresser"  />
+			<marker name="Snow Dresser"  />
+			<marker name="Flinx Fur Dresser"  />
+			<marker name="Pine Dresser"  />
+			<marker name="Easter Dresser"  />
+			<marker name="Stone Dresser"  />
+			<marker name="Jellyfish Dresser"  />
+			<marker name="Harpy Dresser"  />
+			<marker name="Cloud Dresser"  />
+			<marker name="Duskware Dresser"  />
+			<marker name="Librarian Dresser"  />
+			<marker name="Spike Dresser"  />
+			<marker name="Office Dresser"  />
+			<marker name="Forbidden Dresser"  />
+			<marker name="Aquarium Dresser"  />
+			<marker name="Boulder Dresser"  />
+			<marker name="Unknown Dresser"  />
 		</markerset>
 		<markerset name="Gems">
 			<marker name="Amethyst"  />
@@ -7640,7 +7791,7 @@
 		<object name="Water" type="Liquid" color="#000CFF" officialColor="#093DBF" />
 		<object name="Lava" type="Liquid" color="#FF4000" officialColor="#FD2003" />
 		<object name="Honey" type="Liquid" color="#FFDB3A" officialColor="#FEC214" />
-		<object name="Shimmer" type="Liquid" color="#BD9FE9" officialColor="#BD9FE9" />
+		<object name="Shimmer" type="Liquid" color="#C3A2EF" officialColor="#C3A2EF" />
 
 		<!-- Wire does not have an official color so it's copied over -->
 		<object name="Red Wire" type="Wire" color="#FD3A3D" officialColor="#FD3A3D" />

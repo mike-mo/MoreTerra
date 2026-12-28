@@ -4,7 +4,8 @@ namespace MoreTerra.Tests;
 internal static class WorldFixture
 {
     public static void Write(string path, int version = 318, int firstStyle = 0, int secondStyle = 0,
-        (int X, int Tile, int FrameX, int FrameY)[]? samples = null, string worldName = "Fixture World")
+        (int X, int Tile, int FrameX, int FrameY)[]? samples = null, string worldName = "Fixture World", Guid guid = default,
+        int secondItem = 13, bool dressers = false)
     {
         using var file = File.Create(path);
         using var w = new BinaryWriter(file);
@@ -17,7 +18,7 @@ internal static class WorldFixture
         w.Write(new byte[6 * sizeof(int)]);
         w.Write((short)512);
         var frames = new byte[64];
-        foreach (int id in new[] { 12, 21, 178, 185, 186, 187, 467 })
+        foreach (int id in new[] { 12, 21, 88, 178, 185, 186, 187, 467 })
             frames[id / 8] |= (byte)(1 << (id % 8));
         w.Write(frames);
 
@@ -35,7 +36,7 @@ internal static class WorldFixture
         if (version == 179) w.Write(123);
         if (version > 179) w.Write("12345");
         if (version >= 179) w.Write(1234L);
-        if (version >= 181) w.Write(new byte[16]);
+        if (version >= 181) w.Write(guid.ToByteArray());
         w.Write(42);
         w.Write(0); w.Write(7680); w.Write(0); w.Write(6720);
         w.Write(420); w.Write(480);
@@ -85,16 +86,17 @@ internal static class WorldFixture
 
             void Object(int left, int top, int id, bool water = false, int style = 0)
             {
-                if (x != left && x != left + 1) return;
+                int width = id == 88 ? 3 : 2;
+                if (x < left || x >= left + width) return;
                 AirUntil(top);
                 for (int dy = 0; dy < 2; dy++)
-                    Frame(id, style * 36 + (x - left) * 18, dy * 18, water);
+                    Frame(id, (style * width + x - left) * 18, dy * 18, water);
             }
 
             Object(60, 120, 12, water: true);
             Object(100, 120, 12);
-            Object(60, 180, version >= 225 ? 467 : 21, style: firstStyle);
-            Object(100, 180, 21, style: secondStyle);
+            Object(60, 180, dressers ? 88 : version >= 225 ? 467 : 21, style: firstStyle);
+            Object(100, 180, dressers ? 88 : 21, style: secondStyle);
             if (x is >= 139 and <= 141)
             {
                 AirUntil(120);
@@ -134,13 +136,18 @@ internal static class WorldFixture
         foreach (int x in new[] { 60, 100 })
         {
             w.Write(x); w.Write(180);
-            w.Write($"Chest {x}");
-            int slots = version >= 294 && x == 100 ? 3 : 40;
+            w.Write(dressers ? x == 60 ? "Wardrobe" : "" : $"Chest {x}");
+            int slots = version >= 294 && x == 100 && !dressers ? 3 : 40;
             if (version >= 294) w.Write(slots);
+            if (dressers && x == 100)
+            {
+                w.Write(new byte[2 * slots]);
+                continue;
+            }
             w.Write((short)5); w.Write(2); w.Write((byte)0);
             w.Write((short)2); w.Write(1); w.Write((byte)0);
             w.Write(new byte[2 * (slots - 3)]);
-            w.Write((short)1); w.Write(x == 60 ? 29 : 13); w.Write((byte)7);
+            w.Write((short)1); w.Write(x == 60 ? 29 : secondItem); w.Write((byte)7);
         }
 
         Section(3);

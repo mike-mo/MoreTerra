@@ -14,7 +14,7 @@ namespace MoreTerra
 		#region Constructors
 		public FormEntryBox()
 		{
-			this.Icon = Properties.Resources.Cannon;
+			this.Icon = Properties.Resources.AppIcon;
 			this.ShowInTaskbar = false;
 			InitializeComponent();
 		}

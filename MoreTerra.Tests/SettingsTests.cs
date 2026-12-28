@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using MoreTerra.Structures;
 
 namespace MoreTerra.Tests;
@@ -31,6 +32,42 @@ public sealed class SettingsTests : AppTest
         Settings.CurrentSettingsName = "Default";
         Assert.True(Settings.DrawMarker(MarkerType.Heart));
         Assert.Equal(["Life Crystal"], Settings.FilterItemStates);
+    }
+
+    [Fact]
+    public void RepairsBareAmpersandsWithoutDoubleEscapingExistingEntities()
+    {
+        string path = Path.Combine(Temp.FullName, "settings.xml");
+        File.WriteAllText(path, """
+            <UserSettings version="1">
+              <Settings name="Default">
+                <item name="InputWorldDirectory" value="C:\A & B\C &amp; D\&#69;&#x46;" />
+              </Settings>
+            </UserSettings>
+            """);
+
+        const string expected = @"C:\A & B\C & D\EF";
+        Settings.Initialize(path);
+        Assert.Equal(expected, Settings.InputWorldDirectory);
+        Settings.SaveSettings();
+        var saved = XDocument.Load(path).Root!.Element("Settings")!.Elements("item");
+        var directory = Assert.Single(saved, item => (string?)item.Attribute("name") == "InputWorldDirectory");
+        Assert.Equal(expected, (string?)directory.Attribute("value"));
+    }
+
+    [Fact]
+    public void FailedBackupPreventsOverwriteEvenAfterTheLockIsReleased()
+    {
+        string path = Path.Combine(Temp.FullName, "settings.xml");
+        File.WriteAllText(path, "<broken");
+        using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var error = Assert.Throws<InvalidDataException>(() => Settings.Initialize(path));
+            Assert.Contains("will not overwrite", error.Message);
+        }
+
+        Settings.SaveSettings();
+        Assert.Equal("<broken", File.ReadAllText(path));
     }
 
     [Theory]

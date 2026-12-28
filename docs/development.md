@@ -1,0 +1,60 @@
+# Build and test MoreTerra
+
+[Back to MoreTerra](../README.md)
+
+## Building
+Install the .NET 11 SDK (`winget install Microsoft.DotNet.SDK.11`), then:
+
+```
+dotnet build WorldView\MoreTerra.sln -c Release
+```
+
+## Local tests
+On Windows x64 with the .NET 11 SDK, run from the repository root:
+
+```powershell
+dotnet restore WorldView\MoreTerra.sln
+dotnet test WorldView\MoreTerra.sln -c Debug --no-restore
+dotnet test WorldView\MoreTerra.sln -c Release --no-restore
+```
+
+Run the viewport and marker label tests separately with Node.js 20 or later: `node --test MoreTerra.Tests\Viewport.test.js`. No npm packages are needed.
+
+Restore needs NuGet packages once. The tests themselves run offline, without Terraria, personal saves or GitHub Actions. They generate small `.wld` files, use temporary settings and exercise the real reader, PNG renderer, executable and batch file. They check marker pixels for gems, caches, Enchanted Swords and chest styles, including frames that should not produce markers. They also cover cropping, CSV and XML chest exports, settings recovery, quoted arguments and failure exit codes.
+
+The WinForms tests run real controls and background workers on a dedicated STA thread without showing desktop windows. They switch between worlds and backups, check the summary, edit chest filters, switch and delete presets, toggle a marker, export PNG and HTML maps, reopen and edit a MoreTerra Enhanced PNG without the world and retry after read or write failures. They don't drive native file pickers, display error dialogs or launch an image viewer or browser.
+
+## Changing the markers
+The map markers are 16x16 pixel art in [tools/markers/markers.png](../tools/markers/markers.png), one marker per 16x16 cell. [markers.json](../tools/markers/markers.json) maps each cell to a file in `WorldView\Resources`. Edit the sheet in any pixel editor (hard pixels, no antialiasing), then run `python tools\markers\slice_markers.py` (needs Pillow) and rebuild. Give each new marker a unique three-letter code in [MarkerKeys.json](../WorldView/Desktop/MarkerKeys.json). Run `python tools\markers\make_legend.py` to refresh the [symbol legend](explore.md#symbol-legend).
+
+Tile 88 has 65 dresser styles (0 through 64). Its 3 by 2 tile frame starts at `style * 54, 0`. Inventory coordinates refer to that top-left tile, not the center of the icon. Keep the Containers list in `Items.xml` in `ChestType` order for Classic. Dresser markers start at 216 to leave the existing chest and NPC IDs unchanged. Unknown styles use **Unknown Dresser** (`UDR`).
+
+## Documentation screenshots
+
+The README and guides show a player's Terraria PC world under the name **The Evergreen Highlands**. The captures use a read-only copy named `Highlands.wld` and a separate MoreTerra profile. The browser view comes from opening an Interactive HTML export offline.
+
+When updating screenshots, keep personal paths, seeds, pins, chest names and sign text out of view. Commit only flat screenshots. Keep the save, profile and map exports out of the repository.
+
+## Lantern Vale
+
+To try MoreTerra without a personal save, generate the Lantern Vale demo. The [generator](../tools/make_demo.py) draws the terrain and writes six sections in the same format as our [reader fixtures](../MoreTerra.Tests/WorldFixture.cs). It doesn't read an existing save. The result is for MoreTerra only, not a playable Terraria world or a compatibility sample.
+
+With Python and Pillow installed, create a new file outside your Terraria saves:
+
+```powershell
+python tools\make_demo.py "$env:TEMP\Lantern Vale.wld"
+```
+
+Open it with **Browse**, choose **Explore map** and use the **Explorer** preset with **Marker labels** on. Search for `Hermes Boots` to find the Lower gallery chest.
+
+## Updating the compatibility catalog
+
+The app, tests and packager use the checked-in [Items.xml](../WorldView/Resources/Items.xml). Only maintainers refreshing its generated sections need a local Windows installation of Terraria. From PowerShell 7.4 or later, pass the path to your copy:
+
+```powershell
+.\tools\Update-Catalog.ps1 -TerrariaExe 'C:\Program Files (x86)\Steam\steamapps\common\Terraria\Terraria.exe'
+```
+
+The [generator](../tools/Update-Catalog.ps1) reads public numeric IDs and checks English item names for chest search. It doesn't launch the game. The current catalog uses the PC 1.4.6.2 ID ranges. MoreTerra supplies its own material colors, marker assignments and chest filter choices. Edit those in the generator, not the generated sections. Leave the earlier MoreTerra entries in place for legacy IDs. Review the diff and run both test configurations after regenerating.
+
+For packaging and versioning, see [Make a release](release.md).

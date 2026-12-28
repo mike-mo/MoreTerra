@@ -1,0 +1,148 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+using MoreTerra.Utilities;
+using static MoreTerra.Utilities.InteractiveMap;
+
+namespace MoreTerra;
+
+internal sealed class EnhancedMapForm : Form
+{
+    private readonly Map original;
+    private readonly PictureBox preview = new() { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom };
+    private readonly ListView layers = Checklist("Layers");
+    private readonly ListView items = Checklist("Chest items");
+    private readonly CheckBox filter = new() { Text = "Only chests with checked items", AutoSize = true };
+    private bool changingLayers;
+
+    private static ListView Checklist(string name)
+    {
+        var list = new ListView
+        {
+            Name = name, AccessibleName = name, CheckBoxes = true, View = View.Details,
+            HeaderStyle = ColumnHeaderStyle.None, FullRowSelect = true, Dock = DockStyle.Fill
+        };
+        list.Columns.Add(name);
+        list.Resize += (_, _) => list.Columns[0].Width = -2;
+        return list;
+    }
+
+    internal EnhancedMapForm(string path)
+    {
+        original = EnhancedPng.Load(path);
+        Text = "MoreTerra Enhanced PNG | " + original.name;
+        StartPosition = FormStartPosition.CenterParent;
+        MinimumSize = new Size(760, 500);
+        Size = new Size(1080, 660);
+        AutoScaleMode = AutoScaleMode.Font;
+        foreach (var layer in original.layers)
+            layers.Items.Add(new ListViewItem(layer.name) { Checked = layer.visible });
+        filter.Checked = original.chestFilter != null;
+        items.Enabled = filter.Checked;
+        var selected = original.chestFilter?.ToHashSet();
+        var names = original.layers.SelectMany(l => l.markers).SelectMany(m => m.items ?? [])
+            .Select(i => i.name).Concat(original.chestFilter ?? []).Distinct().Order();
+        foreach (string name in names)
+            items.Items.Add(new ListViewItem(name) { Checked = selected?.Contains(name) == true });
+
+        var sidebar = new TableLayoutPanel { Dock = DockStyle.Left, Width = 245, RowCount = 4, ColumnCount = 1 };
+        sidebar.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        sidebar.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
+        sidebar.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        sidebar.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
+        var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
+        var show = new Button { Text = "Show all", AutoSize = true };
+        var hide = new Button { Text = "Hide all", AutoSize = true };
+        buttons.Controls.AddRange([show, hide]);
+        sidebar.Controls.Add(buttons);
+        sidebar.Controls.Add(layers);
+        sidebar.Controls.Add(filter);
+        sidebar.Controls.Add(items);
+
+        var actions = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(4) };
+        var save = new Button { Text = "Save MoreTerra Enhanced PNG copy...", AutoSize = true };
+        var html = new Button { Text = "Export Interactive HTML...", AutoSize = true };
+        actions.Controls.AddRange([save, html, new Label
+        {
+            Text = "Both formats include hidden layers, chest and dresser contents and sign text.",
+            AutoSize = true, Anchor = AnchorStyles.Left
+        }]);
+        Controls.AddRange([preview, sidebar, actions]);
+        show.Click += (_, _) => SetLayers(true);
+        hide.Click += (_, _) => SetLayers(false);
+        layers.ItemChecked += (_, _) => UpdatePreview();
+        items.ItemChecked += (_, _) => UpdatePreview();
+        filter.CheckedChanged += (_, _) => { items.Enabled = filter.Checked; UpdatePreview(); };
+        save.Click += (_, _) => SaveCopy(false);
+        html.Click += (_, _) => SaveCopy(true);
+        UpdatePreview();
+    }
+
+    private void SetLayers(bool visible)
+    {
+        changingLayers = true;
+        foreach (ListViewItem item in layers.Items) item.Checked = visible;
+        changingLayers = false;
+        UpdatePreview();
+    }
+
+    private Map Selection() => original with
+    {
+        layers = original.layers.Select((layer, i) => layer with { visible = layers.Items[i].Checked }).ToArray(),
+        chestFilter = filter.Checked ? items.CheckedItems.Cast<ListViewItem>().Select(i => i.Text).ToArray() : null
+    };
+
+    private void UpdatePreview()
+    {
+        if (changingLayers) return;
+        Image previous = preview.Image;
+        preview.Image = EnhancedPng.Render(Selection());
+        previous?.Dispose();
+    }
+
+    private void SaveCopy(bool html)
+    {
+        using var dialog = new SaveFileDialog
+        {
+            Title = html ? "Export Interactive HTML" : "Save MoreTerra Enhanced PNG copy",
+            Filter = html ? "Interactive map (*.html)|*.html" : "MoreTerra Enhanced PNG (*.png)|*.png",
+            RestoreDirectory = true,
+            OverwritePrompt = false
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        try
+        {
+            SaveCopy(dialog.FileName, html);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ExternalException)
+        {
+            MessageBox.Show(this, ex.Message, "Could not save map copy", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    internal void SaveCopy(string path, bool html)
+    {
+        if (!path.EndsWith(html ? ".html" : ".png", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Choose a new file with the selected extension.");
+        var map = Selection();
+        if (html)
+        {
+            var layersInCrop = map.layers.Select(layer => layer with
+            {
+                markers = layer.markers.Where(m => !m.clipped.HasValue).ToArray()
+            }).Where(layer => layer.markers.Length != 0).ToArray();
+            InteractiveMap.Write(path, map with { layers = layersInCrop }, newFile: true);
+        }
+        else
+            EnhancedPng.Save(path, map, (Bitmap)preview.Image, newFile: true);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) preview.Image?.Dispose();
+        base.Dispose(disposing);
+    }
+}

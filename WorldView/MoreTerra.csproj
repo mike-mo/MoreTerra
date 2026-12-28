@@ -7,11 +7,11 @@
     <RootNamespace>MoreTerra</RootNamespace>
     <AssemblyName>MoreTerra</AssemblyName>
     <StartupObject>MoreTerra.Program</StartupObject>
-    <ApplicationIcon>Resources\cannon.ico</ApplicationIcon>
+    <ApplicationIcon>Resources\MoreTerra.ico</ApplicationIcon>
     <Product>MoreTerra</Product>
     <AssemblyTitle>MoreTerra</AssemblyTitle>
     <Company>MoreTerra Team</Company>
-    <Version>2.0.0</Version>
+    <Version>3.0.0</Version>
     <!-- Keep the product version at X.Y.Z instead of appending the git commit. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -20,15 +20,10 @@
          prompt that links to the download page. -->
     <SelfContained>false</SelfContained>
     <RollForward>Major</RollForward>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <!-- Keep the win-x64 archive flat instead of shipping a runtimes subtree. -->
+    <WebView2NeverCopyLoaderDllToOutputDirectory Condition="'$(RuntimeIdentifier)' == 'win-x64'">true</WebView2NeverCopyLoaderDllToOutputDirectory>
   </PropertyGroup>
-
-  <ItemGroup>
-    <!-- Older files that were never part of the build. -->
-    <Compile Remove="Constants.cs" />
-    <Compile Remove="Structures\SerializableDictionary.cs" />
-    <Compile Remove="Structures\TileType.cs" />
-    <Compile Remove="Utilities\Util.cs" />
-  </ItemGroup>
 
   <ItemGroup>
     <Compile Update="Properties\Resources.Designer.cs">
@@ -53,5 +48,21 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" GeneratePathProperty="true" PrivateAssets="all" />
+    <None Condition="'$(RuntimeIdentifier)' == 'win-x64'" Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" Link="WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(PkgMicrosoft_Web_WebView2)\LICENSE.txt" Link="WebView2-LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(PkgMicrosoft_Web_WebView2)\NOTICE.txt" Link="WebView2-NOTICE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Desktop\*.html;Desktop\*.js;Desktop\*.css;Desktop\MarkerKeys.json" />
+    <EmbeddedResource Include="InteractiveMap.html" />
+  </ItemGroup>
+
+  <!-- The SDK adds WPF even to WinForms-only projects, bringing in a second WindowsBase. -->
+  <Target Name="ExcludeWebViewWpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
 
 </Project>
