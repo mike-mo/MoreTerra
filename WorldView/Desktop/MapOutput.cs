@@ -1,5 +1,4 @@
 using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using MoreTerra.Utilities;
@@ -26,9 +25,7 @@ internal static class MapOutput
             // Re-encode only the pixels. Never copy embedded chunks from the input.
             using var buffer = new MemoryStream(options.CurrentView, writable: false);
             using var view = new Bitmap(buffer);
-            using var pixels = new Bitmap(view);
-            using var outputFile = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
-            pixels.Save(outputFile, ImageFormat.Png);
+            PngCredits.Save(path, view, map.name, newFile: true);
             return;
         }
 
@@ -93,9 +90,6 @@ internal static class MapOutput
         if (options.Format == 1)
             EnhancedPng.Save(path, output, image, newFile: true);
         else
-        {
-            using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
-            image.Save(stream, ImageFormat.Png);
-        }
+            PngCredits.Save(path, image, output.name, newFile: true);
     }
 }

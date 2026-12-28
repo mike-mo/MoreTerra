@@ -2,18 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Text;
-using System.IO;
 using System.Text.Json;
 
 namespace MoreTerra.Utilities;
 
 internal sealed class MarkerLabels(Size size)
 {
-    internal static string Script()
-    {
-        using var reader = new StreamReader(typeof(MarkerLabels).Assembly.GetManifestResourceStream("MoreTerra.Desktop.MarkerLabels.js"));
-        return reader.ReadToEnd();
-    }
+    internal static string Script() => Global.ResourceText("Desktop.MarkerLabels.js");
 
     private static readonly Dictionary<string, string> Keys = LoadKeys();
 

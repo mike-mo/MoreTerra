@@ -30,6 +30,15 @@ public sealed class EnhancedPngTests : AppTest
         }
     }
 
+    internal static void EqualMapPixels(Bitmap map, Bitmap exported)
+    {
+        int strip = map.Width >= 420 ? 34 : map.Width >= 220 ? 54 : 90;
+        Assert.Equal(new Size(map.Width, map.Height + strip), exported.Size);
+        using var top = exported.Clone(new Rectangle(Point.Empty, map.Size), exported.PixelFormat);
+        EqualPixels(map, top);
+        Assert.Equal(0x152232, exported.GetPixel(0, map.Height).ToArgb() & 0xffffff);
+    }
+
     [Theory]
     [InlineData(9, ChestType.ObsidianDresser)]
     [InlineData(99, ChestType.UnknownDresser)]
@@ -79,7 +88,7 @@ public sealed class EnhancedPngTests : AppTest
         using var regular = Read().CreatePreviewPNG(MapPath, null);
         using var enhanced = Read().CreateEnhancedPNG(EnhancedPath, null);
         using var decoded = new Bitmap(EnhancedPath);
-        EqualPixels(regular, decoded);
+        EqualMapPixels(regular, decoded);
         foreach (string name in Settings.MarkerStates.Keys) Settings.MarkerVisible(name, false);
         using var plain = Read().CreatePreviewPNG(MapPath, null);
         File.Delete(WorldPath);
@@ -219,14 +228,15 @@ public sealed class EnhancedPngTests : AppTest
             Reject(modified.ToArray());
         }
         ReplaceMetadata([99, 0]);
-        ReplaceMetadata([1, .. "null"u8]);
-        ReplaceMetadata([1, .. "<script>not data</script>"u8]);
-        ReplaceMetadata([1, .. JsonSerializer.SerializeToUtf8Bytes(map with { terrain = null, width = int.MaxValue })]);
+        ReplaceMetadata([1, .. JsonSerializer.SerializeToUtf8Bytes(map with { terrain = null })]);
+        ReplaceMetadata([2, .. "null"u8]);
+        ReplaceMetadata([2, .. "<script>not data</script>"u8]);
+        ReplaceMetadata([2, .. JsonSerializer.SerializeToUtf8Bytes(map with { terrain = null, width = int.MaxValue })]);
         var first = map.layers[0].markers[0];
         map.layers[0].markers[0] = first with { footprint = new InteractiveMap.Footprint(int.MaxValue, 2) };
-        ReplaceMetadata([1, .. JsonSerializer.SerializeToUtf8Bytes(map with { terrain = null })]);
+        ReplaceMetadata([2, .. JsonSerializer.SerializeToUtf8Bytes(map with { terrain = null })]);
         map.layers[0].markers[0] = first;
         map.layers[0] = map.layers[0] with { icon = "not an image"u8.ToArray() };
-        ReplaceMetadata([1, .. JsonSerializer.SerializeToUtf8Bytes(map with { terrain = null })]);
+        ReplaceMetadata([2, .. JsonSerializer.SerializeToUtf8Bytes(map with { terrain = null })]);
     }
 }

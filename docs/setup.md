@@ -38,6 +38,8 @@ Open PowerShell in the extracted folder. Replace the paths below with your world
 
 `--config` takes the exact [Classic preset](explore.md#saved-preferences-and-classic-tools) name, including capitalization. Omit `--config "Server map"` to use the last selected preset.
 
+The PNG includes the world name and a MoreTerra credit below the map. If a script reads tile colors, use the [map dimensions](export.md#destination-and-border) rather than the full image height.
+
 For scheduled renders, check the exit code. Help and successful renders return zero. Invalid arguments, missing files or presets, initialization failures and failed renders return nonzero.
 
 To isolate a run, set `MORETERRA_DATA_DIRECTORY` to a separate writable folder for settings, logs and marker resources. This skips migration of old profile folders and automatic Documents and Steam discovery. A new isolated profile starts with blank world and output directory preferences.

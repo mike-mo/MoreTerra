@@ -14,7 +14,7 @@ Choose **Export map** from the library or map. Exports cover the whole saved are
 | **MoreTerra Enhanced PNG** | The same marked image. Reopen in MoreTerra for full marker and chest filtering. | The marked image, clean terrain, icons, marker locations and selections, including hidden layers, chest contents and sign text. |
 | **Interactive HTML** | An offline map with category switches and item search limited to the exported selection. | The viewer, clean terrain, icons, marker locations and selections, including hidden layers, chest contents and sign text. |
 
-**Sharing a map?** Choose **Standard PNG** to share only the image. Anyone with a MoreTerra Enhanced PNG or Interactive HTML file can read all chest and dresser contents and sign text in the exported area, even if you hide layers or filter out containers. None of the formats includes the world save.
+**Sharing a map?** Check the world name first. Every PNG includes it below the map with MoreTerra and `github.com/mike-mo/MoreTerra`. Renaming the output file won't change the name in the image. Choose **Standard PNG** to share only the image. Anyone with a MoreTerra Enhanced PNG or Interactive HTML file can read all chest and dresser contents and sign text in the exported area, even if you hide layers or filter out containers. None of the formats includes the world save.
 
 **Labels at export:** Both PNG formats draw labels into the image when enabled. Placement uses the exported dimensions, so fewer labels may fit than in a zoomed view. Reopen a MoreTerra Enhanced PNG to turn labels on or off. If you export HTML with labels on, the viewer also has a **Marker labels** switch.
 
@@ -24,19 +24,19 @@ Choose **Export map** from the library or map. Exports cover the whole saved are
 
 **Save as** shows the full destination, including the file name. Edit it or choose **Browse** to use the Windows Save As dialog. Switching formats suggests `.png`, `.enhanced.png` or `.html` and remembers paths you edited for each format. MoreTerra asks before replacing an existing export and won't replace the open source. MoreTerra starts with Standard PNG and remembers the last successful map export format across files and restarts. **Create interactive HTML** always opens with HTML selected. The command line defaults to Standard PNG.
 
-**Trim world border** defaults to the full world. To match the hidden edges of Terraria's old lighting, remove 24 tiles from the top and left and 25 from the bottom and right. New lighting removes 41 and 42 respectively. The dialog shows the resulting pixel dimensions. Trimming doesn't change brightness or edit the save.
+**Trim world border** defaults to the full world. To match the hidden edges of Terraria's old lighting, remove 24 tiles from the top and left and 25 from the bottom and right. New lighting removes 41 and 42 respectively. The dialog shows the map dimensions. PNGs add 34 pixels below the map, or more for narrow views. This also applies to Classic tools, command-line renders and the offline viewer. Tile coordinates stay the same.
 
 ## Editing a MoreTerra Enhanced PNG
 Select **MoreTerra Enhanced PNG** and click **Export PNG**. Reopen the file in MoreTerra without the `.wld`. Edit the layers, labels, dimming, icon size or chest selection and save a copy, or choose **Create interactive HTML** directly.
 
-The saved terrain colors and border are fixed. Seed and progression require a world save. Chest lists show stored items in order, not the original empty inventory slots. Trimmed images may retain positions for markers drawn at the border, but not inventories or sign text from outside the crop.
+The saved terrain colors and border are fixed. MoreTerra opens older Enhanced PNGs with or without the credit strip and adds just one strip when you export again. Seed and progression require a world save. Chest lists show stored items in order, not the original empty inventory slots. Trimmed images may retain positions for markers drawn at the border, but not inventories or sign text from outside the crop.
 
 If an older map shows a dresser as **Unknown Chest**, reopen the original `.wld` and export it again. Older images don't contain the tile frames needed to identify the style.
 
 Keep the original file. Image editors and sharing sites may strip the extra data when they re-encode a PNG. MoreTerra can't recover layers from a standard or stripped PNG. MoreTerra Enhanced PNG supports custom icons up to 256 by 256 pixels and up to 16 MiB of marker data.
 
 ## Exploring an offline map
-Open the saved `.html` file directly in a browser with JavaScript enabled. No web server or internet connection is needed. The viewer displays only its embedded map and doesn't load other files. **Download MoreTerra** opens the GitHub releases page only when clicked. For individual markers and advanced chest filters, open the `.wld` or a MoreTerra Enhanced PNG in the desktop app. The app doesn't import HTML.
+Open the saved `.html` file directly in a browser with JavaScript enabled. No web server or internet connection is needed. The viewer displays only its embedded map and doesn't load other files. **Download MoreTerra** and **Buy me a coffee** open external sites only when clicked. For individual markers and advanced chest filters, open the `.wld` or a MoreTerra Enhanced PNG in the desktop app. The app doesn't import HTML.
 
 * **Search chests and dressers** by item name within the visible selection. You can also find dressers by name, style or marker code. Use the previous and next buttons, or press `Enter` and `Shift+Enter` in the search box, to visit matches.
 * **Layers** toggles whole categories. **Show all** restores only the markers and chests selected at export. This limits the controls, not the data in the file. **Dim terrain** darkens the world without dimming the markers. Choose **Small**, **Medium** or **Large** icons. Icons grow as you zoom in and stay at least as large as the fixed-size objects they mark. Ore clusters use compact icons.

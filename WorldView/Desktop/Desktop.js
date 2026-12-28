@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id),
 const paths = {
   menu: 'M3 5h18M3 12h18M3 19h18',
   folder: 'M3 18V5h7l2 3h8v3M2 19l3-8h17l-3 8Z',
-  gear: 'm9 4 1-2h4l1 2 2 1 2-.4 2 3.5-1.5 1.6v4.6L21 16l-2 3.5-2-.5-2 1-1 2h-4l-1-2-2-1-2 .5L3 16l1.5-1.7V9.7L3 8l2-3.4L7 5Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+  gear: 'M10.4 2h3.2l.5 2.4 1.8.75 2.04-1.35 2.26 2.26-1.35 2.04.75 1.8 2.4.5v3.2l-2.4.5-.75 1.8 1.35 2.04-2.26 2.26-2.04-1.35-1.8.75-.5 2.4h-3.2l-.5-2.4-1.8-.75-2.04 1.35-2.26-2.26 1.35-2.04-.75-1.8-2.4-.5v-3.2l2.4-.5.75-1.8L3.8 6.06 6.06 3.8 8.1 5.15l1.8-.75Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z',
   help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3h.01',
   refresh: 'M20 6v5h-5M4 18v-5h5M20 11A8.2 8.2 0 0 0 5 7M4 13a8.2 8.2 0 0 0 15 4',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
@@ -136,7 +136,7 @@ function privacy(f) {
     'The marked image plus clean terrain, marker icons and locations, and your layer and chest selections.',
     'The offline viewer, clean terrain, marker icons and locations, and your layer and chest selections. Browser controls limit what you see, not what the file stores.',
   ];
-  return `<div class="notice ${f ? '' : 'safe'}" role="status">${icon(f ? 'alert' : 'shield')}<div><b>Inside the ${formats[f]} file</b>${contents[f]} Private pins are never exported.${f ? '<p>Anyone with the file can read hidden layers, all chest and dresser contents and sign text in the exported area, even when filtered out.</p>' : ''}</div></div>`;
+  return `<div class="notice ${f ? '' : 'safe'}" role="status">${icon(f ? 'alert' : 'shield')}<div><b>Inside the ${formats[f]} file</b>${contents[f]} ${f === 2 ? '' : 'A strip below the map adds the world name and MoreTerra link. '}Private pins are never exported.${f ? '<p>Anyone with the file can read hidden layers, all chest and dresser contents and sign text in the exported area, even when filtered out.</p>' : ''}</div></div>`;
 }
 const viewOnly = (v) => v.format === 0 && studio() && v.currentView;
 const pathKey = (v) => viewOnly(v) ? 'view' : v.format;
@@ -506,7 +506,8 @@ function header() {
     btn('export', 'Export map', 'export', 'solid');
 }
 function homeBar() {
-  return `${preset()}${btn('explore', 'Explore map', 'expand', 'solid wide')}${enhanced() ? btn('direct', 'Create interactive HTML', 'html', 'outline wide') : ''}`;
+  return `${preset()}${btn('explore', 'Explore map', 'expand', 'solid wide')}${enhanced() ? btn('direct', 'Create interactive HTML', 'html', 'outline wide') : ''}
+    <div class="support">${btn('coffee', 'Buy me a coffee', '', 'coffee', 'Buy me a coffee (opens in your browser)')}</div>`;
 }
 function notebook() {
   const w = source();
@@ -1585,6 +1586,10 @@ document.addEventListener('click', (e) => {
   if (b) {
     const a = b.dataset.action;
     e.preventDefault();
+    if (a === 'coffee') {
+      if (e.isTrusted) request('coffee');
+      return;
+    }
     action(a);
     if (!b.isConnected && !dialog.open && document.activeElement === document.body)
       document.querySelector(`[data-action="${a}"]`)?.focus({ preventScroll: true });
@@ -1751,7 +1756,7 @@ function request(action, data = {}, done = () => {}) {
     { open: 'Reading map...', refresh: 'Refreshing map...', export: 'Writing map...', library: 'Finding worlds...', terrain: 'Applying terrain colors...' }[
       action
     ] || 'Working...';
-  wait.showModal();
+  if (action !== 'coffee') wait.showModal();
   window.chrome.webview.postMessage({ action, ...data });
 }
 window.chrome.webview.addEventListener('message', ({ data }) => {

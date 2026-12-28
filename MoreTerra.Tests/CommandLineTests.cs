@@ -61,7 +61,8 @@ public sealed class CommandLineTests : AppTest
         Assert.Empty(result.Error);
         Assert.Contains("Done! Saved", result.Output);
         using var png = new Bitmap(MapPath);
-        Assert.Equal(new Size(431, 371), png.Size);
+        Assert.Equal(new Size(431, 371 + 34), png.Size);
+        Assert.Equal(0x152232, png.GetPixel(0, 371).ToArgb() & 0xffffff);
         Assert.Equal(0x976B4B, png.GetPixel(0, 0).ToArgb() & 0xffffff);
         Assert.Equal(Color.Lime.ToArgb(), png.GetPixel(37, 97).ToArgb());
     }

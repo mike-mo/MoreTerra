@@ -65,12 +65,8 @@ internal sealed class MainWindow : Form
 
     internal static string Page()
     {
-        static string Read(string file)
-        {
-            using var reader = new StreamReader(typeof(MainWindow).Assembly.GetManifestResourceStream("MoreTerra.Desktop." + file));
-            return reader.ReadToEnd();
-        }
-        return Read("Desktop.html").Replace("/*STYLES*/", Read("Desktop.css"))
+        static string Read(string file) => Global.ResourceText("Desktop." + file);
+        return Read("Desktop.html").Replace("/*STYLES*/", Read("Desktop.css") + "\n" + Read("Coffee.css"))
             .Replace("/*SCRIPT*/", Read("Viewport.js") + "\n" + MarkerLabels.Script() + "\n" + Read("Desktop.js"));
     }
 
@@ -197,6 +193,10 @@ internal sealed class MainWindow : Form
                 return new { catalog.Dark, settings.LastMapFormat, files = await Task.Run(catalog.List) };
             case "theme":
                 catalog.Dark = request.GetProperty("dark").GetBoolean();
+                return null;
+            case "coffee":
+                if (!ShellLauncher.TryOpen(Global.CoffeeUrl, out string error))
+                    throw new InvalidOperationException($"Couldn't open {Global.CoffeeUrl}: {error}");
                 return null;
             case "classic":
                 ShowClassic(this);

@@ -110,6 +110,7 @@
             this.label1 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.linkLabelHomepage = new System.Windows.Forms.LinkLabel();
+            this.linkLabelCoffee = new System.Windows.Forms.LinkLabel();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.labelSpecialThanks = new System.Windows.Forms.Label();
             this.groupBoxSelectWorld = new System.Windows.Forms.GroupBox();
@@ -1038,6 +1039,17 @@
             this.linkLabelHomepage.TabIndex = 6;
             this.linkLabelHomepage.TabStop = true;
             this.linkLabelHomepage.Text = "github.com/mike-mo/MoreTerra";
+            //
+            // linkLabelCoffee
+            //
+            this.linkLabelCoffee.AutoSize = true;
+            this.linkLabelCoffee.Location = new System.Drawing.Point(229, 548);
+            this.linkLabelCoffee.Padding = new System.Windows.Forms.Padding(21, 3, 0, 3);
+            this.linkLabelCoffee.Name = "linkLabelCoffee";
+            this.linkLabelCoffee.TabIndex = 6;
+            this.linkLabelCoffee.TabStop = true;
+            this.linkLabelCoffee.Text = "Treat me to a coffee?";
+            this.linkLabelCoffee.AccessibleDescription = "Open Buy Me a Coffee in your browser";
             // 
             // groupBox1
             // 
@@ -1148,11 +1160,12 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(584, 540);
+            this.ClientSize = new System.Drawing.Size(584, 574);
+            this.Controls.Add(this.linkLabelCoffee);
             this.Controls.Add(this.groupBox8);
             this.Controls.Add(this.groupBoxSelectWorld);
             this.Controls.Add(this.tabControlSettings);
-            this.MinimumSize = new System.Drawing.Size(502, 486);
+            this.MinimumSize = new System.Drawing.Size(502, 520);
             this.Name = "FormWorldView";
             this.Padding = new System.Windows.Forms.Padding(3);
             this.Text = "MoreTerra (TerrariaWorldViewer)";
@@ -1220,6 +1233,7 @@
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.LinkLabel linkLabelHomepage;
+        private System.Windows.Forms.LinkLabel linkLabelCoffee;
         private System.Windows.Forms.Button buttonDrawWorld;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label lblVersion;

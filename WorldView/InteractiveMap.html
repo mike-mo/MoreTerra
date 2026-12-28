@@ -94,7 +94,9 @@ li { border-top: 1px solid var(--border); padding: 6px 0; display: flex; gap: 12
 #tip { pointer-events: none; padding: 6px 10px; max-width: min(300px, 80%); max-height: 35%; overflow: hidden }
 #distance { left: var(--edge); bottom: var(--edge); padding: 5px 10px 8px; text-align: center; font-size: 12px; pointer-events: none }
 #bar { display: block; margin: 0 auto; height: 6px; border: solid var(--accent); border-width: 0 2px 2px }
+/*COFFEE_STYLE*/
 footer { background: var(--panel); padding: 8px 16px; border-top: 1px solid var(--border); white-space: nowrap }
+.mapInfo { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0 }
 #coords, footer a { color: var(--accent) }
 footer a { font-weight: 600; text-underline-offset: 3px }
 #app { border-left: 1px solid var(--border); padding-left: 16px; margin-left: 6px; white-space: normal; max-width: 380px; font-size: 12px }
@@ -116,8 +118,9 @@ dialog .choice:hover:enabled { border-color: var(--accent) }
 .choice small { display: block; margin-top: 4px; font-weight: 400; line-height: 1.4 }
 #saveStatus { color: #ffd097; margin: 12px 0 0 }
 #saveStatus:empty { display: none }
-@media (max-width: 1100px) {
-    footer { flex-wrap: wrap; gap: 5px 10px }
+@media (max-width: 1260px) {
+    .mapInfo { flex-wrap: wrap; gap: 5px 10px }
+    h1 { max-width: 34% }
     #app { width: 100%; max-width: none; padding: 0; border: none; margin: 0 }
     #app a { display: inline; margin-right: 6px }
 }
@@ -139,7 +142,9 @@ dialog .choice:hover:enabled { border-color: var(--accent) }
     #search { font-size: 14px }
     #results { padding-left: 8px }
     footer { padding: 8px; white-space: normal; text-align: center; font-size: 12px; min-height: 52px }
-    #coords { margin: auto }
+    .mapInfo { display: block }
+    #benefits { display: none }
+    footer .coffee { font-size: 12px; padding: 5px 8px }
     aside > .row { padding: 4px }
     aside button { padding: 0 6px }
 }
@@ -233,7 +238,7 @@ dialog .choice:hover:enabled { border-color: var(--accent) }
         MoreTerra
     </div>
     <h2 id="saveTitle">Save PNG</h2>
-    <p id="saveNote">Keep the current filters, terrain dimming and icon size. No controls or hidden map data are saved.</p>
+    <p id="saveNote">Keep the current filters, terrain dimming and icon size. A strip below the map adds the world name and MoreTerra link. No controls or hidden map data are saved.</p>
     <button id="fullMap" class="choice" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>
         <span>Full map<small id="fullSize"></small></span>
@@ -246,13 +251,16 @@ dialog .choice:hover:enabled { border-color: var(--accent) }
     <button id="cancelSave">Cancel</button>
 </dialog>
 <footer>
-    <h1 id="name">Loading map...</h1>
-    <span id="size"></span>
-    <span id="coords">Move over the map for coordinates</span>
-    <div id="app">
-        <a href="https://github.com/mike-mo/MoreTerra/releases/latest" target="_blank" rel="noopener noreferrer" aria-describedby="benefits">Download MoreTerra</a>
-        <span id="benefits">Filter individual markers and search chests by type or location in the desktop app.</span>
+    <div class="mapInfo">
+        <h1 id="name">Loading map...</h1>
+        <span id="size"></span>
+        <span id="coords">Move over the map for coordinates</span>
+        <div id="app">
+            <a href="https://github.com/mike-mo/MoreTerra/releases/latest" target="_blank" rel="noopener noreferrer" aria-describedby="benefits">Download MoreTerra</a>
+            <span id="benefits">Filter individual markers and search chests by type or location in the desktop app.</span>
+        </div>
     </div>
+    <a href="<!--COFFEE_URL-->" class="coffee" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
 </footer>
 <script type="application/json" id="world"><!--MAP_DATA--></script>
 <script>
@@ -272,6 +280,7 @@ const spawn = world.layers.find(layer => layer.name === "Spawn")?.markers[0];
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");
 const terrain = image(world.terrain);
+const logo = image("/*LOGO*/");
 delete world.terrain;
 const chests = [];
 const groups = [];
@@ -498,8 +507,12 @@ function draw() {
 
 function render(target, width, height, left, topY, scale, hitList) {
     const w = terrain.width * scale, h = terrain.height * scale;
+    // Fractional CSS sizes can leave a translucent edge that changes color when copied for Save PNG.
+    target.save();
+    target.resetTransform();
     target.fillStyle = "#0e1521";
-    target.fillRect(0, 0, width, height);
+    target.fillRect(0, 0, target.canvas.width, target.canvas.height);
+    target.restore();
     target.imageSmoothingEnabled = scale < 1;
     target.drawImage(terrain, left, topY, w, h);
     target.imageSmoothingEnabled = false;
@@ -636,16 +649,17 @@ function enableSave() {
         $("save").disabled = $("fullMap").disabled = $("visibleMap").disabled = true;
         status.textContent = "Preparing PNG...";
         try {
-            const output = full ? document.createElement("canvas") : canvas;
-            if (full) {
-                output.width = terrain.width;
-                output.height = terrain.height;
-                const context = output.getContext("2d");
-                if (!context) throw new Error("The full map is too large for this browser.");
-                render(context, output.width, output.height, 0, 0, 1);
-            } else if (frame) {
-                await new Promise(requestAnimationFrame);
-            }
+            if (!full && frame) await new Promise(requestAnimationFrame);
+            const source = full ? terrain : canvas;
+            const output = document.createElement("canvas");
+            output.width = source.width;
+            const strip = source.width >= 420 ? 34 : source.width >= 220 ? 54 : 90;
+            output.height = source.height + strip;
+            const context = output.getContext("2d");
+            if (!context) throw new Error("The map is too large for this browser.");
+            if (full) render(context, terrain.width, terrain.height, 0, 0, 1);
+            else context.drawImage(canvas, 0, 0);
+            drawCredits(context, source.width, source.height, strip);
             const blob = await new Promise(resolve => output.toBlob(resolve, "image/png"));
             if (!dialog.open) return;
             if (!blob) throw new Error("The browser couldn't encode this image.");
@@ -665,6 +679,53 @@ function enableSave() {
             if (!dialog.open) $("save").focus();
         }
     }
+}
+
+// Match PngCredits without drawing into the live map or changing tile coordinates.
+function drawCredits(ctx, width, height, strip) {
+    ctx.save();
+    ctx.translate(0, height);
+    ctx.fillStyle = "#152232";
+    ctx.fillRect(0, 0, width, strip);
+    if (width < 144) {
+        ctx.scale(width / 144, 1);
+        width = 144;
+    }
+    const brand = strip === 34 ? width - 314 : strip === 54 ? width - 108 : 10;
+    const available = (strip === 90 ? width : brand) - 20;
+    const middle = strip === 34 ? 17 : 18;
+    const brandY = strip === 90 ? 36 : middle;
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff";
+    ctx.font = 'bold 13px "Segoe UI", sans-serif';
+    const title = world.name.replace(/[\r\n\0]/g, " ").trim() || "World";
+    let text = title;
+    if (ctx.measureText(text).width > available) {
+        text = "";
+        for (const letter of title) {
+            if (ctx.measureText(text + letter + "...").width > available) break;
+            text += letter;
+        }
+        text += "...";
+    }
+    ctx.fillText(text, 10, middle, available);
+    ctx.drawImage(logo, brand, brandY - 8);
+    ctx.fillText("MoreTerra", brand + 19, brandY, 75);
+    if (strip === 34) {
+        ctx.fillStyle = "#39536d";
+        ctx.fillRect(brand + 97, 9, 1, 16);
+    }
+    ctx.font = '13px "Segoe UI", sans-serif';
+    ctx.fillStyle = "#b8cade";
+    const repo = "/*REPOSITORY*/";
+    if (strip === 90) {
+        const split = repo.indexOf("/") + 1;
+        ctx.fillText(repo.slice(0, split), 10, 54, width - 20);
+        ctx.fillText(repo.slice(split), 10, 72, width - 20);
+    } else {
+        ctx.fillText(repo, strip === 34 ? brand + 108 : 10, strip === 34 ? 17 : 37, 196);
+    }
+    ctx.restore();
 }
 
 function enableFullscreen() {
@@ -782,7 +843,7 @@ document.title = world.name + " | MoreTerra";
 $("size").textContent = `${world.width} \u00d7 ${world.height} tiles` + (crop ? " (cropped)" : "");
 buildLayers();
 matchStatus();
-Promise.all([terrain, ...layers.map(l => l.img)].map(img => img.decode())).then(() => {
+Promise.all([terrain, logo, ...layers.map(l => l.img)].map(img => img.decode())).then(() => {
     for (const layer of layers) layer.sprite = spriteBounds(layer.img);
     enableNavigation();
 }).catch(() => {

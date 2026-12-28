@@ -349,6 +349,25 @@ public sealed class FormWorkflowTests : AppTest
     });
 
     [Fact]
+    public Task CoffeeLinkStaysBelowEveryTabAtMinimumAndNormalSizes() => RunForm(form =>
+    {
+        var tabs = form.Find<TabControl>("tabControlSettings");
+        var link = form.Find<LinkLabel>("linkLabelCoffee");
+        foreach (var size in new[] { form.Size, form.MinimumSize, new Size(900, 700) })
+        {
+            form.Size = size;
+            foreach (TabPage tab in tabs.TabPages)
+            {
+                tabs.SelectedTab = tab;
+                Assert.True(link.Visible && link.Top >= tabs.Bottom);
+                Assert.True(form.ClientRectangle.Contains(link.Bounds), $"Footer {link.Bounds}, tabs {tabs.Bounds}, client {form.ClientRectangle}");
+                Assert.InRange(form.ClientSize.Width - link.Left - link.Right, -1, 1);
+            }
+        }
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public Task InteractiveOutputSwitchesFormatsWithoutChangingPngDefault() => RunForm(async form =>
     {
         form.SelectTab("tabPageDrawWorld");
@@ -368,7 +387,7 @@ public sealed class FormWorkflowTests : AppTest
         await form.RunWorker("buttonDrawWorld");
         Assert.Null(form.Error);
         using var png = new Bitmap(MapPath);
-        Assert.Equal(new Size(480, 420), png.Size);
+        Assert.Equal(new Size(480, 420 + 34), png.Size);
         using var preview = form.Find<PictureBox>("pictureBox").Image;
     });
 
@@ -405,7 +424,7 @@ public sealed class FormWorkflowTests : AppTest
         using var terrainStream = new MemoryStream(clean.terrain);
         using var terrain = new Bitmap(terrainStream);
         using var empty = new Bitmap(plain);
-        EnhancedPngTests.EqualPixels(terrain, empty);
+        EnhancedPngTests.EqualMapPixels(terrain, empty);
         foreach (ListViewItem layer in layers.Items)
             layer.Checked = layer.Text.Contains("Chest");
         filter.Checked = true;
@@ -416,14 +435,14 @@ public sealed class FormWorkflowTests : AppTest
         Assert.Equal(["Life Crystal"], copy.chestFilter);
         using var decoded = new Bitmap(MapPath);
         using var reopened = EnhancedPng.Render(copy);
-        EnhancedPngTests.EqualPixels(decoded, reopened);
+        EnhancedPngTests.EqualMapPixels(reopened, decoded);
         using var restored = new EnhancedMapForm(MapPath) { TopLevel = false };
         form.Parent.Controls.Add(restored);
         restored.Show();
         var savedItems = (ListView)restored.Controls.Find("Chest items", true).Single();
         Assert.True(savedItems.Enabled);
         Assert.Equal("Life Crystal", Assert.Single(savedItems.CheckedItems.Cast<ListViewItem>()).Text);
-        EnhancedPngTests.EqualPixels(decoded, (Bitmap)restored.Controls.OfType<PictureBox>().Single().Image!);
+        EnhancedPngTests.EqualMapPixels((Bitmap)restored.Controls.OfType<PictureBox>().Single().Image!, decoded);
         Assert.Equal(terrain.GetPixel(100, 180), decoded.GetPixel(100, 180));
         Assert.NotEqual(terrain.GetPixel(60, 180), decoded.GetPixel(60, 180));
         Assert.Equal(source, File.ReadAllBytes(output.Text));
@@ -448,10 +467,10 @@ public sealed class FormWorkflowTests : AppTest
         string expected = Path.Combine(Temp.FullName, fileName);
         Assert.Equal(expected, output.Text);
         using var png = new Bitmap(expected);
-        Assert.Equal(new Size(431, 371), png.Size);
+        Assert.Equal(new Size(431, 371 + 34), png.Size);
         Assert.Equal(0x976B4B, png.GetPixel(0, 0).ToArgb() & 0xffffff);
         using var preview = form.Find<PictureBox>("pictureBox").Image;
         Assert.NotNull(preview);
-        Assert.Equal(png.Size, preview.Size);
+        EnhancedPngTests.EqualMapPixels((Bitmap)preview, png);
     });
 }

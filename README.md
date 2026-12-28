@@ -8,6 +8,8 @@ MoreTerra turns your Terraria PC world into an interactive map. It works offline
 - **Remember where to dig.** Right-click a spot and choose **Add pin** to save a private pin you can find by name.
 - **Share a map with friends.** Export an **Interactive HTML** file they can explore in a browser without installing MoreTerra.
 
+[<img src="docs/coffee.png" alt="" width="18" height="18"> Treat me to a coffee?](https://buymeacoffee.com/mikemo)
+
 ## Get started on Windows
 
 1. [Download MoreTerra for Windows](https://github.com/mike-mo/MoreTerra/releases/latest). Under **Assets**, choose `MoreTerra_Binaries.zip`.
