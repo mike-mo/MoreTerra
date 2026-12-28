@@ -54,14 +54,27 @@ namespace MoreTerra
 		private FormProgressDialog progForm;
 		#endregion
 
-		public FormWorldView()
+		public FormWorldView() : this(false) { }
+
+		internal FormWorldView(bool showCoffee)
 		{
 			FormWorldView.Form = this;
 
 			InitializeComponent();
 			RegisterEventHandlers();
 
-			SetupCoffeeLink();
+			if (showCoffee)
+				SetupCoffeeLink();
+			else
+			{
+				linkLabelCoffee.Visible = false;
+				// Remove the footer without shrinking the anchored tab pages.
+				const int footerHeight = 34;
+				tabControlSettings.Anchor &= ~AnchorStyles.Bottom;
+				MinimumSize = new Size(MinimumSize.Width, MinimumSize.Height - footerHeight);
+				Height -= footerHeight;
+				tabControlSettings.Anchor |= AnchorStyles.Bottom;
+			}
 
 			this.Icon = Properties.Resources.AppIcon;
 			pictureBox1.Paint += (_, e) =>

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Forms;
 using MoreTerra.Structures;
 using NDesk.Options;
@@ -45,9 +46,46 @@ namespace MoreTerra
             InitializeManagers();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new MainWindow());
+            bool showCoffee = RecordInteractiveLaunch(Global.ApplicationRootDirectory);
+            Application.Run(new MainWindow(showCoffee));
             SettingsManager.Instance.Shutdown();
             return 0;
+        }
+
+        // Separate from preset settings so a window closing later can't overwrite another start.
+        internal static bool RecordInteractiveLaunch(string directory)
+        {
+            try
+            {
+                using var mutex = new Mutex(false, "MoreTerra.InteractiveLaunch",
+                    new NamedWaitHandleOptions { CurrentUserOnly = true, CurrentSessionOnly = false });
+                try
+                {
+                    if (!mutex.WaitOne(TimeSpan.FromSeconds(3)))
+                        throw new IOException("Another instance is updating the launch count.");
+                }
+                catch (AbandonedMutexException)
+                {
+                    // We now own the mutex. Atomic replacement left a complete snapshot.
+                }
+                try
+                {
+                    string path = Path.Combine(directory, "InteractiveLaunches.txt");
+                    int count = 0;
+                    if (File.Exists(path) && (!int.TryParse(File.ReadAllText(path), out count) || count is < 0 or > 3))
+                        throw new InvalidDataException("Invalid launch count.");
+                    if (count == 3) return true;
+                    count++;
+                    MapDocument.Save(path, true, temp => File.WriteAllText(temp, count.ToString()));
+                    return count == 3;
+                }
+                finally { mutex.ReleaseMutex(); }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                System.Diagnostics.Trace.TraceWarning("Cannot record interactive launch: {0}", ex.GetType().Name);
+                return false;
+            }
         }
 
         private static void InitializeManagers()

@@ -17,6 +17,7 @@ internal sealed class MainWindow : Form
 {
     private readonly WebView2 browser = new() { Dock = DockStyle.Fill, AllowExternalDrop = false };
     private readonly WorldCatalog catalog = new();
+    private readonly bool showCoffee;
     private MapDocument document;
     private string mapKey;
     private readonly Timer saveTimer = new() { Interval = 350 };
@@ -27,8 +28,9 @@ internal sealed class MainWindow : Form
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
-    internal MainWindow()
+    internal MainWindow(bool showCoffee)
     {
+        this.showCoffee = showCoffee;
         Text = $"MoreTerra {Application.ProductVersion}";
         Icon = Properties.Resources.AppIcon;
         StartPosition = FormStartPosition.CenterScreen;
@@ -134,14 +136,14 @@ internal sealed class MainWindow : Form
     [DllImport("user32.dll")]
     private static extern nint SetThreadDpiAwarenessContext(nint context);
 
-    private static void ShowClassic(IWin32Window owner)
+    private void ShowClassic(IWin32Window owner)
     {
         // Keep the fixed-pixel Classic dialogs on their original GDI scaling.
         const int DpiUnawareGdiScaled = -5;
         var previous = SetThreadDpiAwarenessContext(DpiUnawareGdiScaled);
         try
         {
-            using var classic = new FormWorldView();
+            using var classic = new FormWorldView(showCoffee);
             classic.ShowDialog(owner);
         }
         finally
@@ -190,11 +192,11 @@ internal sealed class MainWindow : Form
         switch (TextOf("action"))
         {
             case "library":
-                return new { catalog.Dark, settings.LastMapFormat, files = await Task.Run(catalog.List) };
+                return new { catalog.Dark, settings.LastMapFormat, showCoffee, files = await Task.Run(catalog.List) };
             case "theme":
                 catalog.Dark = request.GetProperty("dark").GetBoolean();
                 return null;
-            case "coffee":
+            case "coffee" when showCoffee:
                 if (!ShellLauncher.TryOpen(Global.CoffeeUrl, out string error))
                     throw new InvalidOperationException($"Couldn't open {Global.CoffeeUrl}: {error}");
                 return null;

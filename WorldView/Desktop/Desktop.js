@@ -68,6 +68,7 @@ let tab = 0,
   screen = 'library',
   dialog = $('dialog'),
   toastTimer,
+  showCoffee = false,
   lastMapFormat = 0,
   defaultPreset = 0;
 function applyPreset(s, i) {
@@ -506,8 +507,10 @@ function header() {
     btn('export', 'Export map', 'export', 'solid');
 }
 function homeBar() {
-  return `${preset()}${btn('explore', 'Explore map', 'expand', 'solid wide')}${enhanced() ? btn('direct', 'Create interactive HTML', 'html', 'outline wide') : ''}
-    <div class="support">${btn('coffee', 'Buy me a coffee', '', 'coffee', 'Buy me a coffee (opens in your browser)')}</div>`;
+  const support = showCoffee
+    ? `<div class="support">${btn('coffee', 'Buy me a coffee', '', 'coffee', 'Buy me a coffee (opens in your browser)')}</div>`
+    : '';
+  return `${preset()}${btn('explore', 'Explore map', 'expand', 'solid wide')}${enhanced() ? btn('direct', 'Create interactive HTML', 'html', 'outline wide') : ''}${support}`;
 }
 function notebook() {
   const w = source();
@@ -1587,7 +1590,7 @@ document.addEventListener('click', (e) => {
     const a = b.dataset.action;
     e.preventDefault();
     if (a === 'coffee') {
-      if (e.isTrusted) request('coffee');
+      if (showCoffee && e.isTrusted) request('coffee');
       return;
     }
     action(a);
@@ -1797,6 +1800,7 @@ function setFiles(files) {
 function refreshCatalog(pathFocus = false) {
   request('library', {}, (data) => {
     setFiles(data.files);
+    showCoffee = data.showCoffee;
     lastMapFormat = data.lastMapFormat;
     document.documentElement.classList.toggle('dark', data.dark);
     if (!world) {

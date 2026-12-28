@@ -60,6 +60,7 @@ public sealed class CommandLineTests : AppTest
         Assert.True(result.Code == 0, result.Error);
         Assert.Empty(result.Error);
         Assert.Contains("Done! Saved", result.Output);
+        Assert.False(File.Exists(Path.Combine(Temp.FullName, "InteractiveLaunches.txt")));
         using var png = new Bitmap(MapPath);
         Assert.Equal(new Size(431, 371 + 34), png.Size);
         Assert.Equal(0x152232, png.GetPixel(0, 371).ToArgb() & 0xffffff);
@@ -78,6 +79,7 @@ public sealed class CommandLineTests : AppTest
         Assert.Contains("--world", result.Output);
         Assert.Contains("--config", result.Output);
         Assert.False(File.Exists(MapPath));
+        Assert.False(File.Exists(Path.Combine(Temp.FullName, "InteractiveLaunches.txt")));
     }
 
     [Fact]

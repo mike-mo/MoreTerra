@@ -20,6 +20,8 @@ The map interface uses the Microsoft Edge WebView2 Runtime, included on most Win
 
 [Open your first world](explore.md#open-a-world) or [check PC save compatibility](compatibility.md).
 
+The optional coffee link appears in the desktop app and Classic starting the third time you launch MoreTerra. The counter stays in your local profile and stops at three. Opening Classic, switching worlds and running command-line exports don't count as launches.
+
 ## Render a PNG from the command line
 
 If you play on a shared server, you can update a map for friends after each session without opening MoreTerra. Save your preferred settings once, then rerun the same command whenever the world changes.

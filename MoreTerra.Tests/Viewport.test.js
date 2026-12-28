@@ -27,12 +27,19 @@ function desktopHarness() {
   return { context, run, messages, elements, handlers };
 }
 
-test('the coffee badge only requests the fixed browser action on a deliberate click', () => {
+test('the coffee badge and divider follow the launch decision and require a deliberate click', () => {
   const { run, messages, elements, handlers } = desktopHarness();
   assert.deepEqual(messages.map(m => m.action), ['library']);
-  run('pending = null');
+  assert.doesNotMatch(run('homeBar()'), /support|coffee/);
+  run('catalog = () => {}; document.documentElement.classList = { toggle() {} }; world = {}; const init = pending; pending = null');
+  run('init({ files: [], showCoffee: false })');
+  assert.doesNotMatch(run('homeBar()'), /support|coffee/);
   elements.loading = { showModal: () => assert.fail('should not interrupt the map') };
   const target = { closest: () => ({ dataset: { action: 'coffee', url: 'not a destination' } }) };
+  handlers.click({ target, preventDefault() {}, isTrusted: true });
+  assert.equal(messages.length, 1);
+  run('init({ files: [], showCoffee: true })');
+  assert.match(run('homeBar()'), /class="support".*data-action="coffee"/);
   handlers.click({ target, preventDefault() {}, isTrusted: false });
   assert.equal(messages.length, 1);
   handlers.click({ target, preventDefault() {}, isTrusted: true });

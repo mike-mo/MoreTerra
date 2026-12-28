@@ -6,6 +6,28 @@ namespace MoreTerra.Tests;
 public sealed class SettingsTests : AppTest
 {
     [Fact]
+    public void InteractiveLaunchesStartFreshEvenWithSettingsAndStopCountingAtThree()
+    {
+        Settings.SaveSettings(Path.Combine(Temp.FullName, "UserSettings.xml"));
+        Assert.False(Program.RecordInteractiveLaunch(Temp.FullName));
+        Assert.False(Program.RecordInteractiveLaunch(Temp.FullName));
+        Assert.True(Program.RecordInteractiveLaunch(Temp.FullName));
+        Assert.True(Program.RecordInteractiveLaunch(Temp.FullName));
+        Assert.Equal("3", File.ReadAllText(Path.Combine(Temp.FullName, "InteractiveLaunches.txt")));
+        Assert.False(Program.RecordInteractiveLaunch(Temp.CreateSubdirectory("other").FullName));
+    }
+
+    [Fact]
+    public async Task ConcurrentStartsHideTheLinkForExactlyTwoProcesses()
+    {
+        var starts = Enumerable.Range(0, 8).Select(_ => Task.Run(() =>
+            Program.RecordInteractiveLaunch(Temp.FullName)));
+        var decisions = await Task.WhenAll(starts);
+        Assert.Equal(2, decisions.Count(visible => !visible));
+        Assert.True(Program.RecordInteractiveLaunch(Temp.FullName));
+    }
+
+    [Fact]
     public void CopiedPresetRetainsOptionsAndDoesNotEditTheOriginal()
     {
         Settings.CropImageUsing = 2;

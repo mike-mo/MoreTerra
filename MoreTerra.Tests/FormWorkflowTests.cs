@@ -6,7 +6,7 @@ namespace MoreTerra.Tests;
 
 public sealed class FormWorkflowTests : AppTest
 {
-    private sealed class TestForm : FormWorldView
+    private sealed class TestForm(bool showCoffee) : FormWorldView(showCoffee)
     {
         private TaskCompletionSource? completed;
         private FormProgressDialog? dialog;
@@ -61,7 +61,7 @@ public sealed class FormWorkflowTests : AppTest
         }
     }
 
-    private Task RunForm(Func<TestForm, Task> test, bool addPreset = false)
+    private Task RunForm(Func<TestForm, Task> test, bool addPreset = false, bool showCoffee = false)
     {
         WorldFixture.Write(WorldPath);
         Settings.InputWorldDirectory = Temp.FullName;
@@ -80,7 +80,7 @@ public sealed class FormWorkflowTests : AppTest
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, threadScope: true);
                 // An unparented panel uses WinForms' hidden parking window, never a desktop window.
                 using var host = new Panel();
-                using var form = new TestForm { TopLevel = false };
+                using var form = new TestForm(showCoffee) { TopLevel = false };
                 host.Controls.Add(form);
                 host.CreateControl();
                 form.Show();
@@ -348,8 +348,10 @@ public sealed class FormWorkflowTests : AppTest
         Assert.Equal(1, Settings.CropImageUsing);
     });
 
-    [Fact]
-    public Task CoffeeLinkStaysBelowEveryTabAtMinimumAndNormalSizes() => RunForm(form =>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task ClassicReservesFooterSpaceOnlyWhenShowingCoffee(bool showCoffee) => RunForm(form =>
     {
         var tabs = form.Find<TabControl>("tabControlSettings");
         var link = form.Find<LinkLabel>("linkLabelCoffee");
@@ -359,13 +361,19 @@ public sealed class FormWorkflowTests : AppTest
             foreach (TabPage tab in tabs.TabPages)
             {
                 tabs.SelectedTab = tab;
-                Assert.True(link.Visible && link.Top >= tabs.Bottom);
+                Assert.Equal(showCoffee, link.Visible);
+                if (!showCoffee)
+                {
+                    Assert.InRange(form.ClientSize.Height - tabs.Bottom, -2, 6);
+                    continue;
+                }
+                Assert.True(link.Top >= tabs.Bottom);
                 Assert.True(form.ClientRectangle.Contains(link.Bounds), $"Footer {link.Bounds}, tabs {tabs.Bounds}, client {form.ClientRectangle}");
                 Assert.InRange(form.ClientSize.Width - link.Left - link.Right, -1, 1);
             }
         }
         return Task.CompletedTask;
-    });
+    }, showCoffee: showCoffee);
 
     [Fact]
     public Task InteractiveOutputSwitchesFormatsWithoutChangingPngDefault() => RunForm(async form =>
