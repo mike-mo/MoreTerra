@@ -31,8 +31,7 @@ namespace MoreTerra
                 }
             }
 
-            // Keep the layout the forms were designed with (.NET Framework defaults).
-            Application.SetHighDpiMode(HighDpiMode.DpiUnawareGdiScaled);
+            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             Application.SetDefaultFont(new System.Drawing.Font("Microsoft Sans Serif", 8.25f));
 
             String error = Global.Instance.Initialize();
@@ -46,7 +45,7 @@ namespace MoreTerra
             InitializeManagers();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new FormWorldView());
+            Application.Run(new MainWindow());
             SettingsManager.Instance.Shutdown();
             return 0;
         }

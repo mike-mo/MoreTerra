@@ -141,9 +141,9 @@ public sealed class MapperTests : AppTest
         if (crop == 1) Pixel(marked, 0, 0, 0x976B4B);
         if (version >= 269)
         {
-            Pixel(marked, 70 - offset, 250 - offset, 0x7B463E);
-            Pixel(marked, 70 - offset, 251 - offset, 0x2E3A36);
-            Pixel(marked, 70 - offset, 252 - offset, 0xBD9FE9);
+            Pixel(marked, 70 - offset, 250 - offset, 0xEA7744);
+            Pixel(marked, 70 - offset, 251 - offset, 0x59555C);
+            Pixel(marked, 70 - offset, 252 - offset, 0xC3A2EF);
             Pixel(marked, 70 - offset, 253 - offset, 0x808080);
         }
         Marker(plain, marked, 61 - offset, 121 - offset, MarkerType.Heart);
@@ -200,7 +200,58 @@ public sealed class MapperTests : AppTest
     }
 
     [Fact]
-    public void EmbeddedMarkersMatchTheirAtlasCells()
+    public void DresserStylesUseTheCorrectContainerIconsAndOnlyTopLeftFrames()
+    {
+        string[] styles = [
+            "", "Ebonwood", "Rich Mahogany", "Pearlwood", "Shadewood", "Blue Dungeon", "Green Dungeon",
+            "Pink Dungeon", "Golden", "Obsidian", "Bone", "Cactus", "Spooky", "Skyware", "Honey", "Lihzahrd",
+            "Palm Wood", "Mushroom", "Boreal Wood", "Slime", "Pumpkin", "Steampunk", "Glass", "Flesh", "Martian",
+            "Meteorite", "Granite", "Marble", "Crystal", "Dynasty", "Frozen", "Living Wood", "Spider", "Lesion",
+            "Solar", "Vortex", "Nebula", "Stardust", "Sandstone", "Bamboo", "Reef", "Balloon", "Ash Wood",
+            "Aetherium", "Fallen Star", "Feywood", "Hallowed", "Gothic", "Demonite", "Crimtane", "Snow",
+            "Flinx Fur", "Pine", "Easter", "Stone", "Jellyfish", "Harpy", "Cloud", "Duskware", "Librarian",
+            "Spike", "Office", "Forbidden", "Aquarium", "Boulder", "Unknown"
+        ];
+        WorldFixture.Write(WorldPath, 329, 7, 65, dressers: true,
+            samples: styles.Select((_, i) => (i + 200, 88, i * 54, 0)).ToArray());
+        var world = new World();
+        var tiles = world.ReadAndProcessWorld(WorldPath, null);
+        Assert.Equal(styles.Length + 2, world.ChestTypeList.Count);
+        Assert.Equal(88, tiles[62, 181]);
+        Assert.Equal(ChestType.UnknownDresser, world.Chests[1].Type);
+        var images = new HashSet<string>();
+        for (int i = 0; i < styles.Length; i++)
+        {
+            string name = (styles[i] + " Dresser").TrimStart();
+            var chest = new Chest { Type = world.ChestTypeList[new Point(200 + i, 320)] };
+            var entry = Global.Instance.Info.MarkerSets["Containers"][(int)chest.Type];
+            Assert.Equal(name, entry.name);
+            Assert.Equal(entry.markerImage, chest.Marker.ToString());
+            Assert.Equal(entry.markerImage, chest.Type.ToString());
+            var icon = ResourceManager.Instance.GetMarker(chest.Marker);
+            Assert.True(images.Add(Convert.ToBase64String(Utilities.InteractiveMap.Png(icon))), name);
+        }
+    }
+
+    [Fact]
+    public void ClassicDrawsDressersAtTheirCentersAndHonorsLayerAndItemFilters()
+    {
+        WorldFixture.Write(WorldPath, 329, 7, 9, dressers: true);
+        using var plain = Render();
+        using var both = Render("Pink Dungeon Dresser", "Obsidian Dresser");
+        Marker(plain, both, 61, 181, MarkerType.PinkDungeonDresser);
+        Marker(plain, both, 101, 181, MarkerType.ObsidianDresser);
+        Settings.FilterChests = true;
+        Settings.FilterItem("Life Crystal", true);
+        using var filtered = Render("Pink Dungeon Dresser", "Obsidian Dresser");
+        Marker(plain, filtered, 61, 181, MarkerType.PinkDungeonDresser);
+        Marker(plain, filtered, 101, 181, null);
+        using var disabled = Render("Obsidian Dresser");
+        Marker(plain, disabled, 61, 181, null);
+    }
+
+    [Fact]
+    public void EmbeddedMarkersMatchTheirSpriteSheetCells()
     {
         using var sheet = new Bitmap(Path.Combine(AppContext.BaseDirectory, "markers.png"));
         using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "markers.json")));

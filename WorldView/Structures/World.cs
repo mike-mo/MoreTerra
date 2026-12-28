@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
 using System.Drawing;
 using System.ComponentModel;
 using System.Timers;
-using MoreTerra.Utilities;
-using System.Text;
 
 namespace MoreTerra.Structures
 {
@@ -13,35 +12,23 @@ namespace MoreTerra.Structures
 	{
 		// All the parts of a Terraria world.
 		private WorldHeader header;
-		private Tile[,] tiles;
 		private List<Chest> chests;
 		private List<Sign> signs;
 		private List<NPC> npcs;
 		private Footer footer;
 
 		// Various file reading items.
-		private BufferedBinaryReader buffReader;
 		private BinaryReader reader;
 		private FileStream stream;
 
 		// Quick lookup for the world sizes.
 		private int MaxX, MaxY;
 
-		// Things to do with showing progress when reading/scanning.
-		private int progress;
 		private long progressPosition;
 		private BackgroundWorker bw;
 
 		// Lookup table for important tiles.
 		private Boolean[] tileImportant;
-
-		// Positions of each spot in the file.
-		private Int64 posTiles;
-		private Int64 posChests;
-		private Int64 posSigns;
-		private Int64 posNpcs;
-		private Int64 posFooter;
-		private Int64 posEnd;
 
 		private Single readWorldPerc = 50;
 
@@ -53,221 +40,27 @@ namespace MoreTerra.Structures
 		// Marker tiles hidden under liquid: position -> tile type the marker comes from.
 		private Dictionary<Point, Int32> submergedMarkers = new Dictionary<Point, Int32>();
 
-		#region Structures
-		// Helper structure for storing information for tile scanning.
-		public class TileImportance
-		{
-			private Boolean[] tImportant;
-			private Boolean[] tKnown;
-
-			public TileImportance()
-			{
-				Int32 i;
-
-				tImportant = new Boolean[256];
-				tKnown = new Boolean[256];
-
-				for (i = 0; i < 256; i++)
-				{
-					tImportant[i] = false;
-					tKnown[i] = false;
-				}
-			}
-
-			public TileImportance(TileImportance copyFrom)
-			{
-				Int32 i;
-
-				tImportant = new Boolean[256];
-				tKnown = new Boolean[256];
-
-				for (i = 0; i < 256; i++)
-				{
-					tImportant[i] = copyFrom.tImportant[i];
-					tKnown[i] = copyFrom.tKnown[i];
-				}
-			}
-
-			public Boolean isImportant(Byte i)
-			{
-				return tImportant[i];
-			}
-
-			public void setImportant(Byte i, Boolean v)
-			{
-				tImportant[i] = v;
-			}
-
-			public Boolean isKnown(Byte i)
-			{
-				return tKnown[i];
-			}
-
-			public void setKnown(Byte i, Boolean v)
-			{
-				tKnown[i] = v;
-			}
-		}
-
-		// Helper structure for storing all the information
-		// for each path when scanning for tiles.
-		public class tileReader
-		{
-			public static Int32 nextId = 0;
-			public Int32 id;
-			public Int64 filePos;
-			public TileImportance tileLookup;
-			public Tile tile;
-			public List<Byte> tileOrder;
-			public Int32 tilesRead;
-
-			public Point startAt;
-			public Byte splitAt;
-
-			public tileReader(Int64 fPos)
-			{
-				id = nextId;
-				nextId++;
-
-				filePos = fPos;
-
-				tileLookup = new TileImportance();
-				tile = new Tile();
-				tileOrder = new List<Byte>();
-
-				tilesRead = 0;
-			}
-
-			public tileReader(tileReader copy)
-			{
-				id = nextId;
-				nextId++;
-
-				filePos = copy.filePos;
-
-				tileLookup = new TileImportance(copy.tileLookup);
-				tile = new Tile(copy.tile);
-				tileOrder = new List<Byte>();
-
-				tilesRead = copy.tilesRead;
-
-				foreach (Byte b in copy.tileOrder)
-					tileOrder.Add(b);
-			}
-		}
-		#endregion
-
-		#region Constructors
-		public World()
-		{
-			Clear();
-
-			Initialize();
-		}
-		#endregion
-
-		private void Initialize()
-		{
-
-			//	tileImportant = new Boolean[TileProperties.TYPES];
-
-			//	for (Int32 i = 0; i < TileProperties.TYPES; i++)
-			//		tileImportant[i] = TileProperties.tileTypeDefs[i].IsImportant;
-		}
-
-		public void Clear()
-		{
-			header = new WorldHeader();
-			tiles = null;
-			chests = null;
-			signs = null;
-			footer = null;
-
-			posChests = 0;
-			posEnd = 0;
-			posFooter = 0;
-			posNpcs = 0;
-			posSigns = 0;
-			posTiles = 0;
-
-			MaxX = 0;
-			MaxY = 0;
-			progress = 0;
-
-			if (reader != null)
-			{
-				reader.Close();
-				reader = null;
-			}
-
-			if (stream != null)
-				stream = null;
-
-			if (buffReader != null)
-				buffReader = null;
-
-			if (bw != null)
-				bw = null;
-		}
+		// These two-wide piles share their resolved tile IDs with loose gems and larger caches.
+		internal HashSet<Point> SmallPileAnchors { get; } = new();
 
 		#region ReadFunctions
 
-		public void ReadWorld(String world, BackgroundWorker worker = null)
+		private Timer StartProgress(BackgroundWorker worker, int percentage)
 		{
-			Timer t = null;
-#if (DEBUG == false)
-			try
-			{
-#endif
-			if (worker != null)
-			{
-				bw = worker;
-				progressPosition = 0;
-				t = new Timer(333);
-				t.Elapsed += new ElapsedEventHandler(timer_ReadWorld);
-				t.Start();
-			}
+			bw = worker;
+			progressPosition = 0;
+			readWorldPerc = percentage;
+			if (worker == null) return null;
 
-			readWorldPerc = 50;
-
-			stream = new FileStream(world, FileMode.Open, FileAccess.Read);
-			reader = new BinaryReader(stream);
-
-			ReadHeader();
-			ReadWorldTiles();
-			ReadChests();
-			ReadSigns();
-			ReadNPCs();
-			ReadFooter();
-#if (DEBUG == false)
-			}
-			catch (Exception)
-			{
-				if (bw != null)
-				{
-					t.Stop();
-					bw = null;
-				}
-
-				reader.Close();
-
-				throw;
-			}
-#endif
-
-			if (bw != null)
-			{
-				t.Stop();
-				bw = null;
-			}
-
-			reader.Close();
+			var timer = new Timer(333);
+			timer.Elapsed += (_, _) => ReportProgress();
+			timer.Start();
+			return timer;
 		}
 
-		private void timer_ReadWorld(object sender, ElapsedEventArgs e)
+		private void ReportProgress(string message = null)
 		{
-			progress = (Int32)(((Single)progressPosition / stream.Length) * readWorldPerc);
-			bw.ReportProgress(progress);
+			bw?.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc), message);
 		}
 
 		// Terraria 1.3.0 is the first version with the "relogic" file metadata and section table.
@@ -275,9 +68,7 @@ namespace MoreTerra.Structures
 
 		private void ReadHeader()
 		{
-			if (bw != null)
-				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
-					, "Reading Header");
+			ReportProgress("Reading Header");
 
 			Int32 version = reader.ReadInt32();
 			if (version < MinimumVersion)
@@ -334,15 +125,18 @@ namespace MoreTerra.Structures
 			if (version >= 179)
 			{
 				// Seed, then the world generator version.
-				if (version == 179)
-					reader.ReadInt32();
-				else
-					reader.ReadString();
+				header.Seed = version == 179
+					? reader.ReadInt32().ToString(CultureInfo.InvariantCulture)
+					: reader.ReadString();
 				reader.ReadUInt64();
 			}
 
 			if (version >= 181)
-				reader.ReadBytes(16); // World GUID
+			{
+				var guid = reader.ReadBytes(16);
+				if (guid.Length != 16) throw new EndOfStreamException();
+				header.WorldGuid = new Guid(guid);
+			}
 
 			header.Id = reader.ReadInt32();
 
@@ -356,29 +150,18 @@ namespace MoreTerra.Structures
 			MaxX = reader.ReadInt32();
 			header.MaxTiles = new Point(MaxX, MaxY);
 
-			// Game mode and the special seed flags.
-			if (version >= 209)
+			header.GameMode = version switch
 			{
-				reader.ReadInt32(); // Game mode
-				if (version >= 222) reader.ReadBoolean(); // Drunk world
-				if (version >= 227) reader.ReadBoolean(); // For the worthy
-				if (version >= 238) reader.ReadBoolean(); // Celebrationmk10
-				if (version >= 239) reader.ReadBoolean(); // The Constant
-				if (version >= 241) reader.ReadBoolean(); // Not the bees
-				if (version >= 249) reader.ReadBoolean(); // Don't dig up
-				if (version >= 266) reader.ReadBoolean(); // No traps
-				if (version >= 267) reader.ReadBoolean(); // Zenith
-				if (version >= 302) reader.ReadBoolean(); // Skyblock
-			}
-			else if (version >= 112)
-			{
-				reader.ReadBoolean(); // Expert mode (master mode at 208)
-			}
+				>= 209 => reader.ReadInt32(),
+				208 => reader.ReadBoolean() ? 2 : 0, // Master
+				_ => reader.ReadBoolean() ? 1 : 0 // Expert
+			};
+			header.Progress = new WorldProgress(reader, version);
 
 			if (version >= 141)
-				reader.ReadInt64(); // Creation time
+				header.Created = ReadWorldDate();
 			if (version >= 284)
-				reader.ReadInt64(); // Last played
+				header.LastPlayed = ReadWorldDate();
 
 			header.TreeX = new Int32[3];
 			header.TreeStyle = new Int32[4];
@@ -467,82 +250,27 @@ namespace MoreTerra.Structures
 			header.NumClouds = reader.ReadInt16();
 			header.WindSpeed = reader.ReadSingle();
 
-			// The rest of the header (angler quest, boss kill flags, events, etc.) isn't used by
-			// MoreTerra. Every section after this is found through the section table.
 			if (MaxX <= 0 || MaxY <= 0 || header.SpawnPoint.X < 0 || header.SpawnPoint.X >= MaxX
 				|| header.SurfaceLevel <= 0 || header.SurfaceLevel >= MaxY)
 				throw new Exception(String.Format("Could not read the header of this world (file version {0}).", version));
 
-			posTiles = sectionPointers[1];
+			header.Progress.ReadFlags(reader, header, sectionPointers[1]);
 			progressPosition = stream.Position;
 		}
 
-		private void ReadWorldTiles()
+		private DateTime? ReadWorldDate()
 		{
-			Boolean theB;
-			Byte theI;
-			Tile theTile;
-			Int32 i, j;
-
-			if (bw != null)
-				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
-					, "Reading Tiles");
-
-			tiles = new Tile[MaxX, MaxY];
-
-			for (i = 0; i < MaxX; i++)
+			long value = reader.ReadInt64();
+			if (value == 0) return null;
+			try
 			{
-				for (j = 0; j < MaxY; j++)
-				{
-					theTile = new Tile();
-
-					theB = reader.ReadBoolean();
-
-					theTile.Active = theB;
-					if (theB == true)
-					{
-						theI = reader.ReadByte();
-
-						if (theI > 85)
-							theTile.TileType = theI;
-
-						theTile.TileType = theI;
-
-						if (tileImportant[theI] == true)
-						{
-							theTile.Important = true;
-							theTile.Frame = new PointInt16(reader.ReadInt16(), reader.ReadInt16());
-						}
-						else
-							theTile.Important = false;
-					}
-
-					// /dev/null the Lighted Flag
-					reader.ReadBoolean();
-
-					theB = reader.ReadBoolean();
-
-					theTile.Wall = theB;
-					if (theB == true)
-						theTile.WallType = reader.ReadByte();
-
-					if (theTile.WallType == 0 && theTile.Wall == true)
-						theTile.Wall = true;
-
-					theB = reader.ReadBoolean();
-
-					if (theB == true)
-					{
-						theTile.LiquidLevel = reader.ReadByte();
-						theTile.Lava = reader.ReadBoolean();
-					}
-
-					tiles[i, j] = theTile;
-				}
-				progressPosition = stream.Position;
+				return DateTime.FromBinary(value);
 			}
-
-			posChests = stream.Position;
+			catch (ArgumentException)
+			{
+				// An invalid optional timestamp must not prevent rendering.
+				return null;
+			}
 		}
 
 		private void ReadChests()
@@ -557,9 +285,7 @@ namespace MoreTerra.Structures
 			Int32 version = header.ReleaseNumber;
 			chests = new List<Chest>();
 
-			if (bw != null)
-				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
-					, "Reading Chests");
+			ReportProgress("Reading Chests");
 
 			stream.Seek(sectionPointers[2], SeekOrigin.Begin);
 
@@ -578,15 +304,8 @@ namespace MoreTerra.Structures
 				theChest.Coordinates = new Point(reader.ReadInt32(), reader.ReadInt32());
 				theChest.Name = reader.ReadString();
 
-				if (chestTypeList != null)
-				{
-					if (chestTypeList.ContainsKey(theChest.Coordinates))
-						theChest.Type = chestTypeList[theChest.Coordinates];
-				}
-				else
-				{
-					theChest.Type = ChestType.Chest;
-				}
+				if (chestTypeList.TryGetValue(theChest.Coordinates, out var type))
+					theChest.Type = type;
 
 				chestItems = (version >= 294) ? reader.ReadInt32() : maxItems;
 
@@ -609,8 +328,6 @@ namespace MoreTerra.Structures
 
 				progressPosition = stream.Position;
 			}
-
-			posSigns = sectionPointers[3];
 		}
 
 		private void ReadSigns()
@@ -618,9 +335,7 @@ namespace MoreTerra.Structures
 			Sign theSign;
 			signs = new List<Sign>(1000);
 
-			if (bw != null)
-				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
-					, "Reading Signs");
+			ReportProgress("Reading Signs");
 
 			stream.Seek(sectionPointers[3], SeekOrigin.Begin);
 
@@ -639,8 +354,6 @@ namespace MoreTerra.Structures
 
 				progressPosition = stream.Position;
 			}
-
-			posNpcs = sectionPointers[4];
 		}
 
 		private void ReadNPCs()
@@ -653,9 +366,7 @@ namespace MoreTerra.Structures
 			npcs = new List<NPC>(20);
 			i = 0;
 
-			if (bw != null)
-				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
-					, "Reading NPCs");
+			ReportProgress("Reading NPCs");
 
 			stream.Seek(sectionPointers[4], SeekOrigin.Begin);
 
@@ -696,8 +407,6 @@ namespace MoreTerra.Structures
 
 				progressPosition = stream.Position;
 			}
-
-			posFooter = stream.Position;
 		}
 
 		private static NPCType NPCTypeFromId(Int32 id)
@@ -720,51 +429,11 @@ namespace MoreTerra.Structures
 			return NPCType.Unknown;
 		}
 
-		private void ReadNPCNames()
-		{
-			if (header.ReleaseNumber >= 0x24)
-			{
-				header.MerchantsName = reader.ReadString();
-				header.NursesName = reader.ReadString();
-				header.ArmsDealersName = reader.ReadString();
-				header.DryadsName = reader.ReadString();
-				header.GuidesName = reader.ReadString();
-				header.ClothiersName = reader.ReadString();
-				header.DemolitionistsName = reader.ReadString();
-				header.TinkerersName = reader.ReadString();
-				header.WizardsName = reader.ReadString();
-				header.MechanicsName = reader.ReadString();
-				header.TrufflesName = reader.ReadString();
-				header.SteamPunkersName = reader.ReadString();
-				header.DyeTradersName = reader.ReadString();
-				header.PartyGirlsName = reader.ReadString();
-				header.CyborgsName = reader.ReadString();
-				header.PaintersName = reader.ReadString();
-				header.WitchDoctorsName = reader.ReadString();
-				header.PiratesName = reader.ReadString();
-			}
-			else
-			{
-				header.MerchantsName = "Not set";
-				header.NursesName = "Not Set";
-				header.ArmsDealersName = "Not Set";
-				header.DryadsName = "Not Set";
-				header.GuidesName = "Not Set";
-				header.ClothiersName = "Not Set";
-				header.DemolitionistsName = "Not Set";
-				header.TinkerersName = "Not Set";
-				header.WizardsName = "Not Set";
-				header.MechanicsName = "Not Set";
-			}
-		}
-
 		private void ReadFooter()
 		{
 			footer = new Footer();
 
-			if (bw != null)
-				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
-					, "Reading Footer");
+			ReportProgress("Reading Footer");
 
 			// The last entry in the section table points at the footer.
 			Int32 footerPos = 0;
@@ -792,7 +461,6 @@ namespace MoreTerra.Structures
 			if (footer.Name != header.Name || footer.Id != header.Id)
 				footer.Active = false;
 
-			posEnd = stream.Position;
 			progressPosition = stream.Position;
 		}
 
@@ -858,6 +526,8 @@ namespace MoreTerra.Structures
 						tileType = TileProperties.Ruby;
 					else if (type == 24)
 						tileType = TileProperties.Diamond;
+					if (tileType != TileProperties.SmallDetritus)
+						SmallPileAnchors.Add(new Point(col, row));
 				}
 			}
 			else if (tileType == TileProperties.LargeDetritus)
@@ -882,6 +552,15 @@ namespace MoreTerra.Structures
 						tileType = TileProperties.EnchantedSword;
 				}
 			}
+			else if (tileType == TileProperties.Dresser)
+			{
+				if (typeX >= 0 && typeX % 54 == 0 && typeY == 0)
+				{
+					int style = typeX / 54;
+					chestTypeList[new Point(col, row)] = style <= ChestType.BoulderDresser - ChestType.Dresser
+						? ChestType.Dresser + style : ChestType.UnknownDresser;
+				}
+			}
 			else if (tileType == TileProperties.Chest || tileType == TileProperties.Chest2)
 			{
 				if ((typeX % 36 == 0) && (typeY == 0))
@@ -904,36 +583,22 @@ namespace MoreTerra.Structures
 
 		public int[,] ReadAndProcessWorld(String worldPath, BackgroundWorker worker)
 		{
-			Int32[,] retTiles;
-			Timer t = null;
-
+			using var input = new FileStream(worldPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+			using var binary = new BinaryReader(input);
+			stream = input;
+			reader = binary;
+			using var timer = StartProgress(worker, 45);
 			try
 			{
-				if (worker != null)
-				{
-					bw = worker;
-					progressPosition = 0;
-					t = new Timer(333);
-					t.Elapsed += new ElapsedEventHandler(timer_ReadWorld);
-					t.Start();
-				}
-
-				readWorldPerc = 45;
-
-				stream = new FileStream(worldPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-				reader = new BinaryReader(stream);
-
 				ReadHeader();
 
 				MaxX = header.MaxTiles.X;
 				MaxY = header.MaxTiles.Y;
 
-				retTiles = new Int32[MaxX, MaxY];
+				var retTiles = new Int32[MaxX, MaxY];
 
 				if (bw != null)
 					bw.ReportProgress(0, "Reading and Processing Tiles");
-
-				chestTypeList = new Dictionary<Point, ChestType>();
 
 				ReadAndProcessTiles(retTiles);
 
@@ -941,29 +606,12 @@ namespace MoreTerra.Structures
 				ReadSigns();
 				ReadNPCs();
 				ReadFooter();
+				return retTiles;
 			}
-			catch (Exception)
+			finally
 			{
-				if (bw != null)
-				{
-					t.Stop();
-					bw = null;
-				}
-
-				if (reader != null)
-					reader.Close();
-				throw;
-			}
-
-			if (bw != null)
-			{
-				t.Stop();
 				bw = null;
 			}
-
-			reader.Close();
-
-			return retTiles;
 		}
 
 		private void ReadAndProcessTiles(Int32[,] retTiles)
@@ -975,7 +623,9 @@ namespace MoreTerra.Structures
 			Boolean runIsBackground = false;
 			Int32 runSubmergedMarker = -1;
 
+			chestTypeList = new Dictionary<Point, ChestType>();
 			submergedMarkers = new Dictionary<Point, Int32>();
+			SmallPileAnchors.Clear();
 			stream.Seek(sectionPointers[1], SeekOrigin.Begin);
 
 			for (Int32 ncolumn = 0; ncolumn < MaxX; ncolumn++)
@@ -1023,7 +673,8 @@ namespace MoreTerra.Structures
 						{
 							Int16 typeX = reader.ReadInt16();
 							Int16 typeY = reader.ReadInt16();
-							tileType = ResolveFramedTile(tileType, typeX, typeY, ncolumn, nrow);
+							if (retTiles != null || tileType is TileProperties.Chest or TileProperties.Chest2 or TileProperties.Dresser)
+								tileType = ResolveFramedTile(tileType, typeX, typeY, ncolumn, nrow);
 						}
 
 						if ((header3 & 8) == 8)
@@ -1048,7 +699,7 @@ namespace MoreTerra.Structures
 
 						// The liquid is drawn over the tile, but a marker tile (Larva in honey, an
 						// ore under water...) still needs its marker, so remember where it is.
-						if (!isBackground && TileProperties.tileTypeDefs[ntileType].MarkerType != MarkerType.Unknown)
+						if (retTiles != null && !isBackground && TileProperties.tileTypeDefs[ntileType].MarkerType != MarkerType.Unknown)
 							submergedMarker = ntileType;
 
 						if (version >= 269 && (header3 & 128) == 128)
@@ -1078,6 +729,12 @@ namespace MoreTerra.Structures
 					else if (rleType > 1)
 						run = reader.ReadInt16();
 
+					if (retTiles == null)
+					{
+						nrow += Math.Max(0, run);
+						run = 0;
+						continue;
+					}
 					runType = ntileType;
 					runIsBackground = isBackground;
 					runSubmergedMarker = submergedMarker;
@@ -1089,107 +746,7 @@ namespace MoreTerra.Structures
 
 				progressPosition = stream.Position;
 			}
-
-			posChests = sectionPointers[2];
 		}
-
-		private void ScanPastWorldTiles()
-		{
-			Boolean theB;
-			Byte theI;
-			Int32 i, j;
-			Int16 RLE = 0;
-
-			if (bw != null)
-				bw.ReportProgress((Int32)(((Single)progressPosition / stream.Length) * readWorldPerc)
-					, "Skipping Tiles");
-
-			if (header.ReleaseNumber < 0x24)
-			{
-				for (i = 0; i < MaxX; i++)
-				{
-					for (j = 0; j < MaxY; j++)
-					{
-						theB = reader.ReadBoolean();
-
-						if (theB == true)
-						{
-							theI = reader.ReadByte();
-
-							if (tileImportant[theI] == true)
-							{
-								reader.ReadInt16();
-								reader.ReadInt16();
-							}
-						}
-
-						reader.ReadBoolean();
-
-						theB = reader.ReadBoolean();
-
-						if (theB == true)
-							reader.ReadByte();
-
-						theB = reader.ReadBoolean();
-
-						if (theB == true)
-						{
-							reader.ReadByte();
-							reader.ReadBoolean();
-						}
-					}
-					progressPosition = stream.Position;
-				}
-			}
-			else
-			{
-				for (i = 0; i < MaxX; i++)
-				{
-					for (j = 0; j < MaxY; j++)
-					{
-						if (RLE == 0)
-						{
-							theB = reader.ReadBoolean();
-
-							if (theB == true)
-							{
-								theI = reader.ReadByte();
-
-								if (tileImportant[theI] == true)
-								{
-									reader.ReadInt16();
-									reader.ReadInt16();
-								}
-							}
-
-							theB = reader.ReadBoolean();
-
-							if (theB == true)
-								reader.ReadByte();
-
-							theB = reader.ReadBoolean();
-
-							if (theB == true)
-							{
-								reader.ReadByte();
-								reader.ReadBoolean();
-							}
-
-							reader.ReadBoolean();
-
-							RLE = reader.ReadInt16();
-						}
-						else
-						{
-							RLE--;
-						}
-					}
-					progressPosition = stream.Position;
-				}
-			}
-			posChests = stream.Position;
-		}
-
 
 		// This is used to get only the chests from the file.  For the LoadInformation button.
 		public List<Chest> GetChests(String world, BackgroundWorker worker = null)
@@ -1198,787 +755,20 @@ namespace MoreTerra.Structures
 			using var binary = new BinaryReader(input);
 			stream = input;
 			reader = binary;
-			using Timer t = worker == null ? null : new Timer(333);
-			if (worker != null)
-			{
-				bw = worker;
-				t.Elapsed += new ElapsedEventHandler(timer_ReadWorld);
-				t.Start();
-				progressPosition = 0;
-			}
-
-			readWorldPerc = 100;
+			using var timer = StartProgress(worker, 100);
 
 			try
 			{
 				ReadHeader();
+				// Container styles live in the tile frames. Skip whole runs without allocating terrain.
+				ReadAndProcessTiles(null);
 				ReadChests();
 				return chests;
 			}
 			finally
 			{
-				t?.Stop();
 				bw = null;
 			}
-		}
-		#endregion
-
-		#region SaveFunctions
-		public void SaveWorld(String world)
-		{
-			FileStream stream = new FileStream(world, FileMode.Create, FileAccess.Write);
-			BinaryWriter writer = new BinaryWriter(stream);
-
-			SaveHeader(writer);
-			SaveWorldTiles(writer);
-			SaveChests(writer);
-			SaveSigns(writer);
-			SaveNPCs(writer);
-			SaveFooter(writer);
-
-			writer.Close();
-		}
-
-		private void SaveHeader(BinaryWriter writer)
-		{
-			writer.Write(header.ReleaseNumber);
-			writer.Write(header.Name);
-			writer.Write(header.Id);
-			writer.Write(header.WorldCoords.TopLeft.X);
-			writer.Write(header.WorldCoords.TopLeft.Y);
-			writer.Write(header.WorldCoords.BottomRight.X);
-			writer.Write(header.WorldCoords.BottomRight.Y);
-			writer.Write(header.MaxTiles.Y);
-			writer.Write(header.MaxTiles.X);
-			writer.Write(header.SpawnPoint.X);
-			writer.Write(header.SpawnPoint.Y);
-			writer.Write(header.SurfaceLevel);
-			writer.Write(header.RockLayer);
-			writer.Write(header.TemporaryTime);
-			writer.Write(header.IsDayTime);
-			writer.Write(header.MoonPhase);
-			writer.Write(header.IsBloodMoon);
-			writer.Write(header.DungeonPoint.X);
-			writer.Write(header.DungeonPoint.Y);
-			writer.Write(header.IsBoss1Dead);
-			writer.Write(header.IsBoss2Dead);
-			writer.Write(header.IsBoss3Dead);
-			writer.Write(header.IsShadowOrbSmashed);
-			writer.Write(header.IsMeteorSpawned);
-			writer.Write(header.ShadowOrbsSmashed);
-			writer.Write(header.InvasionDelay);
-			writer.Write(header.InvasionSize);
-			writer.Write(header.InvasionType);
-			writer.Write(header.InvasionPointX);
-		}
-
-		private void SaveWorldTiles(BinaryWriter writer)
-		{
-			Tile theTile;
-			Int32 i, j;
-
-			for (i = 0; i < MaxX; i++)
-			{
-				for (j = 0; j < MaxY; j++)
-				{
-					theTile = tiles[i, j];
-
-
-					writer.Write(theTile.Active);
-
-					if (theTile.Active)
-					{
-						writer.Write(theTile.TileType);
-
-						if (tileImportant[theTile.TileType] == true)
-						{
-							writer.Write(theTile.Frame.X);
-							writer.Write(theTile.Frame.Y);
-						}
-					}
-
-					writer.Write(theTile.Wall);
-
-					if (theTile.Wall)
-						writer.Write(theTile.WallType);
-
-					if (theTile.LiquidLevel > 0)
-					{
-						writer.Write(true);
-						writer.Write(theTile.LiquidLevel);
-						writer.Write(theTile.Lava);
-					}
-					else
-					{
-						writer.Write(false);
-					}
-				}
-			}
-		}
-
-		private void SaveChests(BinaryWriter writer)
-		{
-			Chest nextChest;
-			Item nextItem;
-			Int32 i, j;
-
-			List<Item>.Enumerator iEnum;
-			List<Chest>.Enumerator cEnum;
-
-			cEnum = chests.GetEnumerator();
-
-			cEnum.MoveNext();
-			nextChest = cEnum.Current;
-
-			for (i = 0; i < 1000; i++)
-			{
-				if (nextChest != null && i == nextChest.ChestId)
-				{
-					writer.Write(nextChest.Active);
-
-					writer.Write(nextChest.Coordinates.X);
-					writer.Write(nextChest.Coordinates.Y);
-
-					iEnum = nextChest.Items.GetEnumerator();
-
-					iEnum.MoveNext();
-					nextItem = iEnum.Current;
-
-					for (j = 0; j < 20; j++)
-					{
-						if (nextItem != null && j == nextItem.Id)
-						{
-							writer.Write(nextItem.Count);
-							writer.Write(nextItem.Name);
-
-							iEnum.MoveNext();
-							nextItem = iEnum.Current;
-						}
-						else
-						{
-							writer.Write((Int16)0);
-						}
-					}
-
-					cEnum.MoveNext();
-					nextChest = cEnum.Current;
-				}
-				else
-				{
-					writer.Write(false);
-				}
-			}
-		}
-
-		private void SaveSigns(BinaryWriter writer)
-		{
-			Sign theSign;
-			Int32 i;
-
-			for (i = 0; i < 1000; i++)
-			{
-				theSign = signs[i];
-
-				writer.Write(theSign.Active);
-
-				if (theSign.Active == true)
-				{
-					writer.Write(theSign.Text);
-					writer.Write(theSign.Position.X);
-					writer.Write(theSign.Position.Y);
-				}
-			}
-		}
-
-		private void SaveNPCs(BinaryWriter writer)
-		{
-			Int32 i = 0;
-			NPC theNPC = npcs[i];
-
-			while (theNPC != null)
-			{
-				writer.Write(theNPC.Active);
-				writer.Write(theNPC.Name);
-				writer.Write(theNPC.Position.X);
-				writer.Write(theNPC.Position.Y);
-				writer.Write(theNPC.Homeless);
-				writer.Write(theNPC.HomeTile.X);
-				writer.Write(theNPC.HomeTile.Y);
-
-				i++;
-				theNPC = npcs[i];
-			}
-			writer.Write(false);
-		}
-
-		private void SaveFooter(BinaryWriter writer)
-		{
-			writer.Write(footer.Active);
-			writer.Write(footer.Name);
-			writer.Write(footer.Id);
-		}
-		#endregion
-
-		#region ScanningFunctions
-		// Helper function to help parse through the world loading a tile run at a time.
-		// Lots of bounds checking to make sure we catch when the first errors happen.
-		// Designed for 1.2.0.1
-		public bool SanityCheckWorld(String world)
-		{
-			String error;
-			int strictbool;
-			int i, j;
-			String byteStringOld;
-			byte[] byteStreamOld;
-			int byteStreamOldLength;
-			String byteString;
-			byte[] byteStream;
-			int byteStreamPos;
-			Tile curTile = new Tile();
-			int RLEValue;
-			byteStream = new byte[40];
-			byteStreamPos = 0;
-			byteStreamOld = new byte[40];
-			byteStreamOldLength = 0;
-			Int32 tilesRead = 0;
-			stream = new FileStream(world, FileMode.Open, FileAccess.Read);
-			reader = new BinaryReader(stream);
-
-			ReadHeader();
-
-			RLEValue = 0;
-			for (i = 0; i < MaxX; i++)
-			{
-				for (j = 0; j < MaxY; j++)
-				{
-					if (RLEValue == 0)
-					{
-						if (tilesRead == 1773)
-							tilesRead = 1773;
-
-						byteStreamPos = 0;
-						curTile.Reset();
-						strictbool = reader.ReadByte();
-						byteStream[byteStreamPos] = (byte)strictbool;
-						byteStreamPos++;
-
-						if (strictbool > 1)
-						{
-							error = String.Format("Failed on the Activate Boolean read: 0x{1:X2}", (byte)strictbool);
-						}
-
-						curTile.Active = (strictbool == 0) ? false : true;
-
-						if (curTile.Active)
-						{
-							curTile.TileType = reader.ReadByte();
-							byteStream[byteStreamPos] = curTile.TileType;
-							byteStreamPos++;
-
-							if (curTile.TileType >= TileProperties.Unknown)
-							{
-								error = String.Format("Failed on the TileType Byte read: 0x{1:X2}", curTile.TileType);
-							}
-
-							if (Global.Instance.Info.Tiles[(int)curTile.TileType].colorName == "FindImportant")
-							{
-								error = String.Format("TileType {0} has unknown importance.", curTile.TileType);
-							}
-
-							if (TileProperties.tileTypeDefs[curTile.TileType].IsImportant)
-							{
-								curTile.Important = true;
-
-								PointInt16 p = curTile.Frame;
-								p.X = reader.ReadInt16();
-								byteStream[byteStreamPos] = (byte)(p.X & 0xFF);
-								byteStreamPos++;
-								byteStream[byteStreamPos] = (byte)((p.X & 0xFF00) >> 8);
-								byteStreamPos++;
-
-								p.Y = reader.ReadInt16();
-								byteStream[byteStreamPos] = (byte)(p.Y & 0xFF);
-								byteStreamPos++;
-								byteStream[byteStreamPos] = (byte)((p.Y & 0xFF00) >> 8);
-								byteStreamPos++;
-
-								curTile.Frame = p;
-							}
-							else
-							{
-								curTile.Important = false;
-							}
-
-							strictbool = reader.ReadByte();
-							byteStream[byteStreamPos] = (byte)strictbool;
-							byteStreamPos++;
-
-							if (strictbool > 1)
-							{
-								error = String.Format("Failed on the Tile Color Boolean read: 0x{0:X2}", (byte)strictbool);
-							}
-
-							if (strictbool >= 1)
-							{
-								curTile.TileColor = reader.ReadByte();
-								byteStream[byteStreamPos] = curTile.TileColor;
-								byteStreamPos++;
-
-								if (curTile.TileColor == 0)
-								{
-									error = String.Format("Failed on the Tile Color Byte read: 0x{0:X2}", curTile.TileColor);
-								}
-							}
-						}
-
-						strictbool = reader.ReadByte();
-						byteStream[byteStreamPos] = (byte)(strictbool);
-						byteStreamPos++;
-
-						if (strictbool > 1)
-						{
-							error = String.Format("Failed in the Wall Active Boolean read: 0x{0:X2}", (byte)strictbool);
-						}
-
-						if (strictbool >= 1)
-						{
-							curTile.WallType = reader.ReadByte();
-							byteStream[byteStreamPos] = curTile.WallType;
-							byteStreamPos++;
-
-							if (curTile.WallType == 0 || curTile.WallType > Global.Instance.Info.Walls.Count)
-							{
-								error = String.Format("Failed in the Wall Type Byte read: 0x{0:X2}", curTile.WallType);
-							}
-
-							strictbool = reader.ReadByte();
-							byteStream[byteStreamPos] = (byte)(strictbool);
-							byteStreamPos++;
-
-							if (strictbool > 1)
-							{
-								error = String.Format("Failed in the Wall Color Boolean read: 0x{0:X2}", (byte)strictbool);
-							}
-
-							if (strictbool >= 1)
-							{
-								curTile.WallColor = reader.ReadByte();
-								byteStream[byteStreamPos] = curTile.WallColor;
-								byteStreamPos++;
-
-								if (curTile.WallColor == 0)
-								{
-									error = String.Format("Failed in the Wall Color Byte read: 0x{0:X2}", (byte)strictbool);
-								}
-							}
-						}
-
-						strictbool = reader.ReadByte();
-						byteStream[byteStreamPos] = (byte)(strictbool);
-						byteStreamPos++;
-
-						if (strictbool > 1)
-						{
-							error = String.Format("Failed in the Liquid Active Boolean read: 0x{0:X2}", (byte)strictbool);
-						}
-
-						if (strictbool >= 1)
-						{
-							curTile.LiquidLevel = reader.ReadByte();
-							byteStream[byteStreamPos] = curTile.LiquidLevel;
-							byteStreamPos++;
-
-							strictbool = reader.ReadByte();
-							byteStream[byteStreamPos] = (byte)(strictbool);
-							byteStreamPos++;
-
-							if (strictbool > 1)
-							{
-								error = String.Format("Failed in the IsLava Boolean read: 0x{0:X2}", (byte)strictbool);
-							}
-
-							curTile.Lava = (strictbool == 0) ? false : true;
-
-							strictbool = reader.ReadByte();
-							byteStream[byteStreamPos] = (byte)(strictbool);
-							byteStreamPos++;
-
-							if (strictbool > 1)
-							{
-								error = String.Format("Failed in the IsHoney Boolean read: 0x{0:X2}", (byte)strictbool);
-							}
-
-							curTile.Honey = (strictbool == 0) ? false : true;
-						}
-
-						strictbool = reader.ReadByte();
-						byteStream[byteStreamPos] = (byte)(strictbool);
-						byteStreamPos++;
-
-						if (strictbool > 1)
-						{
-							error = String.Format("Failed in the Red Wire Boolean read: 0x{0:X2}", (byte)strictbool);
-						}
-
-						curTile.RedWire = (strictbool == 0) ? false : true;
-
-						strictbool = reader.ReadByte();
-						byteStream[byteStreamPos] = (byte)(strictbool);
-						byteStreamPos++;
-
-						if (strictbool > 1)
-						{
-							error = String.Format("Failed in the Blue Wire Boolean read: 0x{0:X2}", (byte)strictbool);
-						}
-
-						curTile.BlueWire = (strictbool == 0) ? false : true;
-
-						strictbool = reader.ReadByte();
-						byteStream[byteStreamPos] = (byte)(strictbool);
-						byteStreamPos++;
-
-						if (strictbool > 1)
-						{
-							error = String.Format("Failed in the Halftile Boolean read: 0x{0:X2}", (byte)strictbool);
-						}
-
-						curTile.GreenWire = (strictbool == 0) ? false : true;
-
-						strictbool = reader.ReadByte();
-						byteStream[byteStreamPos] = (byte)(strictbool);
-						byteStreamPos++;
-
-						if (strictbool > 1)
-						{
-							error = String.Format("Failed in the Halftile Boolean read: 0x{0:X2}", (byte)strictbool);
-						}
-
-						curTile.Halftile = (strictbool == 0) ? false : true;
-
-						curTile.Slope = reader.ReadByte();
-
-						strictbool = reader.ReadByte();
-						byteStream[byteStreamPos] = (byte)(strictbool);
-						byteStreamPos++;
-
-						if (strictbool > 1)
-						{
-							error = String.Format("Failed in the Actuator Boolean read: 0x{0:X2}", (byte)strictbool);
-						}
-
-						curTile.Actuator = (strictbool == 0) ? false : true;
-
-						strictbool = reader.ReadByte();
-						byteStream[byteStreamPos] = (byte)(strictbool);
-						byteStreamPos++;
-
-						if (strictbool > 1)
-						{
-							error = String.Format("Failed in the Inactive Boolean read: 0x{0:X2}", (byte)strictbool);
-						}
-
-						curTile.Inactive = (strictbool == 0) ? false : true;
-
-						RLEValue = reader.ReadInt16();
-						byteStream[byteStreamPos] = (byte)(RLEValue & 0xFF);
-						byteStreamPos++;
-						byteStream[byteStreamPos] = (byte)((RLEValue & 0xFF00) >> 8);
-						byteStreamPos++;
-
-						for (int k = byteStreamPos; k < byteStream.Length; k++)
-							byteStream[k] = 0;
-
-						for (int k = 0; k < byteStream.Length; k++)
-							byteStreamOld[k] = byteStream[k];
-
-						byteStreamOldLength = byteStreamPos;
-
-						byteString = "";
-						for (int k = 0; k < byteStreamPos; k++)
-							byteString = byteString + String.Format("{0:X2} ", byteStream[k]);
-
-						byteStringOld = byteString;
-						tilesRead++;
-					}
-					else
-					{
-						RLEValue--;
-						continue;
-					}
-				}
-			}
-			ReadChests();
-			ReadSigns();
-			ReadNPCs();
-			ReadNPCNames();
-			ReadFooter();
-			return true;
-		}
-
-		// Ok so this is how this works.
-		// It starts out by walking the file backwards to find the ending offset.
-		// It then sets up the original path and starts scanning along the tiles.
-		// When it finds an unknown tile type the program duplicates the current
-		// path and makes one follow the path of it being non-important while
-		// the other follows the path of being important.
-		// When a path turns out not to fit the data it gets removed from the list.
-		// All paths get checked in parallel.
-		public TileImportance[] ScanWorld(String world, BackgroundWorker worker = null)
-		{
-			Timer t = null;
-			TileImportance[] retList;
-
-			if (worker != null)
-			{
-				bw = worker;
-				t = new Timer(333);
-				t.Elapsed += new ElapsedEventHandler(timer_ScanWorld);
-				t.Enabled = true;
-				t.Start();
-			}
-
-			stream = new FileStream(world, FileMode.Open, FileAccess.Read);
-			reader = new BinaryReader(stream);
-			buffReader = new BufferedBinaryReader(stream, 5000, 1000);
-
-			posChests = new BackwardsScanner(stream, header).SeekToChestsBackwards();
-
-			stream.Seek(0, SeekOrigin.Begin);
-			ReadHeader();
-			retList = ScanWorldTiles();
-
-			if (bw != null)
-			{
-				t.Stop();
-				bw = null;
-			}
-
-			reader.Close();
-
-			return retList;
-		}
-
-		private void timer_ScanWorld(object sender, ElapsedEventArgs e)
-		{
-			bw.ReportProgress(progress);
-		}
-
-		private TileImportance[] ScanWorldTiles()
-		{
-			Byte tryByte;
-			Byte tileType;
-			Tile curTile;
-			Int32 i, j, k;
-			tileReader curReader;
-			tileReader splitReader;
-			TileImportance curList;
-			TileImportance[] returnList;
-
-			List<tileReader> readerList = new List<tileReader>();
-
-			buffReader.Seek(stream.Position);
-
-			// We set up the lookup we can change here and we'll simply change it.
-			// We might not even need this lookup at all.  Work the logic later.
-			curReader = new tileReader(stream.Position);
-			curReader.startAt = new Point(0, 0);
-			curReader.splitAt = 255;
-			curList = curReader.tileLookup;
-			curTile = curReader.tile;
-			readerList.Add(curReader);
-
-			for (i = 0; i < MaxX; i++)
-			{
-				progress = (Int32)(((i * MaxY) / (double)(MaxX * MaxY)) * 100);
-
-				for (j = 0; j < MaxY; j++)
-				{
-					// If somehow we manage to knock out every reader as bad then we need to quit.
-					if (readerList.Count == 0)
-						return null;
-
-					for (k = 0; k < readerList.Count; k++)
-					{
-						// No reason to keep resetting these if we only have one path going.
-						if (readerList.Count > 1)
-						{
-							curReader = readerList[k];
-							curList = curReader.tileLookup;
-							curTile = curReader.tile;
-
-							buffReader.Seek(curReader.filePos);
-						}
-
-						tryByte = buffReader.ReadByte();
-
-						if (tryByte > 1)
-							goto badPath;
-
-						if (tryByte == 1)
-						{
-							curTile.Active = true;
-
-							tileType = buffReader.ReadByte();
-							curTile.TileType = tileType;
-
-							if (curList.isKnown(tileType) == false)
-							{
-								// Here we need to split the lists.
-								curReader.tileOrder.Add(tileType);
-								curList.setKnown(tileType, true);
-								splitReader = new tileReader(curReader);
-								splitReader.startAt = new Point(i, j);
-								splitReader.splitAt = tileType;
-								curList.setImportant(tileType, false);
-								splitReader.tileLookup.setImportant(tileType, true);
-								readerList.Add(splitReader);
-								bw.ReportProgress(progress, String.Format("Split #{0} {1}", splitReader.id, readerList.Count));
-
-								curTile.Important = false;
-							}
-							else
-							{
-								curTile.Important = curList.isImportant(tileType);
-							}
-						}
-						else
-						{
-							curTile.Active = false;
-							curTile.Important = false;
-						}
-
-						if (curTile.Important == true)
-						{
-							curTile.Frame = new PointInt16(buffReader.ReadInt16(), buffReader.ReadInt16());
-						}
-
-						// isLighted
-						tryByte = buffReader.ReadByte();
-
-						if (tryByte > 1)
-							goto badPath;
-
-						// isWall
-						tryByte = buffReader.ReadByte();
-
-						if (tryByte > 1)
-							goto badPath;
-
-						if (tryByte == 1)
-						{
-							curTile.Wall = true;
-							// wallType
-							tryByte = buffReader.ReadByte();
-
-							// It turns out there will never be a wall type 0.
-							if (tryByte == 0)
-								goto badPath;
-
-							curTile.WallType = tryByte;
-						}
-						else
-						{
-							curTile.Wall = false;
-						}
-
-						// isWater
-						tryByte = buffReader.ReadByte();
-
-						if (tryByte > 1)
-							goto badPath;
-
-						if (tryByte == 1)
-						{
-							// waterLevel
-							tryByte = buffReader.ReadByte();
-							curTile.LiquidLevel = tryByte;
-
-							// We can have any water value besides zero, if the isWater bit is set.
-							if (tryByte == 0)
-								goto badPath;
-
-							// isLava
-							tryByte = buffReader.ReadByte();
-
-							if (tryByte > 1)
-								goto badPath;
-
-							if (tryByte == 1)
-								curTile.Lava = true;
-							else
-								curTile.Lava = false;
-						}
-
-						curReader.filePos = buffReader.Position;
-
-						// This path passed over the end of the tile range.  Bad path.
-						// We might not always have a valid chest position though, if they
-						// have changed something in a new version.
-						if (posChests != 0 && curReader.filePos > posChests)
-							goto badPath;
-
-						curReader.tilesRead++;
-						continue;
-
-					badPath:
-						bw.ReportProgress(progress, String.Format("Path #{0} Terminated {1}", readerList[k].id, readerList.Count - 1));
-
-						// Erase the bad path from the list to process.
-						readerList.RemoveAt(k);
-
-						// Now that we removed one we need to move the loop back one to 
-						// compensate for how it shifts them over.  Otherwise we could
-						// have a 0,1,2 then remove 1 which leaves 0,1 and our next
-						// loop is for 2 so the old 2 (new 1) gets skipped.
-						k--;
-						// If we took it back to one we'll need to set up for the next loop
-						// as we put the skip in to speed it up.
-						if (readerList.Count == 1)
-						{
-							curReader = readerList[0];
-							curList = curReader.tileLookup;
-							curTile = curReader.tile;
-
-							buffReader.Seek(curReader.filePos);
-						}
-					}
-				}
-			}
-
-			// Time to prep for the return.
-			returnList = new TileImportance[readerList.Count];
-
-			// Find the first one that matched up with the end of the tile position.
-			for (k = 0; k < readerList.Count; k++)
-			{
-				if (readerList[k].filePos == posChests)
-					break;
-			}
-
-			// Now generate the list but put the one that matched first, if one existed.
-			if (readerList.Count == k)
-			{
-				for (i = 0; i < readerList.Count; i++)
-					returnList[i] = readerList[i].tileLookup;
-			}
-			else
-			{
-				returnList[0] = readerList[k].tileLookup;
-
-				j = 1;
-				for (i = 0; i < readerList.Count; i++)
-				{
-					if (i != k)
-					{
-						returnList[j] = readerList[k].tileLookup;
-						j++;
-					}
-				}
-			}
-
-			//bw.ReportProgress(progress, String.Format("Path #{0} Terminated {1}", readerList[k].id, readerList.Count - 1));
-
-			return returnList;
 		}
 		#endregion
 
@@ -2004,16 +794,6 @@ namespace MoreTerra.Structures
 			set
 			{
 				this.chestTypeList = value;
-			}
-		}
-
-
-
-		public Tile[,] Tiles
-		{
-			get
-			{
-				return tiles;
 			}
 		}
 

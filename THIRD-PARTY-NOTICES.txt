@@ -2,15 +2,14 @@ MoreTerra third-party notices
 =============================
 
 MoreTerra itself is licensed under the MIT License (see LICENSE.txt).
-It includes the following third-party material.
+These notices cover current dependencies and material used in earlier releases.
 
 
-1. Terraria Map Editor (TEdit) data
------------------------------------
+1. Terraria Map Editor (TEdit) data in MoreTerra 2.0.0
+-----------------------------------------------------
 
-The names and map colors for the Terraria 1.4 tiles, walls and items that
-MoreTerra added in version 2.0.0 (WorldView/Resources/Items.xml, embedded in
-MoreTerra.dll) come from the data files of TEdit:
+MoreTerra 2.0.0 used names and map colors from TEdit. The current catalog
+was rebuilt independently. The historical license notice is retained here:
 https://github.com/TEdit/Terraria-Map-Editor
 
 TEdit's license notice:

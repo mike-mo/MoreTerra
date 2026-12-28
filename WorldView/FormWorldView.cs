@@ -20,8 +20,6 @@ namespace MoreTerra
 		private delegate DialogResult MessageBoxShowDelegate(String text);
 		private delegate DialogResult MessageBoxShowFullDelegate(String text, String caption, MessageBoxButtons buttons,
 																 MessageBoxIcon icon, MessageBoxDefaultButton defaultButton);
-		private delegate DialogResult MessageBoxWithCheckBoxShowDelegate(FormMessageBoxWithCheckBox box);
-
 
 		#region Variable definitions
 		private WorldMapper mapper = null;
@@ -37,16 +35,13 @@ namespace MoreTerra
 
 		private string worldPath = string.Empty;
 
-		// Used to store the real names of each .WLD file in the chosen directory.
-		private Dictionary<String, String> worldNames = new Dictionary<String, String>();
-
 		// This stores the nodes for easy lookup.  Only the subnodes are stored.
 		private Dictionary<String, TreeNode> markerNodes;
 
 		// We use this to see if something new got added to the item list when we are done
 		// drawing/loading information.
 		private Int32 filterCount;
-		// The PNG the current render writes; set on the UI thread before the worker starts.
+		// Set on the UI thread before the render worker starts.
 		private String renderOutputPath;
 
 		// We'll use this to refilter the list on the World Information page if we've
@@ -66,7 +61,12 @@ namespace MoreTerra
 			InitializeComponent();
 			RegisterEventHandlers();
 
-			this.Icon = Properties.Resources.Cannon;
+			this.Icon = Properties.Resources.AppIcon;
+			pictureBox1.Paint += (_, e) =>
+			{
+				using var glyph = new Icon(Icon, pictureBox1.ClientSize);
+				e.Graphics.DrawIcon(glyph, pictureBox1.ClientRectangle);
+			};
 		}
 
 		// Done here instead of by the automatic code generator as I'm tired of the code
@@ -77,9 +77,7 @@ namespace MoreTerra
 			this.Load += new System.EventHandler(this.WorldViewForm_Load);
 
 			// Select World groupbox
-			this.comboBoxWorldFilePath.SelectedIndexChanged += new System.EventHandler(this.comboBoxWorldFilePath_TextChanged);
-			this.comboBoxWorldFilePath.TextChanged += new System.EventHandler(this.comboBoxWorldFilePath_TextChanged);
-			this.buttonBrowseWorld.Click += new System.EventHandler(this.buttonBrowseWorld_Click);
+			InitializeWorldPicker();
 
 			// Settings groupbox
 			this.comboBoxSettings.SelectedIndexChanged += new System.EventHandler(this.comboBoxSettings_SelectedIndexChanged);
@@ -92,6 +90,7 @@ namespace MoreTerra
 
 			#region Draw World tabPage Handlers
 			// Output Image groupbox
+			SetupMapOutput();
 			this.buttonBrowseOutput.Click += new System.EventHandler(this.buttonBrowseOutput_Click);
 
 			this.checkBoxOfficialColors.CheckedChanged += new System.EventHandler(this.checkBoxOfficialColors_CheckedChanged);
@@ -150,6 +149,7 @@ namespace MoreTerra
 			#endregion
 
 			#region World Information tabPage Handlers
+			InitializeWorldSummary();
 			this.buttonLoadInformation.Click += new System.EventHandler(this.buttonLoadInformation_Click);
 
 			// Sort By groupBox
@@ -158,9 +158,9 @@ namespace MoreTerra
 			this.radioButtonSortByY.CheckedChanged += new System.EventHandler(this.radioButtonSortByY_CheckedChanged);
 	
 			// ContextMenu for Chest list
-			this.saveToTextToolStripMenuItem.Click += new System.EventHandler(this.saveToTextToolStripMenuItem_Click);
-			this.saveToCSVToolStripMenuItem.Click += new System.EventHandler(this.saveToCSVToolStripMenuItem_Click);
-			this.saveToXMLToolStripMenuItem.Click += new System.EventHandler(this.saveToXMLtToolStripMenuItem_Click);
+			saveToTextToolStripMenuItem.Click += (_, _) => SaveChestList("Text", "txt");
+			saveToCSVToolStripMenuItem.Click += (_, _) => SaveChestList("CSV", "csv");
+			saveToXMLToolStripMenuItem.Click += (_, _) => SaveChestList("XML", "xml");
 			#endregion
 
 			#region About tabPage Handlers
@@ -240,22 +240,7 @@ namespace MoreTerra
 			// SetupMarkerList.
 			checkBoxCustomMarkers.Checked = SettingsManager.Instance.CustomMarkers;
 
-			string folder = string.Empty;
-
-			if (Directory.Exists(SettingsManager.Instance.InputWorldDirectory))
-			{
-				folder = SettingsManager.Instance.InputWorldDirectory;
-			}
-			else if (!Global.HasDataDirectoryOverride &&
-				Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games\\Terraria")))
-			{
-				folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games\\Terraria");
-				SettingsManager.Instance.InputWorldDirectory = folder;
-			}
-
-			if (folder != string.Empty)
-				this.worldDirectoryChanged();
-
+			RefreshWorldPicker();
 
 			// SetupImageLists does all boxes so it needs to come before
 			// the Marker list and the Chest list.
@@ -281,25 +266,7 @@ namespace MoreTerra
 
 
 		#region SelectWorld groupBox functions
-		private void buttonBrowseWorld_Click(object sender, EventArgs e)
-		{
-			OpenFileDialog dialog = new OpenFileDialog();
-			dialog.Filter = "Terraria World (*.wld)|*.wld|Terraria Backup World (*.wld.bak)|*.wld.bak";
-			dialog.Title = "Select World File";
-			dialog.InitialDirectory = SettingsManager.Instance.InputWorldDirectory;
-			string filePath = (dialog.ShowDialog() == DialogResult.OK) ? dialog.FileName : string.Empty;
-
-			if (filePath == string.Empty) return;
-
-			comboBoxWorldFilePath.Text = filePath;
-			if (!(SettingsManager.Instance.InputWorldDirectory == Path.GetDirectoryName(filePath)))
-			{
-				SettingsManager.Instance.InputWorldDirectory = Path.GetDirectoryName(filePath);
-				worldDirectoryChanged(filePath);
-			}
-		}
-
-		private void comboBoxWorldFilePath_TextChanged(object sender, EventArgs e)
+		private void UpdateSelectedWorld()
 		{
 			if (worldPath != comboBoxWorldFilePath.Text)
 			{
@@ -313,47 +280,13 @@ namespace MoreTerra
 			}
 			worldPath = comboBoxWorldFilePath.Text;
 
-			if (File.Exists(comboBoxWorldFilePath.Text) && Directory.Exists(SettingsManager.Instance.OutputPreviewDirectory))
+			if (File.Exists(worldPath) && Directory.Exists(SettingsManager.Instance.OutputPreviewDirectory))
 			{
-				textBoxOutputFile.Text = Path.Combine(SettingsManager.Instance.OutputPreviewDirectory, Path.GetFileNameWithoutExtension(comboBoxWorldFilePath.Text) + ".png");
+				textBoxOutputFile.Text = Path.Combine(SettingsManager.Instance.OutputPreviewDirectory, Path.GetFileNameWithoutExtension(worldPath) + SuggestedExtension);
 			}
 
-			if (worldNames.ContainsKey(worldPath) == true)
-			{
-				labelWorldName.Text = "World Name: " + worldNames[worldPath];
-			}
-			else
-			{
-				labelWorldName.Text = "World Name: ";
-			}
-
-		}
-
-		private void worldDirectoryChanged(String selectedFile = null)
-		{
-			worldNames.Clear();
-			Int32 i = 0;
-			Int32 selection = 0;
-			World w;
-
-			comboBoxWorldFilePath.Items.Clear();
-
-			w = new World();
-
-			foreach (String file in Directory.GetFiles(SettingsManager.Instance.InputWorldDirectory, "*.wld"))
-			{
-				worldNames.Add(file, w.GetWorldName(file));
-				comboBoxWorldFilePath.Items.Add(file);
-
-				if (String.IsNullOrEmpty(selectedFile) != true && file == selectedFile)
-				{
-					selection = i;
-				}
-				i++;
-			}
-
-			if (comboBoxWorldFilePath.Items.Count > 0)
-				comboBoxWorldFilePath.SelectedIndex = selection;
+			labelWorldName.Text = worldNames.TryGetValue(worldPath, out var name)
+				? "World Name: " + name : "Click \"Browse...\" to load a world";
 		}
 		#endregion
 
@@ -446,26 +379,28 @@ namespace MoreTerra
 
 		private void buttonBrowseOutput_Click(object sender, EventArgs e)
 		{
-			SaveFileDialog dialog = new SaveFileDialog();
-			dialog.Filter = "PNG (*.png)|*.png";
-			dialog.Title = "Select World File";
+			using SaveFileDialog dialog = new SaveFileDialog();
+			dialog.Filter = "Standard PNG (*.png)|*.png|Interactive map (*.html)|*.html|MoreTerra Enhanced PNG (*.png)|*.png";
+			dialog.FilterIndex = interactiveOutput.Checked ? 2 : enhancedOutput.Checked ? 3 : 1;
+			dialog.Title = "Save World Map";
 			dialog.InitialDirectory = SettingsManager.Instance.OutputPreviewDirectory;
 
 			if (comboBoxWorldFilePath.Text != string.Empty)
 			{
-				dialog.FileName = string.Format("{0}.png", System.IO.Path.GetFileNameWithoutExtension(comboBoxWorldFilePath.Text));
+				dialog.FileName = Path.GetFileNameWithoutExtension(comboBoxWorldFilePath.Text);
 			}
 
 			if (dialog.ShowDialog() != DialogResult.OK) return;
 
 			SettingsManager.Instance.OutputPreviewDirectory = Path.GetDirectoryName(dialog.FileName);
+			enhancedOutput.Checked = dialog.FilterIndex == 3 && !IsHtmlMap(dialog.FileName);
 			textBoxOutputFile.Text = dialog.FileName;
 
 		}
 
 		private void buttonDrawWorld_Click(object sender, EventArgs e)
 		{
-			if (SettingsManager.Instance.FilterChests && !SettingsManager.Instance.DrawMarker("Chest"))
+			if (!interactiveOutput.Checked && SettingsManager.Instance.FilterChests && !SettingsManager.Instance.DrawMarker("Chest"))
 			{
 				DialogResult markers = MessageBox.Show("You have enabled Chest Filtering but have disabled drawing Chest Markers. " +
 													   "No Chests will show up, even if they contain the items you are looking for.\r\n\r\n" +
@@ -484,7 +419,7 @@ namespace MoreTerra
 				}
 			}
 
-			if (SettingsManager.Instance.FilterChests && lstFilteredItems.Items.Count == 0)
+			if (!interactiveOutput.Checked && SettingsManager.Instance.FilterChests && lstFilteredItems.Items.Count == 0)
 			{
 				DialogResult markers = MessageBox.Show("You have enabled Chest Filtering but have not selected any items. " +
 													   "No Chests will show up, even if they are empty.\r\n\r\n" +
@@ -504,8 +439,7 @@ namespace MoreTerra
 
 			if (checkValidPaths(true))
 			{
-				if (SettingsManager.Instance.ShowChestTypes)
-					treeViewChestInformation.ImageList = chestImageList;
+				treeViewChestInformation.ImageList = SettingsManager.Instance.ShowChestTypes ? chestImageList : null;
 
 				buttonDrawWorld.Enabled = false;
 				filterCount = SettingsManager.Instance.FilterItemStates.Count();
@@ -523,11 +457,12 @@ namespace MoreTerra
 				mapper = new WorldMapper();
 				mapper.Initialize();
 
-				if (!textBoxOutputFile.Text.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+				if (!textBoxOutputFile.Text.EndsWith(MapExtension, StringComparison.OrdinalIgnoreCase))
 				{
-					textBoxOutputFile.Text += ".png";
+					textBoxOutputFile.Text += MapExtension;
 				}
 				renderOutputPath = textBoxOutputFile.Text;
+				renderEnhanced = enhancedOutput.Checked;
 
 				mapperWorker = new BackgroundWorker();
 				progForm = new FormProgressDialog("Draw World", false, mapperWorker);
@@ -578,10 +513,15 @@ namespace MoreTerra
 
 				if (draw)
 				{
-					Bitmap rendered = mapper.CreatePreviewPNG(renderOutputPath, bw);
+					Bitmap rendered = IsHtmlMap(renderOutputPath)
+						? mapper.CreateInteractiveMap(renderOutputPath, bw)
+						: renderEnhanced ? mapper.CreateEnhancedPNG(renderOutputPath, bw)
+						: mapper.CreatePreviewPNG(renderOutputPath, bw);
 					Invoke(() =>
 					{
+						Image previous = pictureBox.Image;
 						pictureBox.Image = rendered;
+						previous?.Dispose();
 						pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
 					});
 					openRenderedImage = SettingsManager.Instance.OpenImage && rendered != null;
@@ -593,11 +533,11 @@ namespace MoreTerra
 			}
 
 			String launchError;
-			if (openRenderedImage && !ShellLauncher.TryOpenImage(renderOutputPath, out launchError))
+			if (openRenderedImage && !TryOpenMap(renderOutputPath, out launchError))
 			{
 				FormWorldView.MessageBoxShow("The map was saved to " + Path.GetFullPath(renderOutputPath) +
 					", but Windows could not open it." + Environment.NewLine + Environment.NewLine + launchError,
-					"Couldn't open the map image", MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1);
+					"Couldn't open the map", MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1);
 			}
 		}
 
@@ -641,28 +581,12 @@ namespace MoreTerra
 
 		private TreeNode[] GetChests()
 		{
-			List<Chest> chests;
-			List<TreeNode> chestNodes;
-
-			chestNodes = new List<TreeNode>();
-
-			if (this.mapper == null)
-				return chestNodes.ToArray();
-
-			if (SettingsManager.Instance.FilterChests == true)
+			if (mapper == null) return [];
+			var chestNodes = new List<TreeNode>();
+			foreach (Chest c in FilteredChests())
 			{
-				chests = applyChestFilter(this.mapper.Chests);
-			}
-			else
-			{
-				chests = this.mapper.Chests;
-			}
-
-//			chestNodes = new List<TreeNode>(chests.Count);
-
-			foreach (Chest c in chests)
-			{
-				TreeNode node = new TreeNode(string.Format("Chest at ({0},{1})", c.Coordinates.X, c.Coordinates.Y, c.ChestId));
+				string kind = c.IsDresser ? Global.Instance.Info.MarkerImageToName(c.Type.ToString()) : "Chest";
+				TreeNode node = new TreeNode($"{kind} at ({c.Coordinates.X},{c.Coordinates.Y})");
 				node.ImageIndex = (Int32) c.Type + 1;
 				node.SelectedImageIndex = (Int32)c.Type + 1;
 
@@ -1307,18 +1231,6 @@ namespace MoreTerra
 
 			colorImageList.Images[useImage] = image;
 		}
-
-		private void UpdateColorButton(Int32 useButton, Color newColor)
-		{
-			if ((useButton < 0) || (useButton >= buttonImageList.Images.Count))
-				return;
-
-			Image image = buttonImageList.Images[useButton];
-			Graphics graph = Graphics.FromImage(image);
-
-			graph.FillRectangle(new SolidBrush(newColor), 0, 0, image.Width - 1, image.Height - 1);
-			buttonImageList.Images[useButton] = image;
-		}
 		#endregion
 
 		#region ChestFinder tabPage functions
@@ -1479,7 +1391,7 @@ namespace MoreTerra
 		{
 			if (checkValidPaths(false))
 			{
-				treeViewChestInformation.ImageList = null;
+				treeViewChestInformation.ImageList = SettingsManager.Instance.ShowChestTypes ? chestImageList : null;
 
 				filterCount = SettingsManager.Instance.FilterItemStates.Count;
 
@@ -1537,25 +1449,12 @@ namespace MoreTerra
 			treeViewChestInformation.TreeViewNodeSorter = new ChestComparerY();
 		}
 
-		private List<Chest> applyChestFilter(List<Chest> chests)
+		private List<Chest> FilteredChests()
 		{
-			List<String> itemFilters = SettingsManager.Instance.FilterItemStates;
-			List<Chest> filteredChests = new List<Chest>();
-
-			foreach(Chest c in chests)
-			{
-				// If we are checking the chest node itself.
-				foreach (Item item in c.Items)
-				{
-					if (itemFilters.Contains(item.Name))
-					{
-						filteredChests.Add(c);
-						break;
-					}
-				}
-			}
-
-			return filteredChests;
+			var settings = SettingsManager.Instance;
+			if (!settings.FilterChests) return mapper.Chests;
+			var items = settings.FilterItemStates.ToHashSet();
+			return mapper.Chests.Where(c => c.Items.Any(item => items.Contains(item.Name))).ToList();
 		}
 
 		private void tabControlSettings_SelectedIndexChanged(object sender, EventArgs e)
@@ -1573,225 +1472,39 @@ namespace MoreTerra
 			}
 		}
 
-		private void saveToTextToolStripMenuItem_Click(object sender, EventArgs e)
+		private void SaveChestList(string label, string format)
 		{
-			SaveFileDialog dialog = new SaveFileDialog();
-			DialogResult result;
-
 			if (treeViewChestInformation.Nodes.Count == 0)
 			{
 				MessageBox.Show("No chests to save!");
 				return;
 			}
 
-			dialog.FileName = String.Format("{0}Chests.txt",
-				Path.GetFileNameWithoutExtension(comboBoxWorldFilePath.SelectedItem.ToString()));
-			dialog.Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*";
-			dialog.FilterIndex = 1;
-			dialog.RestoreDirectory = true;
-
-			result = dialog.ShowDialog();
-
-			if (result == DialogResult.Cancel)
-				return;
-
-			SaveChestsAsText(dialog.FileName);
-		}
-
-		private void saveToCSVToolStripMenuItem_Click(object sender, EventArgs e)
-		{
-			SaveFileDialog dialog = new SaveFileDialog();
-			DialogResult result;
-
-			if (treeViewChestInformation.Nodes.Count == 0)
+			string source = comboBoxWorldFilePath.SelectedItem.ToString();
+			using var dialog = new SaveFileDialog
 			{
-				MessageBox.Show("No chests to save!");
-				return;
-			}
-
-			dialog.FileName = String.Format("{0}Chests.csv",
-				Path.GetFileNameWithoutExtension(comboBoxWorldFilePath.SelectedItem.ToString()));
-			dialog.Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*";
-			dialog.FilterIndex = 1;
-			dialog.RestoreDirectory = true;
-
-			result = dialog.ShowDialog();
-
-			if (result == DialogResult.Cancel)
-				return;
-
-			SaveChestsAsCSV(dialog.FileName);
-		}
-
-		private void saveToXMLtToolStripMenuItem_Click(object sender, EventArgs e)
-		{
-			SaveFileDialog dialog = new SaveFileDialog();
-			DialogResult result;
-
-			if (treeViewChestInformation.Nodes.Count == 0)
-			{
-				MessageBox.Show("No chests to save!");
-				return;
-			}
-
-			dialog.FileName = String.Format("{0}Chests.xml",
-				Path.GetFileNameWithoutExtension(comboBoxWorldFilePath.SelectedItem.ToString()));
-			dialog.Filter = "XML files (*.XML)|*.xml|All files (*.*)|*.*";
-			dialog.FilterIndex = 1;
-			dialog.RestoreDirectory = true;
-
-			result = dialog.ShowDialog();
-
-			if (result == DialogResult.Cancel)
-				return;
-
-			SaveChestsAsXML(dialog.FileName);
-		}
-
-		private void SaveChestsAsText(String textFile)
-		{
-			List<Chest> chests;
-			String chestType;
-			StreamWriter writer = null;
-			FileStream stream;
+				FileName = $"{Path.GetFileNameWithoutExtension(source)}Chests.{format}",
+				Filter = $"{label} files (*.{format})|*.{format}|All files (*.*)|*.*",
+				RestoreDirectory = true
+			};
+			if (dialog.ShowDialog() != DialogResult.OK) return;
 
 			try
 			{
-			stream = new FileStream(textFile, FileMode.Create, FileAccess.Write);
-			writer = new StreamWriter(stream);
+				var chests = FilteredChests();
+				if (radioButtonSortByX.Checked)
+					chests.Sort(new ChestListComparerX());
+				else if (radioButtonSortByY.Checked)
+					chests.Sort(new ChestListComparerY());
 
-			if (SettingsManager.Instance.FilterChests)
-			{
-				chests = applyChestFilter(this.mapper.Chests);
+				string world = format == "xml" ? worldNames[source] : null;
+				MapDocument.Save(dialog.FileName, true, temp =>
+					ChestExport.WriteFile(temp, format, world, chests, classicText: true));
+				MessageBox.Show("Chests saved to " + Path.GetFileName(dialog.FileName));
 			}
-			else
+			catch (Exception e) when (e is IOException or UnauthorizedAccessException)
 			{
-				chests = this.mapper.Chests;
-			}
-
-			if (radioButtonSortByX.Checked == true)
-			{
-				chests.Sort(new ChestListComparerX());
-			}
-			else if (radioButtonSortByY.Checked == true)
-			{
-				chests.Sort(new ChestListComparerY());
-			}
-
-			foreach (Chest c in chests)
-			{
-				switch (c.Type)
-				{
-					case ChestType.GoldChest:
-						chestType = "Gold Chest";
-						break;
-					case ChestType.LockedGoldChest:
-						chestType = "Gold Chest (Locked)";
-						break;
-					case ChestType.ShadowChest:
-						chestType = "Shadow Chest";
-						break;
-					case ChestType.LockedShadowChest:
-						chestType = "Shadow Chest (Locked)";
-						break;
-					case ChestType.Barrel:
-						chestType = "Barrel";
-						break;
-					case ChestType.TrashCan:
-						chestType = "Trash Can";
-						break;
-					case ChestType.Chest:
-					default:
-						chestType = "Chest";
-						break;
-				}
-
-				if (c.Items.Count == 0)
-					chestType = "Empty " + chestType;
-
-				writer.WriteLine(String.Format("{0} at {1}, {2}", chestType, c.Coordinates.X, c.Coordinates.Y));
-
-				foreach (Item i in c.Items)
-				{
-					writer.WriteLine(String.Format("  #{0} - {1} of {2}", i.Id + 1, i.Count, i.Name));
-				}
-
-				writer.WriteLine();
-			}
-
-			writer.Close();
-			MessageBox.Show("Chests saved to " + Path.GetFileName(textFile));
-
-			}
-			catch (IOException e)
-			{
-				if (writer != null)
-					writer.Close();
-
-				MessageBox.Show(e.Message,
-								 "Error writing to Textfile", MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-				if (File.Exists(textFile))
-					File.Delete(textFile);
-			}
-		}
-
-		private List<Chest> ChestsForExport()
-		{
-			List<Chest> chests;
-
-			if (SettingsManager.Instance.FilterChests)
-				chests = applyChestFilter(this.mapper.Chests);
-			else
-				chests = this.mapper.Chests;
-
-			if (radioButtonSortByX.Checked == true)
-				chests.Sort(new ChestListComparerX());
-			else if (radioButtonSortByY.Checked == true)
-				chests.Sort(new ChestListComparerY());
-
-			return chests;
-		}
-
-		private void SaveChestsAsCSV(String textFile)
-		{
-			try
-			{
-				List<Chest> chests = ChestsForExport();
-				using (StreamWriter writer = new StreamWriter(textFile, false, new System.Text.UTF8Encoding(false)))
-				{
-					ChestExport.WriteCsv(writer, chests);
-				}
-				MessageBox.Show("Chests saved to " + Path.GetFileName(textFile));
-			}
-			catch (IOException e)
-			{
-				MessageBox.Show(e.Message,
-								 "Error writing to Textfile", MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-				if (File.Exists(textFile))
-					File.Delete(textFile);
-			}
-		}
-
-		private void SaveChestsAsXML(String textFile)
-		{
-			try
-			{
-				List<Chest> chests = ChestsForExport();
-				using (FileStream stream = new FileStream(textFile, FileMode.Create, FileAccess.Write))
-				{
-					ChestExport.WriteXml(stream, worldNames[comboBoxWorldFilePath.SelectedItem.ToString()], chests);
-				}
-				MessageBox.Show("Chests saved to " + Path.GetFileName(textFile));
-			}
-			catch (IOException e)
-			{
-				MessageBox.Show(e.Message,
-								 "Error writing to Textfile", MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-				if (File.Exists(textFile))
-					File.Delete(textFile);
+				MessageBox.Show(e.Message, "Error writing chest list", MessageBoxButtons.OK, MessageBoxIcon.Error);
 			}
 		}
 		#endregion
@@ -1867,18 +1580,6 @@ namespace MoreTerra
 			}
 
 			return MessageBox.Show(FormWorldView.Form, text);
-		}
-
-		public static DialogResult MessageBoxWithCheckBoxShow(FormMessageBoxWithCheckBox box)
-		{
-			if (FormWorldView.Form.InvokeRequired)
-			{
-				MessageBoxWithCheckBoxShowDelegate del = 
-					new MessageBoxWithCheckBoxShowDelegate(MessageBoxWithCheckBoxShow);
-				return (DialogResult) FormWorldView.Form.Invoke(del, new Object[] { box });
-			}
-
-			return box.ShowDialog(FormWorldView.Form);
 		}
 		#endregion
 

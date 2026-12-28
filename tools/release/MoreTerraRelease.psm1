@@ -26,6 +26,11 @@ $script:PackageFiles = @(
     'MoreTerra.deps.json'
     'MoreTerra.runtimeconfig.json'
     'MoreTerraNoGui.bat'
+    'Microsoft.Web.WebView2.Core.dll'
+    'Microsoft.Web.WebView2.WinForms.dll'
+    'WebView2Loader.dll'
+    'WebView2-LICENSE.txt'
+    'WebView2-NOTICE.txt'
     'LICENSE.txt'
     'THIRD-PARTY-NOTICES.txt'
 )

@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using Microsoft.VisualBasic.FileIO;
 using MoreTerra.Structures;
 using MoreTerra.Utilities;
 
@@ -76,6 +77,41 @@ public sealed class ReaderTests : AppTest
         });
     }
 
+    [Theory]
+    [InlineData(3500, "Tin Axe (3500)")]
+    [InlineData(3865, "Ogre Mask")]
+    [InlineData(4619, "Pi\u00f1a Colada")]
+    public void ChestLookupResolvesModernIdsAlongsideLegacyNames(int id, string name)
+    {
+        WorldFixture.Write(WorldPath, secondItem: id);
+        Assert.Equal(name, new World().GetChests(WorldPath)[1].Items.Last().Name);
+    }
+
+    [Fact]
+    public void InventoryOnlyReadPreservesDresserSlotsNamesAndListTypes()
+    {
+        WorldFixture.Write(WorldPath, 329, 7, 9, dressers: true);
+        var chests = new World().GetChests(WorldPath);
+        Assert.Equal([ChestType.PinkDungeonDresser, ChestType.ObsidianDresser], chests.Select(c => c.Type));
+        Assert.Equal("Wardrobe", chests[0].Name);
+        var last = chests[0].Items.Last();
+        Assert.Equal((39, "Life Crystal", 1, 7), (last.Id, last.Name, last.Count, (int)last.Prefix));
+        Assert.Empty(chests[1].Items);
+        using var csv = new StringWriter();
+        ChestExport.WriteCsv(csv, chests);
+        Assert.Contains("Pink Dungeon Dresser,60,180,5,Dirt Block", csv.ToString());
+        Assert.Contains("Empty Obsidian Dresser,100,180,", csv.ToString());
+        using var stream = new MemoryStream();
+        ChestExport.WriteXml(stream, "Test", chests);
+        stream.Position = 0;
+        Assert.Equal(["Pink Dungeon Dresser", "Obsidian Dresser"],
+            XDocument.Load(stream).Descendants("chest").Select(c => c.Attribute("type")!.Value));
+        var path = Path.ChangeExtension(MapPath, ".txt");
+        ChestExport.WriteFile(path, "txt", null, chests, classicText: true);
+        Assert.Contains("Pink Dungeon Dresser at 60, 180", File.ReadAllLines(path));
+        Assert.Contains("Empty Obsidian Dresser at 100, 180", File.ReadAllLines(path));
+    }
+
     [Fact]
     public void XmlPreservesSpecialCharactersAndSparseSlotsAcrossChests()
     {
@@ -120,6 +156,44 @@ public sealed class ReaderTests : AppTest
         var rows = csv.ToString().Split(Environment.NewLine);
         Assert.StartsWith("Locked Desert Chest,60,180,", rows[1]);
         Assert.StartsWith("Marble Chest,100,180,", rows[2]);
+    }
+
+    [Fact]
+    public void TextExportsPreserveClassicEmptyLabelsAndDesktopNames()
+    {
+        var chest = new Chest(0, new Point(10, 20)) { Type = ChestType.MarbleChest, Name = "Base" };
+        var classic = Path.Combine(Temp.FullName, "classic.txt");
+        var desktop = Path.Combine(Temp.FullName, "desktop.txt");
+        ChestExport.WriteFile(classic, "txt", "World", [chest], classicText: true);
+        ChestExport.WriteFile(desktop, "txt", "World", [chest]);
+        Assert.Equal(["Empty Chest at 10, 20", ""], File.ReadAllLines(classic));
+        Assert.Equal(["Marble Chest at 10, 20 Base", ""], File.ReadAllLines(desktop));
+    }
+
+    [Fact]
+    public void CsvKeepsQuotedAndMultilineNamesInTheirSlotsAndPadsEmptyChests()
+    {
+        var chest = new Chest(0, new Point(10, 20)) { Type = ChestType.Chest };
+        chest.AddItem(new Item("Iron, \"Heavy\"", 2, 0) { Id = 0 });
+        chest.AddItem(new Item("Life\r\nCrystal", 1, 0) { Id = 2 });
+        var empty = new Chest(1, new Point(30, 40)) { Type = ChestType.GoldChest };
+        using var csv = new StringWriter();
+        ChestExport.WriteCsv(csv, [chest, empty]);
+
+        using var parser = new TextFieldParser(new StringReader(csv.ToString()));
+        parser.SetDelimiters(",");
+        var header = parser.ReadFields()!;
+        Assert.Equal(43, header.Length);
+        Assert.Equal("Item 20 Name", header[^1]);
+        var row = parser.ReadFields()!;
+        Assert.Equal(header.Length, row.Length);
+        Assert.Equal(["2", "Iron, \"Heavy\"", "", "", "1", "Life\r\nCrystal"], row[3..9]);
+        Assert.All(row[9..], field => Assert.Empty(field));
+        var emptyRow = parser.ReadFields()!;
+        Assert.Equal(header.Length, emptyRow.Length);
+        Assert.Equal(["Empty Gold Chest", "30", "40"], emptyRow[..3]);
+        Assert.All(emptyRow[3..], field => Assert.Empty(field));
+        Assert.True(parser.EndOfData);
     }
 
     [Fact]

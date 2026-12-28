@@ -1,3 +1,37 @@
+Release 3.0.0
+================
+= New Features =
+================
+MoreTerra starts with discovered worlds, locally synced Steam saves, backups and recent files.
+Search, star favorites and compare opened and modified dates. Browse or paste a path with Ctrl+O.
+Inspect the seed, world progression and chest inventories, or jump to a depth on the map.
+Search markers, codes, NPCs, items and pins without changing layer or chest selections.
+Enter tile coordinates or directional feet in map search. Enter and Shift+Enter cycle results.
+Right-click a tile or press Shift+F10 at the map center to copy coordinates or save a private pin.
+Refresh with F5. MoreTerra remembers each map's layers, appearance, view and pins across restarts.
+Save the current Explore view as a Standard PNG. Private pins are never exported.
+Preview the map near spawn at 400% or frame a depth band without stretching the terrain.
+Pan beyond the edges or zoom out below 100%. Home fits the whole map. Surface includes more sky.
+See world details in the header when space permits. Layer presets change markers, dimming and icon size.
+Use Terraria colors, Warm parchment, High contrast or Grayscale without recoloring markers.
+Turn on Marker labels in Layers > Appearance to match icons to short codes, such as AMY for
+Amethyst and AMB for Amber. Counts group nearby markers of the same type. Zoom in for more detail.
+Standard PNG draws labels into the image. MoreTerra Enhanced PNG keeps them editable.
+When exported with labels, the offline HTML viewer can hide or show them.
+Export Standard PNG, MoreTerra Enhanced PNG or standalone Interactive HTML.
+Edit the full Save as path or browse in Windows. MoreTerra remembers the last successful export format.
+View MoreTerra Enhanced PNGs in any image viewer. Reopen in MoreTerra for full marker and chest
+filtering or to export HTML without the original world.
+Offline HTML keeps the exported selection. Toggle categories, search chests, inspect
+markers and save a flat PNG. The optional Download MoreTerra link opens GitHub.
+Before sharing: MoreTerra Enhanced PNG and HTML include all in-crop chest contents and sign text,
+even on hidden layers or when filtered out. Choose Standard PNG to share just the image.
+MoreTerra runs offline with the Microsoft Edge WebView2 Runtime. Classic tools are available
+in Settings and open automatically if the runtime is missing. Existing settings and
+named configurations carry over from MoreTerra 2.0.0.
+Rebuilt the newer tile, wall and item catalog from Terraria IDs. MoreTerra uses its
+own colors for these materials, so some shades differ from earlier maps.
+
 Release 2.0.0
 =================
 = Compatibility =
