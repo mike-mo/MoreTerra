@@ -80,7 +80,9 @@ internal static class PngChunks
                     !payload[8..].SequenceEqual(icon ? "\x08\x06\0\0\0"u8 : "\x08\x02\0\0\0"u8))
                     throw new InvalidDataException("Not a supported MoreTerra Enhanced PNG.");
                 size = new Size(BinaryPrimitives.ReadInt32BigEndian(payload), BinaryPrimitives.ReadInt32BigEndian(payload[4..]));
-                CheckSize(size.Width, size.Height);
+                // Allow only the extra public rows. Load checks the exact size for the file version.
+                int credit = outer ? PngCredits.Height(size.Width) : 0;
+                CheckSize(size.Width, size.Height > credit ? size.Height - credit : size.Height);
                 if (icon && (size.Width > MaxIconSide || size.Height > MaxIconSide))
                     throw new InvalidDataException("Marker image is too large.");
                 continue;

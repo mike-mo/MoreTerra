@@ -56,6 +56,7 @@
     <None Include="$(PkgMicrosoft_Web_WebView2)\NOTICE.txt" Link="WebView2-NOTICE.txt" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="Desktop\*.html;Desktop\*.js;Desktop\*.css;Desktop\MarkerKeys.json" />
     <EmbeddedResource Include="InteractiveMap.html" />
+    <EmbeddedResource Include="..\docs\coffee.png" LogicalName="MoreTerra.Coffee.png" />
   </ItemGroup>
 
   <!-- The SDK adds WPF even to WinForms-only projects, bringing in a second WindowsBase. -->

@@ -9,19 +9,45 @@ vm.runInNewContext(readFileSync(path.join(__dirname, '..', 'WorldView', 'Desktop
 const { viewport, spawnView, depthView, markerScale, tileAt } = desktop;
 const { parseLocation, tileText, feetText, findLocations } = desktop;
 
-test('refresh keeps a missing chest type in both selectors and exports no other chests', () => {
+function desktopHarness() {
   const elements = { dialog: { close() {}, addEventListener() {} }, rail: {}, picker: { focus() {} } };
   const node = { addEventListener() {}, setAttribute() {}, showModal() {} };
   const messages = [];
+  const handlers = {};
   const context = vm.createContext({
     ...desktop, Path2D: class {}, Image: class {}, devicePixelRatio: 1,
-    document: { ...node, getElementById: (id) => elements[id] ?? node, querySelector: () => node,
+    document: { ...node, addEventListener: (event, fn) => { handlers[event] = fn; },
+      getElementById: (id) => elements[id] ?? node, querySelector: () => node,
       documentElement: { style: { setProperty() {} } } },
     window: { ...node, chrome: { webview: { ...node, postMessage: (m) => messages.push(m) } } },
     matchMedia: () => node, requestAnimationFrame() {},
   });
   const run = (script) => vm.runInContext(script, context);
   run(readFileSync(path.join(__dirname, '..', 'WorldView', 'Desktop', 'Desktop.js'), 'utf8'));
+  return { context, run, messages, elements, handlers };
+}
+
+test('the coffee badge and divider follow the launch decision and require a deliberate click', () => {
+  const { run, messages, elements, handlers } = desktopHarness();
+  assert.deepEqual(messages.map(m => m.action), ['library']);
+  assert.doesNotMatch(run('homeBar()'), /support|coffee/);
+  run('catalog = () => {}; document.documentElement.classList = { toggle() {} }; world = {}; const init = pending; pending = null');
+  run('init({ files: [], showCoffee: false })');
+  assert.doesNotMatch(run('homeBar()'), /support|coffee/);
+  elements.loading = { showModal: () => assert.fail('should not interrupt the map') };
+  const target = { closest: () => ({ dataset: { action: 'coffee', url: 'not a destination' } }) };
+  handlers.click({ target, preventDefault() {}, isTrusted: true });
+  assert.equal(messages.length, 1);
+  run('init({ files: [], showCoffee: true })');
+  assert.match(run('homeBar()'), /class="support".*data-action="coffee"/);
+  handlers.click({ target, preventDefault() {}, isTrusted: false });
+  assert.equal(messages.length, 1);
+  handlers.click({ target, preventDefault() {}, isTrusted: true });
+  assert.deepEqual({ ...messages.at(-1) }, { action: 'coffee' });
+});
+
+test('refresh keeps a missing chest type in both selectors and exports no other chests', () => {
+  const { context, run, messages, elements } = desktopHarness();
   run('render = () => {}; chestRows = () => {}; tab = 1;');
   const refresh = (names) => {
     const file = { path: 'fixture.wld', source: 'File' };

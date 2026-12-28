@@ -20,6 +20,8 @@ The map interface uses the Microsoft Edge WebView2 Runtime, included on most Win
 
 [Open your first world](explore.md#open-a-world) or [check PC save compatibility](compatibility.md).
 
+The optional coffee link appears in the desktop app and Classic starting the third time you launch MoreTerra. The counter stays in your local profile and stops at three. Opening Classic, switching worlds and running command-line exports don't count as launches.
+
 ## Render a PNG from the command line
 
 If you play on a shared server, you can update a map for friends after each session without opening MoreTerra. Save your preferred settings once, then rerun the same command whenever the world changes.
@@ -37,6 +39,8 @@ Open PowerShell in the extracted folder. Replace the paths below with your world
 ```
 
 `--config` takes the exact [Classic preset](explore.md#saved-preferences-and-classic-tools) name, including capitalization. Omit `--config "Server map"` to use the last selected preset.
+
+The PNG includes the world name and a MoreTerra credit below the map. If a script reads tile colors, use the [map dimensions](export.md#destination-and-border) rather than the full image height.
 
 For scheduled renders, check the exit code. Help and successful renders return zero. Invalid arguments, missing files or presets, initialization failures and failed renders return nonzero.
 

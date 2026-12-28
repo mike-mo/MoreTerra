@@ -54,18 +54,59 @@ namespace MoreTerra
 		private FormProgressDialog progForm;
 		#endregion
 
-		public FormWorldView()
+		public FormWorldView() : this(false) { }
+
+		internal FormWorldView(bool showCoffee)
 		{
 			FormWorldView.Form = this;
 
 			InitializeComponent();
 			RegisterEventHandlers();
 
+			if (showCoffee)
+				SetupCoffeeLink();
+			else
+			{
+				linkLabelCoffee.Visible = false;
+				// Remove the footer without shrinking the anchored tab pages.
+				const int footerHeight = 34;
+				tabControlSettings.Anchor &= ~AnchorStyles.Bottom;
+				MinimumSize = new Size(MinimumSize.Width, MinimumSize.Height - footerHeight);
+				Height -= footerHeight;
+				tabControlSettings.Anchor |= AnchorStyles.Bottom;
+			}
+
 			this.Icon = Properties.Resources.AppIcon;
 			pictureBox1.Paint += (_, e) =>
 			{
 				using var glyph = new Icon(Icon, pictureBox1.ClientSize);
 				e.Graphics.DrawIcon(glyph, pictureBox1.ClientRectangle);
+			};
+		}
+
+		private void SetupCoffeeLink()
+		{
+			var cup = new Bitmap(typeof(FormWorldView), "Coffee.png");
+			linkLabelCoffee.Disposed += (_, _) => cup.Dispose();
+			linkLabelCoffee.Paint += (_, e) =>
+				e.Graphics.DrawImage(cup, 0, (linkLabelCoffee.Height - 16) / 2, 16, 16);
+			void CenterCoffeeLink(object sender, EventArgs e)
+			{
+				linkLabelCoffee.Location = new Point((ClientSize.Width - linkLabelCoffee.Width) / 2,
+					tabControlSettings.Bottom + (ClientSize.Height - tabControlSettings.Bottom - linkLabelCoffee.Height) / 2);
+			}
+			tabControlSettings.SizeChanged += CenterCoffeeLink;
+			linkLabelCoffee.SizeChanged += CenterCoffeeLink;
+			CenterCoffeeLink(this, EventArgs.Empty);
+			var caption = linkLabelCoffee.Text;
+			var description = linkLabelCoffee.AccessibleDescription;
+			worldToolTip.SetToolTip(linkLabelCoffee, description);
+			linkLabelCoffee.LinkClicked += (_, _) =>
+			{
+				bool opened = ShellLauncher.TryOpen(Global.CoffeeUrl, out string error);
+				linkLabelCoffee.Text = opened ? caption : "Couldn't open " + Global.CoffeeUrl;
+				linkLabelCoffee.AccessibleDescription = opened ? description : error;
+				worldToolTip.SetToolTip(linkLabelCoffee, linkLabelCoffee.AccessibleDescription);
 			};
 		}
 

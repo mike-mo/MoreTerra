@@ -33,12 +33,14 @@ public sealed class MapOutputTests : AppTest
         string[] visible = map.layers.Where(l => l.visible).Select(l => l.name).ToArray();
         MapOutput.Write(MapPath, map, false, new(0, trim, visible, 0, 1, null, map.chestFilter));
         using var actual = new Bitmap(MapPath);
-        EnhancedPngTests.EqualPixels(expected, actual);
+        EnhancedPngTests.EqualMapPixels(expected, actual);
+        using var classic = new Bitmap(Path.ChangeExtension(MapPath, ".expected.png"));
+        EnhancedPngTests.EqualPixels(classic, actual);
         Assert.Throws<InvalidDataException>(() => EnhancedPng.Load(MapPath));
     }
 
     [Fact]
-    public void ViewExportWritesOnlyCanvasPixelsAndNeverReplacesTheSource()
+    public void ViewExportPreservesCanvasPixelsAboveTheStripAndNeverReplacesTheSource()
     {
         WorldFixture.Write(WorldPath);
         var world = MapDocument.Open(WorldPath);
@@ -53,8 +55,7 @@ public sealed class MapOutputTests : AppTest
         Assert.Throws<InvalidDataException>(() => saved.Export(path, false, options with { Trim = 1 }));
         saved.Export(path, false, options);
         using var result = new Bitmap(path);
-        Assert.Equal(canvas.Size, result.Size);
-        Assert.Equal(Color.Gold.ToArgb(), result.GetPixel(117, 83).ToArgb());
+        EnhancedPngTests.EqualMapPixels(canvas, result);
         Assert.Throws<InvalidDataException>(() => EnhancedPng.Load(path));
     }
 
@@ -135,7 +136,7 @@ public sealed class MapOutputTests : AppTest
         Assert.NotEmpty(reopened.layers.Single(l => l.name == "Chest").markers[0].items);
         using var visible = new Bitmap(MapPath);
         using var rendered = EnhancedPng.Render(reopened);
-        EnhancedPngTests.EqualPixels(visible, rendered);
+        EnhancedPngTests.EqualMapPixels(rendered, visible);
         Assert.Equal(side, Enumerable.Range(40, 40).Count(x => visible.GetPixel(x, 180).ToArgb() == Color.Red.ToArgb()));
         Assert.Equal(Color.Black.ToArgb(), visible.GetPixel(100, 180).ToArgb());
     }
@@ -235,7 +236,7 @@ public sealed class MapOutputTests : AppTest
         Assert.Equal(map.terrain, saved.terrain);
         using var actual = new Bitmap(MapPath);
         using var rendered = EnhancedPng.Render(saved);
-        EnhancedPngTests.EqualPixels(actual, rendered);
+        EnhancedPngTests.EqualMapPixels(rendered, actual);
         using var unlabeled = EnhancedPng.Render(saved with { labels = false });
         Assert.NotEqual(Png(unlabeled), Png(rendered));
         using var empty = EnhancedPng.Render(saved with { selectedChests = [] });
@@ -256,7 +257,7 @@ public sealed class MapOutputTests : AppTest
     }
 
     [Fact]
-    public void HtmlKeepsMarkerAndChestChoicesAndOnlyLinksOutToTheReleasePage()
+    public void HtmlKeepsMarkerAndChestChoicesAndOnlyLinksOutOnRequest()
     {
         var map = Read().CreateMapSnapshot();
         string path = Path.ChangeExtension(MapPath, ".html");
@@ -271,6 +272,8 @@ public sealed class MapOutputTests : AppTest
         var template = parts[0] + body[1];
         Assert.Contains("default-src 'none'", template);
         Assert.Contains("<a href=\"https://github.com/mike-mo/MoreTerra/releases/latest\"", template);
+        Assert.Contains("<a href=\"https://buymeacoffee.com/mikemo\" class=\"coffee\" target=\"_blank\" rel=\"noopener noreferrer\">Buy me a coffee</a>", template);
+        Assert.DoesNotContain("/*COFFEE_STYLE*/", template);
         Assert.Contains("in the desktop app", template);
         Assert.DoesNotContain("(not HTML)", template);
         Assert.DoesNotMatch(@"type=['""]file['""]|FileReader|showOpenFilePicker", template);
@@ -303,7 +306,33 @@ public sealed class MapOutputTests : AppTest
         Assert.Empty(copy.selectedChests);
         using var hidden = new Bitmap(path);
         using var clean = EnhancedPng.CopyTerrain(map);
-        EnhancedPngTests.EqualPixels(clean, hidden);
+        EnhancedPngTests.EqualMapPixels(clean, hidden);
+        string again = Path.ChangeExtension(MapPath, ".again.png");
+        MapOutput.Write(again, copy, true, new(1, 0, [], 0, 1, [], null));
+        using var repeated = new Bitmap(again);
+        EnhancedPngTests.EqualPixels(hidden, repeated);
+        Assert.Equal(map.terrain, EnhancedPng.Load(again).terrain);
+    }
+
+    [Theory]
+    [InlineData(128)]
+    [InlineData(336)]
+    [InlineData(704)]
+    public void LongDisplayNamesCannotOverwriteTheCreditOrTerrain(int width)
+    {
+        using var terrain = new Bitmap(width, 20);
+        terrain.SetPixel(width - 1, 19, Color.OrangeRed);
+        using var shortName = PngCredits.Append(terrain, "Vale");
+        using var longName = PngCredits.Append(terrain, "Vale\n" + new string('W', 1000));
+        EnhancedPngTests.EqualMapPixels(terrain, longName);
+        Assert.NotEqual(Png(shortName), Png(longName));
+        int right = width >= 420 ? width - 314 : width >= 220 ? width - 108 : 0;
+        var credit = Rectangle.FromLTRB(right, terrain.Height + (right == 0 ? 29 : 0), width, longName.Height);
+        using var first = shortName.Clone(credit, shortName.PixelFormat);
+        using var second = longName.Clone(credit, longName.PixelFormat);
+        EnhancedPngTests.EqualPixels(first, second);
+        Assert.Contains(Enumerable.Range(0, second.Width).SelectMany(x =>
+            Enumerable.Range(0, second.Height).Select(y => second.GetPixel(x, y))), c => c.R > 160);
     }
 
     [Fact]

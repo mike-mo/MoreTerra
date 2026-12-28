@@ -218,7 +218,7 @@ header .square svg {
 header [data-action='settings'] svg {
   width: 24px;
   height: 24px;
-  stroke-width: 2;
+  padding: 2px;
 }
 #workspace {
   flex: 1;
@@ -1992,6 +1992,28 @@ header .opener {
 }
 #bottom .solid {
   font-size: 15px;
+}
+#bottom .support {
+  border-top: 1px solid var(--line);
+  margin-top: 2px;
+  padding-top: 14px;
+  display: flex;
+  justify-content: center;
+  flex-basis: 100%;
+}
+#bottom button.coffee {
+  flex: none;
+  height: 36px;
+  min-height: 0;
+  font-size: 13px;
+}
+@media (max-height: 620px) {
+  #bottom .support {
+    padding-top: 9px;
+  }
+  #bottom button.coffee {
+    height: 32px;
+  }
 }
 
 #notes .hint {

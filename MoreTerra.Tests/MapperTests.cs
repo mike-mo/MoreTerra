@@ -133,7 +133,7 @@ public sealed class MapperTests : AppTest
         using var plain = Render();
         using var marked = Render("Heart", "Gold", "Guide", "Spawn");
         int removed = crop == 0 ? 0 : offset * 2 + 1;
-        Assert.Equal(new Size(480 - removed, 420 - removed), marked.Size);
+        Assert.Equal(new Size(480 - removed, 420 - removed + (crop == 2 ? 54 : 34)), marked.Size);
         Pixel(plain, 60 - offset, 120 - offset, 0x093DBF);
         Pixel(plain, 100 - offset, 120 - offset, 0xAE1845);
         Pixel(plain, 140 - offset, 121 - offset, 0xB9A417);

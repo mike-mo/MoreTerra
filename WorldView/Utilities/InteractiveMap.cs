@@ -159,8 +159,14 @@ internal static class InteractiveMap
 
     internal static void Write(string path, Map data, bool newFile = false)
     {
-        using var reader = new StreamReader(typeof(InteractiveMap).Assembly.GetManifestResourceStream("MoreTerra.InteractiveMap.html"));
-        string template = reader.ReadToEnd().Replace("/*LABELS*/", data.labels ? MarkerLabels.Script() : "");
+        using var icon = new Icon(Properties.Resources.AppIcon, 16, 16);
+        using var logo = icon.ToBitmap();
+        string template = Global.ResourceText("InteractiveMap.html")
+            .Replace("/*COFFEE_STYLE*/", Global.ResourceText("Desktop.Coffee.css"))
+            .Replace("<!--COFFEE_URL-->", Global.CoffeeUrl)
+            .Replace("/*LOGO*/", Convert.ToBase64String(Png(logo)))
+            .Replace("/*REPOSITORY*/", PngCredits.Repository)
+            .Replace("/*LABELS*/", data.labels ? MarkerLabels.Script() : "");
         const string placeholder = "<!--MAP_DATA-->";
         int index = template.IndexOf(placeholder, StringComparison.Ordinal);
         using var output = new FileStream(path, newFile ? FileMode.CreateNew : FileMode.Create, FileAccess.Write);

@@ -1,0 +1,29 @@
+/* Shared by the library and the self-contained HTML export. */
+button.coffee, a.coffee {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 13px 7px 10px;
+  border: 1px solid #e8ba59;
+  border-radius: 9px;
+  color: #512d0e;
+  background: #ffe099;
+  box-shadow: inset 0 1px #fff4d3;
+  font: 600 13px "Segoe UI", system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.coffee:hover {
+  background: #ffda79;
+}
+.coffee::before {
+  content: "";
+  width: 20px;
+  height: 22px;
+  background: center / contain no-repeat url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24' shape-rendering='crispEdges'>\
+    <path fill='%23bd402b' d='M5 2h2V1h2v1h2V1h2v1h2v3h-2v2h-2v2H9V7H7V5H5Z'/>\
+    <path fill='%23603a19' d='M2 10h15v2h4v6h-2v1h-4v2h-2v1h5v2H1v-2h5v-1H4v-2H2Z'/>\
+    <path fill='%23fff6df' d='M4 12h11v5h-2v2H6v-2H4Z'/>\
+    <path fill='%23ffda7c' d='M17 14h2v3h-2Z'/><path fill='%23db9950' d='M4 12h11v2H4Z'/></svg>");
+}

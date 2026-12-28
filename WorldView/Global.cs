@@ -24,6 +24,13 @@ namespace MoreTerra
 
 		// Our constants and other static readonly variables.
 		public const Int32 CurrentVersion = 36;
+		internal const string CoffeeUrl = "https://buymeacoffee.com/mikemo";
+
+		internal static string ResourceText(string file)
+		{
+			using var reader = new StreamReader(typeof(Global).Assembly.GetManifestResourceStream("MoreTerra." + file));
+			return reader.ReadToEnd();
+		}
 
 		public const string Credits = @"TJChap2840, Vib Rib, Infinite Monkeys, Dr VideoGames 0031, " + 
 			"Musluk, Sanktanglia, Metamorf.\r\n\r\nAnd special thanks to kdfb for donating a copy of the game!";

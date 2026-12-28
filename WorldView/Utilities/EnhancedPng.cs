@@ -12,7 +12,7 @@ namespace MoreTerra.Utilities;
 
 internal static class EnhancedPng
 {
-    private const byte Version = 1;
+    private const byte Version = 2;
     // The layer key is derived from the marker name, not part of the saved layer schema.
     private static readonly JsonSerializerOptions MetadataOptions = new(JsonOptions) { IgnoreReadOnlyProperties = true };
 
@@ -32,7 +32,8 @@ internal static class EnhancedPng
     internal static void Save(string path, Map map, Bitmap marked, bool newFile = false)
     {
         Validate(map, marked.Size);
-        byte[] visible = Png(marked);
+        using var image = PngCredits.Append(marked, map.name);
+        byte[] visible = Png(image);
         using var metadata = new MemoryStream();
         metadata.WriteByte(Version);
         JsonSerializer.Serialize(metadata, map with { terrain = null }, MetadataOptions);
@@ -57,7 +58,7 @@ internal static class EnhancedPng
         var bytes = new byte[(int)input.Length];
         input.ReadExactly(bytes);
         var (size, terrain, metadata) = PngChunks.Read(bytes, outer: true);
-        if (metadata[0] != Version)
+        if (metadata[0] is not (1 or Version))
             throw new InvalidDataException($"Unsupported MoreTerra Enhanced PNG version {metadata[0]}.");
 
         Map map;
@@ -69,9 +70,12 @@ internal static class EnhancedPng
         {
             throw new InvalidDataException("Invalid MoreTerra Enhanced PNG marker data.", ex);
         }
-        if (map == null || map.terrain != null || PngChunks.Read(terrain).size != size)
+        var terrainSize = PngChunks.Read(terrain).size;
+        int strip = metadata[0] == 1 ? 0 : PngCredits.Height(terrainSize.Width);
+        if (map == null || map.terrain != null || size.Width != terrainSize.Width ||
+            size.Height != terrainSize.Height + strip)
             throw new InvalidDataException("Invalid MoreTerra Enhanced PNG terrain.");
-        Validate(map, size);
+        Validate(map, terrainSize);
         return map with { terrain = terrain };
     }
 

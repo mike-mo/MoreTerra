@@ -228,7 +228,7 @@
 				{
 					DrawMarkers(bitmap, CropAmount, bw);
 					bw?.ReportProgress(99, "Saving image");
-					bitmap.Save(outputPath, ImageFormat.Png);
+					PngCredits.Save(outputPath, bitmap, world.Header.Name);
 				}
 				progress = 100;
 				return bitmap;
