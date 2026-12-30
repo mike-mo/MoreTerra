@@ -26,13 +26,22 @@ internal sealed class EnhancedMapForm : Form
             HeaderStyle = ColumnHeaderStyle.None, FullRowSelect = true, Dock = DockStyle.Fill
         };
         list.Columns.Add(name);
-        list.Resize += (_, _) => list.Columns[0].Width = -2;
+        list.Resize += (_, _) =>
+        {
+            // Native auto-sizing can repeatedly toggle scrollbars. Columns disappear before the last resize.
+            if (!list.Disposing && !list.IsDisposed && list.Columns.Count > 0 &&
+                list.Columns[0].Width != list.ClientSize.Width)
+                list.Columns[0].Width = list.ClientSize.Width;
+        };
         return list;
     }
 
     internal EnhancedMapForm(string path)
     {
         original = EnhancedPng.Load(path);
+        if (original.CompatibilityWarning != null)
+            Shown += (_, _) => MessageBox.Show(this, original.CompatibilityWarning, "Some map data was skipped",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
         Text = "MoreTerra Enhanced PNG | " + original.name;
         StartPosition = FormStartPosition.CenterParent;
         MinimumSize = new Size(760, 500);
@@ -73,12 +82,16 @@ internal sealed class EnhancedMapForm : Form
         Controls.AddRange([preview, sidebar, actions]);
         show.Click += (_, _) => SetLayers(true);
         hide.Click += (_, _) => SetLayers(false);
-        layers.ItemChecked += (_, _) => UpdatePreview();
-        items.ItemChecked += (_, _) => UpdatePreview();
+        // Native lists raise ItemChecked while rows are still being assigned indexes.
+        Load += (_, _) =>
+        {
+            layers.ItemChecked += (_, _) => UpdatePreview();
+            items.ItemChecked += (_, _) => UpdatePreview();
+        };
         filter.CheckedChanged += (_, _) => { items.Enabled = filter.Checked; UpdatePreview(); };
         save.Click += (_, _) => SaveCopy(false);
         html.Click += (_, _) => SaveCopy(true);
-        UpdatePreview();
+        preview.Image = EnhancedPng.Render(original);
     }
 
     private void SetLayers(bool visible)

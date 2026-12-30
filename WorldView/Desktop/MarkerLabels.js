@@ -29,6 +29,7 @@ class MarkerLabels {
 
   add(code, x, y, rx, ry, drawn = true, active = false) {
     if (drawn) this.block(x - rx, y - ry, 2 * rx, 2 * ry, true);
+    if (!code) return;
     if (x < this.left - 2 || y < this.top - 2 || x >= this.right + 2 || y >= this.bottom + 2) return;
     const col = Math.floor(x / 24), row = Math.floor(y / 24);
     // Count matching locations, not the number of tiles in a vein or a multi-tile object.

@@ -18,7 +18,7 @@ internal sealed class MarkerLabels(Size size)
         return JsonSerializer.Deserialize<Dictionary<string, string>>(stream);
     }
 
-    internal static string Code(string name) => Keys[name];
+    internal static string Code(string name) => Keys.GetValueOrDefault(name);
 
     private sealed class Cluster(string code, Rectangle icon)
     {
@@ -51,7 +51,7 @@ internal sealed class MarkerLabels(Size size)
     {
         Block(icon, true);
         // The original renderer can still draw part of an out-of-crop icon at the border.
-        if (clipped) return;
+        if (clipped || code == null) return;
         int col = icon.X / Radius, row = icon.Y / Radius;
         for (int y = row - 1; y <= row + 1; y++)
         for (int x = col - 1; x <= col + 1; x++)

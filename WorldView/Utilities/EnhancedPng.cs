@@ -6,15 +6,23 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using static MoreTerra.Utilities.InteractiveMap;
 
 namespace MoreTerra.Utilities;
 
 internal static class EnhancedPng
 {
-    private const byte Version = 2;
+    private const byte WriteVersion = 2;
+    private const byte VersionWithPins = 3;
+    private static readonly Version LayerReader = new(3, 0, 1);
+    private static readonly Version PinReader = new(3, 1, 0);
     // The layer key is derived from the marker name, not part of the saved layer schema.
     private static readonly JsonSerializerOptions MetadataOptions = new(JsonOptions) { IgnoreReadOnlyProperties = true };
+    private static readonly JsonSerializerOptions CompatibleOptions = new(JsonOptions)
+    {
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip
+    };
 
     internal static byte[] Icon(Bitmap source)
     {
@@ -31,12 +39,15 @@ internal static class EnhancedPng
 
     internal static void Save(string path, Map map, Bitmap marked, bool newFile = false)
     {
-        Validate(map, marked.Size);
+        bool extendedLayers = Validate(map, marked.Size);
         using var image = PngCredits.Append(marked, map.name);
         byte[] visible = Png(image);
         using var metadata = new MemoryStream();
-        metadata.WriteByte(Version);
-        JsonSerializer.Serialize(metadata, map with { terrain = null }, MetadataOptions);
+        metadata.WriteByte(WriteVersion);
+        JsonSerializer.Serialize(metadata, map with
+        {
+            terrain = null, pins = null, minimumAppVersion = extendedLayers ? LayerReader.ToString() : null
+        }, MetadataOptions);
         if (metadata.Length > PngChunks.MaxMetadata || map.terrain.Length > PngChunks.MaxImage ||
             visible.Length > PngChunks.MaxImage)
             throw new InvalidDataException("This map exceeds the MoreTerra Enhanced PNG size limits.");
@@ -58,13 +69,13 @@ internal static class EnhancedPng
         var bytes = new byte[(int)input.Length];
         input.ReadExactly(bytes);
         var (size, terrain, metadata) = PngChunks.Read(bytes, outer: true);
-        if (metadata[0] is not (1 or Version))
-            throw new InvalidDataException($"Unsupported MoreTerra Enhanced PNG version {metadata[0]}.");
+        if (metadata[0] is not (1 or 2 or VersionWithPins))
+            throw new InvalidDataException($"Unsupported MoreTerra Enhanced PNG version {metadata[0]}. Try the latest version of MoreTerra.");
 
         Map map;
         try
         {
-            map = JsonSerializer.Deserialize<Map>(metadata.AsSpan(1), JsonOptions);
+            map = ReadMetadata(metadata);
         }
         catch (JsonException ex)
         {
@@ -75,11 +86,72 @@ internal static class EnhancedPng
         if (map == null || map.terrain != null || size.Width != terrainSize.Width ||
             size.Height != terrainSize.Height + strip)
             throw new InvalidDataException("Invalid MoreTerra Enhanced PNG terrain.");
-        Validate(map, terrainSize);
+        Validate(map, terrainSize, reading: true);
         return map with { terrain = terrain };
     }
 
-    private static void Validate(Map map, Size size)
+    private static Map ReadMetadata(byte[] metadata)
+    {
+        using var json = JsonDocument.Parse(metadata.AsMemory(1), new JsonDocumentOptions
+        {
+            AllowDuplicateProperties = false, MaxDepth = JsonOptions.MaxDepth
+        });
+        var root = json.RootElement;
+        if (root.ValueKind != JsonValueKind.Object) throw new JsonException();
+        bool hasPins = root.TryGetProperty("pins", out var pins);
+        if (hasPins != (metadata[0] == VersionWithPins) ||
+            hasPins && (pins.ValueKind != JsonValueKind.Array || pins.GetArrayLength() is 0 or > 10000))
+            throw new InvalidDataException("Invalid MoreTerra Enhanced PNG pin list.");
+
+        Map map;
+        bool skipped = false;
+        try { map = root.Deserialize<Map>(JsonOptions); }
+        catch (JsonException)
+        {
+            // Retry with only the unmapped-member rule relaxed. Never retain extension data.
+            map = root.Deserialize<Map>(CompatibleOptions);
+            skipped = true;
+        }
+        Version minimum = null;
+        if (root.TryGetProperty("minimumAppVersion", out _) &&
+            (!Version.TryParse(map.minimumAppVersion, out minimum) || minimum.Major is < 1 or > 65535 ||
+             minimum.Minor > 65535 || minimum.Build is < 0 or > 65535 || minimum.Revision != -1 ||
+             minimum.ToString() != map.minimumAppVersion))
+            throw new InvalidDataException("Invalid MoreTerra Enhanced PNG minimum app version.");
+        if (hasPins)
+        {
+            PngChunks.CheckSize(map.width, map.height);
+            var bounds = Bounds(map.width, map.height, map.crop);
+            foreach (var pin in map.pins)
+                if (pin == null || !bounds.Contains(pin.x, pin.y) || string.IsNullOrWhiteSpace(pin.name) ||
+                    pin.name.Length > 80 || pin.name.Any(char.IsControl))
+                    throw new InvalidDataException("Invalid MoreTerra Enhanced PNG pin.");
+        }
+        string warning = null;
+        if (hasPins || skipped)
+        {
+            string omitted = hasPins ? (skipped ? "Shared pins and other map data" : "Shared pins") : "Some map data";
+            if (hasPins && !skipped && (minimum == null || minimum < PinReader)) minimum = PinReader;
+            string update = minimum > LayerReader && (!hasPins || minimum >= PinReader)
+                ? $"Open the original in MoreTerra {minimum} or later to see everything."
+                : "Try opening the original in the latest version of MoreTerra.";
+            warning = $"{omitted} won't appear here or in copies you export. Keep the original file. {update}";
+        }
+        return map with { pins = null, minimumAppVersion = null, CompatibilityWarning = warning };
+    }
+
+    private static byte[] PlaceholderIcon()
+    {
+        using var icon = new Bitmap(16, 16, PixelFormat.Format32bppArgb);
+        using (var g = Graphics.FromImage(icon))
+        {
+            g.FillPolygon(Brushes.MidnightBlue, new Point[] { new(8, 0), new(16, 8), new(8, 16), new(0, 8) });
+            g.FillPolygon(Brushes.Gold, new Point[] { new(8, 3), new(13, 8), new(8, 13), new(3, 8) });
+        }
+        return Png(icon);
+    }
+
+    private static bool Validate(Map map, Size size, bool reading = false)
     {
         PngChunks.CheckSize(map.width, map.height);
         var bounds = Bounds(map.width, map.height, map.crop);
@@ -95,16 +167,27 @@ internal static class EnhancedPng
         var names = new HashSet<string>();
         var itemNames = new HashSet<string>(map.chestFilter ?? []);
         var unmatched = map.selectedChests?.Select(p => new Point(p[0], p[1])).ToHashSet();
+        bool extendedLayers = false;
+        byte[] placeholder = null;
         int count = 0;
         long drawPixels = 0;
-        foreach (var layer in map.layers)
+        for (int index = 0; index < map.layers.Length; index++)
         {
-            if (layer == null || InvalidName(layer.name) || !names.Add(layer.name) ||
-                layer.group == null || layer.group != (layer.name == UnknownChest ? "Containers" :
-                    Global.Instance.Info.GetMarkerByName(layer.name)?.markerSet) ||
+            var layer = map.layers[index];
+            if (layer == null || InvalidName(layer.name) || !names.Add(layer.name) || InvalidName(layer.group) ||
                 layer.markers is null or { Length: 0 } || (count += layer.markers.Length) > 250000 ||
-                layer.icon is null or { Length: > 524288 })
+                layer.icon is { Length: > 524288 })
                 throw new InvalidDataException("Invalid MoreTerra Enhanced PNG layer.");
+            string group = layer.name == UnknownChest ? "Containers" : Global.Instance.Info.GetMarkerByName(layer.name)?.markerSet;
+            if (group != null && layer.group != group)
+                throw new InvalidDataException("Invalid MoreTerra Enhanced PNG layer group.");
+            extendedLayers |= group == null;
+            if (layer.icon == null)
+            {
+                if (!reading || group != null)
+                    throw new InvalidDataException("Missing MoreTerra Enhanced PNG marker artwork.");
+                map.layers[index] = layer = layer with { icon = placeholder ??= PlaceholderIcon() };
+            }
             var icon = PngChunks.Read(layer.icon, icon: true).size;
             drawPixels += (long)icon.Width * icon.Height * layer.markers.Length;
             if (drawPixels > 256_000_000)
@@ -130,6 +213,7 @@ internal static class EnhancedPng
         }
         if (unmatched?.Count > 0)
             throw new InvalidDataException("Invalid MoreTerra Enhanced PNG chest selection.");
+        return extendedLayers;
     }
 
     private static bool InvalidName(string value) =>

@@ -31,6 +31,10 @@ Select **MoreTerra Enhanced PNG** and click **Export PNG**. Reopen the file in M
 
 The saved terrain colors and border are fixed. MoreTerra opens older Enhanced PNGs with or without the credit strip and adds just one strip when you export again. Seed and progression require a world save. Chest lists show stored items in order, not the original empty inventory slots. Trimmed images may retain positions for markers drawn at the border, but not inventories or sign text from outside the crop.
 
+MoreTerra and Classic keep new marker types that use the existing layer format. Look for them by name, even when there's no three-letter code. A gold diamond stands in for a missing icon. **Enhanced PNG copies with new marker types require MoreTerra 3.0.1 or later.** Other Enhanced PNG exports still open in 3.0.0.
+
+If the map includes data this version can't show, a warning names the update you need when known. For example, shared pins require MoreTerra 3.1.0 or later. The editor uses the clean terrain, so skipped data won't appear in the editor or in copies. Keep the original file to see it after updating. An incompatible format still requires an update.
+
 If an older map shows a dresser as **Unknown Chest**, reopen the original `.wld` and export it again. Older images don't contain the tile frames needed to identify the style.
 
 Keep the original file. Image editors and sharing sites may strip the extra data when they re-encode a PNG. MoreTerra can't recover layers from a standard or stripped PNG. MoreTerra Enhanced PNG supports custom icons up to 256 by 256 pixels and up to 16 MiB of marker data.
@@ -38,7 +42,7 @@ Keep the original file. Image editors and sharing sites may strip the extra data
 ## Exploring an offline map
 Open the saved `.html` file directly in a browser with JavaScript enabled. No web server or internet connection is needed. The viewer displays only its embedded map and doesn't load other files. **Download MoreTerra** and **Buy me a coffee** open external sites only when clicked. For individual markers and advanced chest filters, open the `.wld` or a MoreTerra Enhanced PNG in the desktop app. The app doesn't import HTML.
 
-* **Search chests and dressers** by item name within the visible selection. You can also find dressers by name, style or marker code. Use the previous and next buttons, or press `Enter` and `Shift+Enter` in the search box, to visit matches.
+* **Search chests and dressers** by item name within the visible selection. You can also find dressers by name, style or marker code, and new markers without codes by name or label. Use the previous and next buttons, or press `Enter` and `Shift+Enter` in the search box, to visit matches.
 * **Layers** toggles whole categories. **Show all** restores only the markers and chests selected at export. This limits the controls, not the data in the file. **Dim terrain** darkens the world without dimming the markers. Choose **Small**, **Medium** or **Large** icons. Icons grow as you zoom in and stay at least as large as the fixed-size objects they mark. Ore clusters use compact icons.
 * Click or tap a marker for its coordinates, chest inventory or sign text. Press `Esc` to close the panel or details, then again to clear a search.
 * **Move and zoom** by dragging, scrolling, double-clicking, pinching or using the `+` and `-` buttons. With the map focused, use the arrow keys to pan and `+` or `-` to zoom. The scale shows Terraria feet. Move the pointer over the map to see tile coordinates and distances from the world center and surface.

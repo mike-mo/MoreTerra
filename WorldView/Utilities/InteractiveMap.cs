@@ -18,13 +18,19 @@ internal static class InteractiveMap
     internal static readonly Footprint DresserSize = new(3, 2, true);
     internal record Marker(int x, int y, int count = 1, string label = null, Contents[] items = null,
         bool? clipped = null, Footprint footprint = null);
-    internal record Layer(string name, string group, byte[] icon, bool visible, Marker[] markers)
+    internal record Layer(string name, string group, bool visible, Marker[] markers, byte[] icon = null)
     {
         public string code => MarkerLabels.Code(name);
     }
+    internal record SharedPin(int x, int y, string name);
     internal record Map(string name, int width, int height, double surface, int crop, Layer[] layers,
         string[] chestFilter = null, byte[] terrain = null, int dim = 0, int size = 1, int[][] selectedChests = null,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool labels = false);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool labels = false)
+    {
+        [JsonInclude] internal string minimumAppVersion { get; init; }
+        [JsonInclude] internal SharedPin[] pins { get; init; }
+        internal string CompatibilityWarning { get; init; }
+    }
 
     internal static Rectangle Bounds(int width, int height, int crop)
     {
@@ -103,12 +109,12 @@ internal static class InteractiveMap
             layers.OrderBy(pair => pair.Key).Select(pair =>
             {
                 if (pair.Key == MarkerType.Unknown)
-                    return new Layer(UnknownChest, "Containers", EnhancedPng.Icon(ResourceManager.Instance.GetMarker(MarkerType.Chest)),
-                        false, pair.Value.ToArray());
+                    return new Layer(UnknownChest, "Containers", false, pair.Value.ToArray(),
+                        EnhancedPng.Icon(ResourceManager.Instance.GetMarker(MarkerType.Chest)));
                 string name = Global.Instance.Info.MarkerImageToName(pair.Key.ToString());
                 var icon = ResourceManager.Instance.GetMarker(pair.Key);
                 return new Layer(name, Global.Instance.Info.GetMarkerByName(name).markerSet,
-                    enhanced ? EnhancedPng.Icon(icon) : Png(icon), settings.DrawMarker(pair.Key), pair.Value.ToArray());
+                    settings.DrawMarker(pair.Key), pair.Value.ToArray(), enhanced ? EnhancedPng.Icon(icon) : Png(icon));
             }).ToArray(), filter?.ToArray(), Png(terrain));
     }
 

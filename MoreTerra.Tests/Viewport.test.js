@@ -65,6 +65,29 @@ test('refresh keeps a missing chest type in both selectors and exports no other 
   assert.equal(refresh(['Chest', 'Gold Chest']), '[[1,60]]');
 });
 
+test('new marker names and groups are searchable, drawable and safe to persist and toggle', () => {
+  const { context, run, messages, elements } = desktopHarness();
+  run('render = () => {}; refreshPoint = () => {};');
+  const file = { path: 'fixture.png', source: 'MoreTerra Enhanced PNG' };
+  const layers = ['__proto__', 'constructor', '<b>Glow Bloom</b>'].map((name, x) => ({
+    name, group: x === 0 ? 'Objects' : '<i>Plants</i>', icon: 'AA==', visible: true, markers: [{ x, y: 60, label: 'Meadow' }],
+  }));
+  context.load({ files: [file], selected: file, key: 'new', map: {
+    width: 480, height: 420, surface: 90, crop: 0, layers, labels: true, size: 1, dim: 0,
+  }, preferences: { layers: {}, pins: [], pre: 0 } });
+  assert.equal(run('paintOrder.length'), 3);
+  assert.equal(run('s().layers.every(v => v === true)'), true);
+  assert.equal(run('findLocations("glow bloom", world, markers, []).matches[0].x'), 2);
+  run('action("fold:5"); action("group:5"); remember()');
+  assert.doesNotMatch(elements.rail.innerHTML, /<i>Plants|<b>Glow|undefined|class="markerKey"/);
+  assert.match(elements.rail.innerHTML, /&#60;i&#62;Plants/);
+  assert.match(elements.rail.innerHTML, /&#60;b&#62;Glow Bloom/);
+  const choices = JSON.parse(JSON.stringify(messages.at(-1).state.layers));
+  assert.equal(choices.__proto__, true);
+  assert.equal(choices.constructor, false);
+  assert.equal(choices['<b>Glow Bloom</b>'], false);
+});
+
 test('dresser names, codes and items locate hidden and empty inventories at the sprite center', () => {
   const keys = require('../WorldView/Desktop/MarkerKeys.json');
   const footprint = { w: 3, h: 2, topLeft: true };
@@ -164,6 +187,7 @@ test('labels combine only nearby matching markers and never invent an anchor for
   labels.add('AMB', 115, 120, 9, 9);
   labels.add('AMY', 340, 100, 9, 9);
   labels.add('RUB', 440, 100, 9, 9, false);
+  labels.add(undefined, 460, 200, 9, 9);
   assert.deepEqual(drawLabels(labels).text.sort(), ['AMB', 'AMY', 'AMY \u00d72']);
 });
 

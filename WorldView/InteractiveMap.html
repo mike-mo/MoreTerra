@@ -282,7 +282,7 @@ const ctx = canvas.getContext("2d");
 const terrain = image(world.terrain);
 const logo = image("/*LOGO*/");
 delete world.terrain;
-const chests = [];
+const searchable = [];
 const groups = [];
 const pointers = new Map();
 let width, height, scale, minScale, left, topY, frame, cursor, selected;
@@ -333,11 +333,12 @@ function updateCategories(visible) {
         if (visible !== undefined) box.checked = visible;
         for (const layer of list) layer.visible = box.checked;
     }
-    findChests();
+    findMatches();
 }
 
 function buildLayers() {
-    const names = {Containers: "Chests & dressers", People: "NPCs & spawn", Objects: "Objects", Gems: "Gems", Ores: "Ores"};
+    const names = new Map([["Containers", "Chests & dressers"], ["People", "NPCs & spawn"],
+        ["Objects", "Objects"], ["Gems", "Gems"], ["Ores", "Ores"]]);
     // Category switches and search can only restore the selection made in MoreTerra.
     for (const layer of world.layers) {
         if (!layer.visible) continue;
@@ -348,17 +349,18 @@ function buildLayers() {
         }
         if (!layer.markers.length) continue;
         layers.push(layer);
+        if (!names.has(layer.group)) names.set(layer.group, layer.group);
         layer.img = image(layer.icon);
         for (const marker of layer.markers) {
             marker.layer = layer;
             const f = marker.footprint;
             marker.cx = marker.x - crop + (!f ? .5 : f.topLeft ? f.w / 2 : (f.w % 2) / 2);
             marker.cy = marker.y - crop + (!f ? .5 : f.topLeft ? f.h / 2 : (f.h % 2) / 2);
-            if (marker.items) chests.push(marker);
+            if (marker.items || !layer.code) searchable.push(marker);
         }
     }
     node("p", $("layers"), "Only markers selected at export are shown.");
-    for (const [key, name] of Object.entries(names)) {
+    for (const [key, name] of names) {
         const list = layers.filter(l => l.group === key);
         if (!list.length) continue;
         const category = node("label", $("layers"));
@@ -373,7 +375,11 @@ function buildLayers() {
         node("small", category, list.reduce((sum, l) => sum + l.markers.length, 0).toLocaleString());
         groups.push({list, box});
     }
-    if (!chests.length) {
+    if (layers.some(layer => !layer.code)) {
+        $("search").placeholder = "Search items and new markers";
+        $("search").setAttribute("aria-label", $("search").placeholder);
+        $("search").title = "Search visible inventories or find new markers by name or label.";
+    } else if (!searchable.length) {
         $("search").disabled = true;
         $("search").placeholder = "No chests selected";
     }
@@ -408,7 +414,7 @@ function coords(x, y) {
 
 function title(m) {
     const text = m.label ? `${m.layer.name}: ${m.label}` : m.layer.name;
-    const key = world.labels && $("labels").checked ? `${m.layer.code}: ` : "";
+    const key = world.labels && $("labels").checked && m.layer.code ? `${m.layer.code}: ` : "";
     return key + (m.count > 1 ? `${text} (${m.count} tiles)` : text);
 }
 
@@ -444,23 +450,23 @@ function matchStatus() {
     $("prev").disabled = $("next").disabled = !matches.length;
 }
 
-function findChests() {
+function findMatches() {
     query = $("search").value.trim().toLowerCase();
     current = -1;
-    for (const chest of chests) {
-        const layer = chest.layer;
-        chest.match = layer.visible && !!query && (chest.items.some(isMatch) ||
-            (layer.name.endsWith("Dresser") && (layer.name.toLowerCase().includes(query) ||
-                layer.code.toLowerCase() === query || !!chest.label?.toLowerCase().includes(query))));
+    for (const marker of searchable) {
+        const layer = marker.layer;
+        marker.match = layer.visible && !!query && (marker.items?.some(isMatch) ||
+            ((!layer.code || layer.name.endsWith("Dresser")) && (layer.name.toLowerCase().includes(query) ||
+                layer.code?.toLowerCase() === query || !!marker.label?.toLowerCase().includes(query))));
     }
-    matches = chests.filter(m => m.match);
+    matches = searchable.filter(m => m.match);
     matchStatus();
     select(null);
 }
 
 function clearSearch() {
     $("search").value = "";
-    findChests();
+    findMatches();
     $("search").focus();
 }
 
@@ -559,7 +565,7 @@ function render(target, width, height, left, topY, scale, hitList) {
         if (!layer.visible || (query && layer.group === "Containers")) continue;
         const size = layer.group === "Containers" || layer.group === "People" ? base
             : layer.group === "Ores" ? Math.min(24, compact) : compact;
-        for (const m of layer.markers) if (m !== selected) paint(m, size);
+        for (const m of layer.markers) if (m !== selected && !m.match) paint(m, size);
     }
     for (const m of matches) if (m !== selected) paint(m);
     if (selected) paint(selected);
@@ -765,7 +771,7 @@ function enableNavigation() {
     $("out").onclick = () => zoom(1 / 1.5);
     $("close").onclick = () => { select(null); canvas.focus(); };
     $("search").onfocus = () => togglePanel(false);
-    $("search").oninput = findChests;
+    $("search").oninput = findMatches;
     $("search").onkeydown = e => { if (e.key === "Enter") visit(e.shiftKey ? -1 : 1); };
     $("clear").onclick = clearSearch;
     $("next").onclick = () => visit(1);

@@ -29,6 +29,20 @@ The map markers are 16x16 pixel art in [tools/markers/markers.png](../tools/mark
 
 Tile 88 has 65 dresser styles (0 through 64). Its 3 by 2 tile frame starts at `style * 54, 0`. Inventory coordinates refer to that top-left tile, not the center of the icon. Keep the Containers list in `Items.xml` in `ChestType` order for Classic. Dresser markers start at 216 to leave the existing chest and NPC IDs unchanged. Unknown styles use **Unknown Dresser** (`UDR`).
 
+## Enhanced PNG compatibility
+
+`mtTR` holds clean terrain. The first byte of `mtMP` selects the format of the following JSON. MoreTerra 3.0.1 reads v1 (no credit strip), v2 (credit strip) and v3 (v2 plus a nonempty `pins` array). It writes v2. The 3.0.0 reader accepts ordinary v2 exports but rejects unfamiliar fields, layers and v3.
+
+For additive changes, keep the format version and the existing layer and marker structure. Give new marker types unique, stable layer names. Add only optional fields that older readers can safely drop. Keep existing names, groups, coordinates and defaults intact. A container still uses `Containers` and the existing inventory layout. Don't bake overlays into `mtTR`.
+
+Validate all layers against the same limits, including unfamiliar kinds. Preserve their names, groups, icons, marker records and selections. Use a placeholder only for a new kind without artwork. Never replace invalid artwork. Markers without a local three-letter code still render and can be found by name.
+
+The optional top-level `minimumAppVersion` string names the earliest MoreTerra release that understands **all** embedded features, not the writer's version or the format byte. Use canonical `X.Y.Z` decimal components (0 to 65535, positive major, no leading zeros). Recompute it on export. Omit it for ordinary v2 files. Write `"minimumAppVersion":"3.0.1"` for copies retaining new marker types. Future writers should use the highest minimum required by the features actually in the file.
+
+Warn once on open if data has to be skipped. Shared pins alone require 3.1.0. With other unsupported fields, use a valid newer minimum if supplied, otherwise suggest the latest release. Omit skipped data and its requirement from copies. Test mixed and new-only maps, round trips and ordinary exports in the previous reader.
+
+Use a new format version for incompatible changes, such as different coordinate units, required fields or terrain encoding. Reject unrecognized versions rather than guessing how to render them.
+
 ## Documentation screenshots
 
 The README and guides show a player's Terraria PC world under the name **The Evergreen Highlands**. The captures use a read-only copy named `Highlands.wld` and a separate MoreTerra profile. The browser view comes from opening an Interactive HTML export offline.

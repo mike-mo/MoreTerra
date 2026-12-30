@@ -400,6 +400,39 @@ public sealed class FormWorkflowTests : AppTest
     });
 
     [Fact]
+    public Task EnhancedChecklistsHandleScrollingAndResizeDuringTeardown() => RunForm(form =>
+    {
+        var map = MapDocument.Open(WorldPath).Map;
+        var spawn = map.layers.Single(l => l.name == "Spawn");
+        var populated = map with
+        {
+            layers = Enumerable.Range(1, 40).Select(i => spawn with { name = $"New marker {i}", visible = true }).ToArray()
+        };
+        using var marked = EnhancedPng.Render(populated);
+        EnhancedPng.Save(MapPath, populated, marked);
+        using var editor = new EnhancedMapForm(MapPath) { TopLevel = false };
+        var preview = editor.Controls.OfType<PictureBox>().Single();
+        var initial = preview.Image;
+        form.Parent!.Controls.Add(editor);
+        editor.Show();
+        Assert.Same(initial, preview.Image);
+        editor.Height += 100;
+        foreach (string name in new[] { "Layers", "Chest items" })
+        {
+            var list = Assert.IsType<ListView>(Assert.Single(editor.Controls.Find(name, true)));
+            Assert.True(list.IsHandleCreated);
+            Assert.InRange(list.Columns[0].Width, 1, list.ClientSize.Width);
+            if (name == "Layers") Assert.Equal(40, list.CheckedItems.Count);
+            // Native teardown can deliver another resize after ListView has removed its columns.
+            list.Columns.Clear();
+            list.Height -= 10;
+        }
+        editor.Close();
+        Assert.True(editor.IsDisposed);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public Task EnhancedPngCanBeEditedAndSavedAsANewFileWithoutTheWorld() => RunForm(async form =>
     {
         var option = form.Find<CheckBox>("checkBoxEnhancedPng");
