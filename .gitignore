@@ -6,6 +6,13 @@
 *.user
 *.sln.docstates
 
+# Terraria saves, numbered backups and MoreTerra Enhanced PNGs
+*.wld.bak[0-9]*
+!*.wld.bak[0-9]*[!0-9]*
+*.wld.bak
+*.wld
+*.enhanced.png
+
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/

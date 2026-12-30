@@ -51,6 +51,16 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
+      - name: Check the release candidate
+        if: inputs.mode == 'Prepare draft release'
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet test WorldView\MoreTerra.sln -c Debug
+          dotnet test WorldView\MoreTerra.sln -c Release --no-restore
+          node --test MoreTerra.Tests\Viewport.test.js
+          pwsh -NoProfile -File tools\release\Test-Release.ps1
+
       - name: Build, package and verify
         id: package
         shell: pwsh

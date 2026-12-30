@@ -11,7 +11,7 @@
     <Product>MoreTerra</Product>
     <AssemblyTitle>MoreTerra</AssemblyTitle>
     <Company>MoreTerra Team</Company>
-    <Version>3.0.0</Version>
+    <Version>3.0.1</Version>
     <!-- Keep the product version at X.Y.Z instead of appending the git commit. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ImplicitUsings>disable</ImplicitUsings>

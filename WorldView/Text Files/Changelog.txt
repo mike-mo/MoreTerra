@@ -1,3 +1,15 @@
+Release 3.0.1
+=================
+= Compatibility =
+=================
+Open compatible Enhanced PNGs from newer versions in MoreTerra and Classic.
+Keep new marker types that use the existing layer format, including their icons
+and inventories. Enhanced PNG copies with these markers need MoreTerra 3.0.1
+or later. Other Enhanced PNG exports still open in 3.0.0.
+If shared pins or other data can't be shown, MoreTerra warns you on open and
+names the version you need when known. Copies omit that data. Keep the original.
+Fixed a Classic error when closing the Enhanced PNG editor during a resize.
+
 Release 3.0.0
 ================
 = New Features =

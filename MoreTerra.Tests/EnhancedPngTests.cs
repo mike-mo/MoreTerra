@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using MoreTerra.Structures;
 using MoreTerra.Utilities;
 
@@ -17,6 +18,210 @@ public sealed class EnhancedPngTests : AppTest
         mapper.OpenWorld();
         mapper.ProcessWorld(WorldPath, null);
         return mapper;
+    }
+
+    private JsonObject CreateMetadata()
+    {
+        WorldFixture.Write(WorldPath);
+        Settings.CropImageUsing = 0;
+        using var image = Read().CreateEnhancedPNG(EnhancedPath, null);
+        var metadata = PngChunks.Read(File.ReadAllBytes(EnhancedPath), outer: true).metadata;
+        Assert.Equal(2, metadata[0]);
+        return JsonNode.Parse(metadata.AsSpan(1))!.AsObject();
+    }
+
+    private void ReplaceMetadata(byte version, string json)
+    {
+        byte[] png = File.ReadAllBytes(EnhancedPath);
+        using var file = File.Create(EnhancedPath);
+        file.Write(png.AsSpan(0, png.AsSpan().IndexOf("mtMP"u8) - 4));
+        PngChunks.Write(file, "mtMP"u8, [version, .. Encoding.UTF8.GetBytes(json)]);
+        file.Write(png.AsSpan(^12));
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void OptionalFieldsAndSharedPinsNeverReachCopies(byte version)
+    {
+        var json = CreateMetadata();
+        var original = EnhancedPng.Load(EnhancedPath);
+        Assert.Null(original.CompatibilityWarning);
+        Assert.False(json.ContainsKey("minimumAppVersion"));
+        if (version == 3)
+            json["pins"] = JsonNode.Parse("""[{"name":"NotForExport","x":60,"y":90}]""");
+        else
+            json["layers"]![0]!["markers"]![0]!["future"] = JsonNode.Parse("""{"text":"NotForExport"}""");
+        ReplaceMetadata(version, json.ToJsonString());
+        var source = File.ReadAllBytes(EnhancedPath);
+        var doc = MapDocument.Open(EnhancedPath);
+        Assert.Contains(version == 3 ? "MoreTerra 3.1.0 or later" : "latest version", doc.Map.CompatibilityWarning);
+        if (version == 3) Assert.Contains("Shared pins", doc.Map.CompatibilityWarning);
+        Assert.Equal(JsonSerializer.Serialize(original), JsonSerializer.Serialize(doc.Map));
+        var options = new MapOutput.Options(1, 0, ["Spawn"], 0, 1, null, null);
+        doc.Export(MapPath, false, options);
+        var copy = PngChunks.Read(File.ReadAllBytes(MapPath), outer: true);
+        Assert.Equal(2, copy.metadata[0]);
+        Assert.Equal(original.terrain, copy.terrain);
+        Assert.DoesNotContain("NotForExport", Encoding.UTF8.GetString(copy.metadata));
+        Assert.DoesNotContain("minimumAppVersion", Encoding.UTF8.GetString(copy.metadata));
+        Assert.Null(EnhancedPng.Load(MapPath).CompatibilityWarning);
+        string html = Path.ChangeExtension(MapPath, ".html");
+        doc.Export(html, false, options with { Format = 2 });
+        Assert.DoesNotContain("NotForExport", File.ReadAllText(html));
+        Assert.Equal(source, File.ReadAllBytes(EnhancedPath));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PreservesUnfamiliarLayersAndTheirContainerReferences(bool keepKnown)
+    {
+        var json = CreateMetadata();
+        var layers = json["layers"]!.AsArray();
+        var chest = layers.Single(l => l!["group"]!.GetValue<string>() == "Containers" &&
+            l["markers"]![0]!["x"]!.GetValue<int>() == 60)!;
+        var future = chest.DeepClone();
+        future["name"] = "Future vault";
+        future["markers"]![0]!["x"] = 75;
+        future["markers"]![0]!["items"]![0]!["name"] = "Future item";
+        var other = layers.First(l => l!["group"]!.GetValue<string>() != "Containers")!.DeepClone();
+        other["name"] = "Future </script> flower";
+        other["group"] = "Plants & trees";
+        other["markers"] = JsonNode.Parse("""[{"x":150,"y":60,"count":7,"label":"Bloom","footprint":{"w":3,"h":2}}]""");
+        if (!keepKnown) layers.Clear();
+        layers.Add(future);
+        layers.Add(other);
+        json["selectedChests"] = JsonNode.Parse(keepKnown ? "[[75,180],[60,180]]" : "[[75,180]]");
+        json["chestFilter"] = JsonNode.Parse("""["Future item","Life Crystal"]""");
+        ReplaceMetadata(2, json.ToJsonString());
+        var doc = MapDocument.Open(EnhancedPath);
+        Assert.Null(doc.Map.CompatibilityWarning);
+        Assert.Equal(layers.Count, doc.Map.layers.Length);
+        Assert.Contains(doc.Chests, c => c.Coordinates == new Point(75, 180) && c.Items[0].Name == "Future item");
+        Assert.Equal(keepKnown, doc.Chests.Any(c => c.Coordinates == new Point(60, 180)));
+        var options = new MapOutput.Options(1, 0, ["Future vault", "Future </script> flower"], 0, 1,
+            doc.Map.selectedChests, doc.Map.chestFilter, Labels: true);
+        doc.Export(MapPath, false, options);
+        var bytes = PngChunks.Read(File.ReadAllBytes(MapPath), outer: true).metadata;
+        Assert.Equal(2, bytes[0]);
+        Assert.Equal("3.0.1", JsonNode.Parse(bytes.AsSpan(1))!["minimumAppVersion"]!.GetValue<string>());
+        var copy = EnhancedPng.Load(MapPath);
+        Assert.Null(copy.CompatibilityWarning);
+        using var rendered = EnhancedPng.Render(copy);
+        using var decoded = new Bitmap(MapPath);
+        EqualMapPixels(rendered, decoded);
+        string html = Path.ChangeExtension(MapPath, ".html");
+        doc.Export(html, false, options with { Format = 2 });
+        string body = File.ReadAllText(html).Split("id=\"world\">")[1].Split("</script>")[0];
+        foreach (var map in new[] { copy, JsonSerializer.Deserialize<InteractiveMap.Map>(body, InteractiveMap.JsonOptions)! })
+        {
+            Assert.Equal([75, 180], map.selectedChests[0]);
+            Assert.Equal(["Future item", "Life Crystal"], map.chestFilter);
+            Assert.Equal("Future item", map.layers[^2].markers[0].items[0].name);
+            var flower = map.layers[^1];
+            Assert.True(flower.visible);
+            Assert.Equal("Future </script> flower", flower.name);
+            Assert.Equal("Plants & trees", flower.group);
+            Assert.Null(flower.code);
+            Assert.Equal(other["icon"]!.GetValue<string>(), Convert.ToBase64String(flower.icon));
+            Assert.Equal(new InteractiveMap.Marker(150, 60, 7, "Bloom", footprint: new(3, 2)), Assert.Single(flower.markers));
+        }
+        json["selectedChests"] = JsonNode.Parse("[[75,180],[76,180]]");
+        ReplaceMetadata(2, json.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => EnhancedPng.Load(EnhancedPath));
+    }
+
+    [Fact]
+    public void OnlyMissingUnfamiliarArtworkGetsAPlaceholder()
+    {
+        var json = CreateMetadata();
+        var layer = json["layers"]![0]!.AsObject();
+        layer.Remove("icon");
+        ReplaceMetadata(2, json.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => EnhancedPng.Load(EnhancedPath));
+        layer["name"] = "New type";
+        ReplaceMetadata(2, json.ToJsonString());
+        var map = EnhancedPng.Load(EnhancedPath);
+        Assert.Null(map.CompatibilityWarning);
+        Assert.Equal(new Size(16, 16), PngChunks.Read(map.layers[0].icon, icon: true).size);
+        using var rendered = EnhancedPng.Render(map);
+        EnhancedPng.Save(MapPath, map, rendered);
+        Assert.Equal(map.layers[0].icon, EnhancedPng.Load(MapPath).layers[0].icon);
+        foreach (var invalid in new[] { "", "AAAA", "not base64" })
+        {
+            layer["icon"] = invalid;
+            ReplaceMetadata(2, json.ToJsonString());
+            Assert.Throws<InvalidDataException>(() => EnhancedPng.Load(EnhancedPath));
+        }
+    }
+
+    [Theory]
+    [InlineData(3, null, "latest version")]
+    [InlineData(3, "3.0.1", "latest version")]
+    [InlineData(3, "3.12.0", "MoreTerra 3.12.0 or later")]
+    [InlineData(2, "4.0.0", "MoreTerra 4.0.0 or later")]
+    public void OnlySkippedFeaturesNeedAnUpgradeAndCopiesRecomputeTheMinimum(byte version, string? minimum, string expected)
+    {
+        var json = CreateMetadata();
+        if (minimum != null) json["minimumAppVersion"] = minimum;
+        if (version == 3) json["pins"] = JsonNode.Parse("""[{"name":"Lookout","x":60,"y":90}]""");
+        json["future"] = true;
+        json["layers"]![0]!["name"] = "New type";
+        ReplaceMetadata(version, json.ToJsonString());
+        var map = EnhancedPng.Load(EnhancedPath);
+        Assert.Contains(expected, map.CompatibilityWarning);
+        Assert.Contains("copies", map.CompatibilityWarning);
+        Assert.Contains("original", map.CompatibilityWarning);
+        using var rendered = EnhancedPng.Render(map);
+        EnhancedPng.Save(MapPath, map, rendered);
+        var bytes = PngChunks.Read(File.ReadAllBytes(MapPath), outer: true).metadata;
+        var copy = JsonNode.Parse(bytes.AsSpan(1))!.AsObject();
+        Assert.Equal("3.0.1", copy["minimumAppVersion"]!.GetValue<string>());
+        Assert.False(copy.ContainsKey("pins"));
+        Assert.False(copy.ContainsKey("future"));
+        Assert.Null(EnhancedPng.Load(MapPath).CompatibilityWarning);
+    }
+
+    [Fact]
+    public void ExtensionsDoNotRelaxVersionStructureIntegrityOrLimits()
+    {
+        var json = CreateMetadata();
+        json["future"] = true;
+        void Reject(byte version, string payload)
+        {
+            ReplaceMetadata(version, payload);
+            Assert.Throws<InvalidDataException>(() => EnhancedPng.Load(EnhancedPath));
+        }
+        string valid = json.ToJsonString();
+        ReplaceMetadata(2, valid);
+        Assert.Contains("latest version", EnhancedPng.Load(EnhancedPath).CompatibilityWarning);
+        foreach (var invalid in new[] { "null", "3", "\"3.1\"", "\"3.1.0.0\"", "\"03.1.0\"", "\"<b>3.1.0</b>\"", "\"3.65536.0\"" })
+            Reject(2, "{\"minimumAppVersion\":" + invalid + "," + valid[1..]);
+        Reject(4, valid);
+        Reject(3, valid);
+        Reject(2, """{"future":1,""" + valid[1..]);
+        Reject(2, """{"width":1,""" + valid[1..]);
+        Reject(2, """{"pins":[{"name":"Pin","x":50,"y":50}],""" + valid[1..]);
+        Reject(3, """{"pins":[{"name":"Pin","x":-1,"y":50}],""" + valid[1..]);
+        Reject(3, """{"pins":[],""" + valid[1..]);
+        var layer = json["layers"]!.AsArray().First(l => l!["group"]!.GetValue<string>() != "Containers")!;
+        layer["group"] = "Wrong group";
+        Reject(2, json.ToJsonString());
+        layer["name"] = "Future marker";
+        var future = layer.DeepClone();
+        layer["icon"] = "AAAA";
+        Reject(2, json.ToJsonString());
+        json = JsonNode.Parse(valid)!.AsObject();
+        json["layers"]![0]!["markers"]![0]!.AsObject().Remove("x");
+        Reject(2, json.ToJsonString());
+        json["layers"] = new JsonArray(Enumerable.Range(0, 257).Select(i =>
+        {
+            var extra = future.DeepClone();
+            extra["name"] = $"Future {i}";
+            return extra;
+        }).ToArray());
+        Reject(2, json.ToJsonString());
     }
 
     internal static void EqualPixels(Bitmap expected, Bitmap actual)

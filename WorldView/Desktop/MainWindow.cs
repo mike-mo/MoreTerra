@@ -338,7 +338,7 @@ internal sealed class MainWindow : Form
             var selected = files.FirstOrDefault(f => string.Equals(f.Path, next.FilePath, StringComparison.OrdinalIgnoreCase))
                 ?? throw new IOException("The selected file is no longer available.");
             var suggestedBase = next.SuggestedBase(SettingsManager.Instance.OutputPreviewDirectory);
-            return (next, response: new { files, selected, map, info, suggestedBase, key, preferences, warning });
+            return (next, response: new { files, selected, map, info, suggestedBase, key, preferences, warning, map.CompatibilityWarning });
         });
         document = result.next;
         mapKey = result.response.key;

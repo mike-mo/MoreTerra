@@ -51,8 +51,8 @@ const art = (i, size) => `<img class="pix" style="--size:${size}px" alt="" src="
 const opts = (a, v) => a.map((s, i) => `<option value="${i}" ${v === i ? 'selected' : ''}>${esc(s)}</option>`).join('');
 const sources = ['Local', 'Steam synced', 'Backup', 'MoreTerra Enhanced PNG'],
   sourceIcons = ['local', 'steam', 'backup', 'layers'];
-const groups = ['Containers', 'People', 'Objects', 'Gems', 'Ores'],
-  titles = ['Chests & dressers', 'NPCs & spawn', 'Objects', 'Gems', 'Ores'];
+const titles = ['Chests & dressers', 'NPCs & spawn', 'Objects', 'Gems', 'Ores'];
+let groups = [];
 const presets = ['Explorer', 'Treasure hunt', 'Clean terrain', 'Everything'],
   palettes = ['World colors', 'Warm parchment', 'High contrast', 'Grayscale'],
   formats = ['Standard PNG', 'MoreTerra Enhanced PNG', 'Interactive HTML'];
@@ -73,7 +73,7 @@ let tab = 0,
   defaultPreset = 0;
 function applyPreset(s, i) {
   s.pre = i;
-  s.layerChoices = {};
+  s.layerChoices = Object.create(null);
   s.layers = world.layers.map(
     (l) =>
       i === 3 ||
@@ -893,12 +893,13 @@ function rail(keep = false) {
      const representative = world.layers.find(
        (l) => l.name === ['Gold Chest', 'Guide', 'Heart', 'Diamond', 'Copper'][j],
      );
-     return `<div class="group"><div class="row">${btn('fold:' + j, `${art((representative || world.layers[indexes[0]]).icon, 24)}${titles[j]}<i class="sp"></i><small>${total}</small>`, v.cats[j] ? 'chev' : 'right', 'grouptitle')}<button data-action="group:${j}" class="switch ${active ? (active === indexes.length ? 'on' : 'mixed') : ''}" aria-label="Toggle ${titles[j]}" aria-pressed="${!!active}"></button></div>${
+     const title = esc(titles[j] ?? g);
+     return `<div class="group"><div class="row">${btn('fold:' + j, `${art((representative || world.layers[indexes[0]]).icon, 24)}${title}<i class="sp"></i><small>${total}</small>`, v.cats[j] ? 'chev' : 'right', 'grouptitle')}<button data-action="group:${j}" class="switch ${active ? (active === indexes.length ? 'on' : 'mixed') : ''}" aria-label="Toggle ${title}" aria-pressed="${!!active}"></button></div>${
        v.cats[j]
          ? `<div class="children">${indexes
              .map((k) => {
                const l = world.layers[k];
-               const key = v.labels ? `<b class="markerKey">${esc(l.code)}</b>` : '';
+               const key = v.labels && l.code ? `<b class="markerKey">${esc(l.code)}</b>` : '';
                return `<label class="row">${art(l.icon, 20)}${esc(layerName(l.name))}<i class="sp"></i>${key}<small>${l.markers.length}</small><input type="checkbox" data-layer="${k}" ${v.layers[k] ? 'checked' : ''}></label>`;
              })
              .join('')}</div>`
@@ -1041,7 +1042,7 @@ function drawMap(c, d, map, active, view, exporting = false) {
     if (!im.naturalWidth) return;
     const x = ox + (m.x + markerOffset(m.footprint, 'w') - edge) * z,
       y = oy + (m.y + markerOffset(m.footprint, 'h') - edge) * z;
-    const base = { Ores: 17, Gems: 18, People: 26 }[m.l.group] || 24;
+    const base = m.l.group === 'Ores' ? 17 : m.l.group === 'Gems' ? 18 : m.l.group === 'People' ? 26 : 24;
     const target = base * Math.pow(z, 0.24) * (m === active ? 1.2 : 1);
     const side = Math.max(im.naturalWidth, im.naturalHeight);
     const pixels = markerScale(target * d / side, v.size);
@@ -1877,20 +1878,22 @@ function load(data) {
   terrain = image(world.terrain);
   markers = [];
   cache = [];
+  const byGroup = new Map(['Containers', 'People', 'Objects', 'Gems', 'Ores'].map((g) => [g, []]));
   world.layers.forEach((l, k) => {
     image(l.icon);
+    if (!byGroup.has(l.group)) byGroup.set(l.group, []);
     for (const m of l.markers) {
       if (m.clipped != null) continue;
       Object.assign(m, { k, l, type: l.name, id: markers.length });
       markers.push(m);
+      byGroup.get(l.group).push(m);
       if (m.items) cache.push(m);
     }
   });
   cache.sort((a, b) => a.x - b.x || a.y - b.y);
   preview = spawnView(markers.find((m) => m.l.name === 'Spawn'), width, height, edge, world.surface);
-  paintOrder = ['People', 'Containers', 'Objects', 'Gems', 'Ores'].flatMap((group) =>
-    markers.filter((m) => m.l.group === group),
-  );
+  groups = [...byGroup.keys()];
+  paintOrder = ['People', 'Containers', ...groups.slice(2)].flatMap((group) => byGroup.get(group));
   const prefs = data.preferences;
   const prior = sessions.get(data.key);
   if (prior && prefs) {
@@ -1932,10 +1935,10 @@ function load(data) {
   if (prefs) {
     const { layers, ...rest } = prefs;
     Object.assign(current, rest);
-    current.layerChoices = layers;
+    current.layerChoices = Object.assign(Object.create(null), layers);
     const defaults = {};
     applyPreset(defaults, current.pre);
-    current.layers = world.layers.map((l, k) => layers[l.name] ?? (enhanced() ? l.visible : !current.custom && defaults.layers[k]));
+    current.layers = world.layers.map((l, k) => current.layerChoices[l.name] ?? (enhanced() ? l.visible : !current.custom && defaults.layers[k]));
     if (enhanced()) current.tint = 0;
   }
   if (current.saved) {
@@ -1960,7 +1963,11 @@ function load(data) {
   pointer = null;
   lastState = null;
   render();
-  if (data.warning) modal('Local settings unavailable', `<p>${esc(data.warning)} Changes will not be saved for this map.</p>`);
+  if (data.warning || data.compatibilityWarning) {
+    const settings = data.warning ? `<p>${esc(data.warning)} Changes will not be saved for this map.</p>` : '';
+    const skipped = data.compatibilityWarning ? `<p>${esc(data.compatibilityWarning)}</p>` : '';
+    modal(skipped ? 'Some map data was skipped' : 'Local settings unavailable', skipped + settings);
+  }
   if (!studio()) $('picker').focus({ preventScroll: true });
 }
 function configureDepth() {
