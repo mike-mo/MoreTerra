@@ -71,7 +71,11 @@ internal sealed record MapDocument(string FilePath, MapData Map, WorldHeader? He
             mapper.ProcessWorld(path, null);
             if (mapper.World.Footer?.Active != true || modified != File.GetLastWriteTimeUtc(path))
                 throw new InvalidDataException("Incomplete or changing save. Wait for Terraria to finish saving and reopen it.");
-            return new(path, mapper.CreateMapSnapshot(), mapper.World.Header, mapper.Chests);
+            var map = mapper.CreateMapSnapshot();
+            // Match InteractiveMap.Create's layer order while retaining the original item slot IDs.
+            var bounds = InteractiveMap.Bounds(map.width, map.height, map.crop);
+            var chests = mapper.Chests.Where(c => bounds.Contains(c.Coordinates)).OrderBy(c => c.Marker).ToArray();
+            return new(path, map, mapper.World.Header, chests);
         }
         finally
         {
@@ -176,10 +180,11 @@ internal sealed record MapDocument(string FilePath, MapData Map, WorldHeader? He
         }
     }
 
-    internal void ExportList(string path, string format, int[][] coordinates)
+    internal void ExportList(string path, string format, int[] inventories)
     {
-        var byPosition = Chests.ToLookup(c => c.Coordinates);
-        var matches = coordinates.SelectMany(p => byPosition[new Point(p[0], p[1])]).ToList();
+        if (inventories == null || inventories.Any(i => i < 0 || i >= Chests.Count))
+            throw new InvalidDataException("Invalid chest list selection.");
+        var matches = inventories.Select(i => Chests[i]).ToList();
         ChestExport.WriteFile(path, format, Map.name, matches);
     }
 }

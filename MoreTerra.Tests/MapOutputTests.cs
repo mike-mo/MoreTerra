@@ -17,6 +17,9 @@ public sealed class MapOutputTests : AppTest
         return mapper;
     }
 
+    private static int InventoryAt(Map map, int x) => map.layers.SelectMany(l => l.markers)
+        .Where(m => m.items != null).Select((m, i) => (m, i)).Single(entry => entry.m.x == x).i;
+
     [Theory]
     [InlineData(0, false)]
     [InlineData(1, true)]
@@ -37,6 +40,102 @@ public sealed class MapOutputTests : AppTest
         using var classic = new Bitmap(Path.ChangeExtension(MapPath, ".expected.png"));
         EnhancedPngTests.EqualPixels(classic, actual);
         Assert.Throws<InvalidDataException>(() => EnhancedPng.Load(MapPath));
+    }
+
+    [Fact]
+    public void PinsFollowLayerVisibilityAndNeverMarkTheStoredTerrain()
+    {
+        var map = Read().CreateMapSnapshot();
+        var pin = new SharedPin(228, 193, "Base </script><b>camp</b> & \"friends\"");
+        var options = new MapOutput.Options(1, 2, [MapOutput.PinsLayer], 0, 1, null, null,
+            PersonalPins: [pin, new(40, 193, "Left edge"), new(438, 193, "Right edge")]);
+        MapOutput.Write(MapPath, map, false, options);
+        var saved = MapDocument.Open(MapPath);
+        Assert.Equal(pin, Assert.Single(saved.Map.pins));
+        using var terrain = EnhancedPng.CopyTerrain(saved.Map);
+        using var marked = new Bitmap(MapPath);
+        int x = pin.x - saved.Map.crop, y = pin.y - saved.Map.crop;
+        Assert.NotEqual(terrain.GetPixel(x, y), marked.GetPixel(x, y));
+        using var rendered = EnhancedPng.Render(saved.Map);
+        EnhancedPngTests.EqualMapPixels(rendered, marked);
+
+        var flat = Path.ChangeExtension(MapPath, ".flat.png");
+        MapOutput.Write(flat, map, false, options with { Format = 0 });
+        using var png = new Bitmap(flat);
+        EnhancedPngTests.EqualPixels(marked, png);
+        Assert.DoesNotContain("Base", Encoding.UTF8.GetString(File.ReadAllBytes(flat)));
+        Assert.Throws<InvalidDataException>(() => EnhancedPng.Load(flat));
+
+        var local = new SharedPin(222, 110, "Local only");
+        var copy = new MapOutput.Options(1, 0, [], 0, 1, null, null, PersonalPins: [local]);
+        foreach (int format in new[] { 0, 1, 2 })
+        {
+            var path = Path.ChangeExtension(MapPath, format == 2 ? ".html" : $".{format}.png");
+            saved.Export(path, false, copy with { Format = format });
+            var text = Encoding.UTF8.GetString(File.ReadAllBytes(path));
+            Assert.DoesNotContain("Local only", text);
+            Assert.DoesNotContain("Base ", text);
+            Assert.DoesNotContain("\"pins\":", text);
+            if (format == 2) continue;
+            using var image = new Bitmap(path);
+            EnhancedPngTests.EqualMapPixels(terrain, image);
+            if (format == 1) Assert.Null(EnhancedPng.Load(path).pins);
+        }
+        var html = Path.ChangeExtension(MapPath, ".shared.html");
+        saved.Export(html, false, copy with { Format = 2, Scope = MapOutput.MarkerScope.All });
+        var page = File.ReadAllText(html);
+        Assert.DoesNotContain("</script><b>camp", page);
+        var json = page.Split("id=\"world\">")[1].Split("</script>")[0];
+        Assert.Equal([pin, local], JsonSerializer.Deserialize<Map>(json, JsonOptions)!.pins);
+        Assert.Equal(pin, Assert.Single(saved.Map.pins));
+
+        var trimmed = Path.ChangeExtension(MapPath, ".trimmed.html");
+        MapOutput.Write(trimmed, map, false, options with { Format = 2 });
+        var trimmedJson = File.ReadAllText(trimmed).Split("id=\"world\">")[1].Split("</script>")[0];
+        Assert.Equal(pin, Assert.Single(JsonSerializer.Deserialize<Map>(trimmedJson, JsonOptions)!.pins));
+    }
+
+    [Fact]
+    public void WholeMapPinFitsEvenWhenTerrainIsNarrowerThanTheIcon()
+    {
+        using var terrain = new Bitmap(8, 32, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+        var pin = new SharedPin(7, 0, "Corner");
+        var map = new Map("Narrow", 8, 32, 12, 0, [], terrain: Png(terrain)) { pins = [pin] };
+        var options = new MapOutput.Options(1, 0, [MapOutput.PinsLayer], 0, 1, null, null);
+        MapOutput.Write(MapPath, map, true, options);
+        Assert.Equal(pin, Assert.Single(EnhancedPng.Load(MapPath).pins));
+        using var marked = new Bitmap(MapPath);
+        Assert.Contains(Enumerable.Range(0, 8), x => marked.GetPixel(x, 0).ToArgb() != Color.Black.ToArgb());
+        for (int y = 8; y < 32; y++)
+        for (int x = 0; x < 8; x++)
+            Assert.Equal(Color.Black.ToArgb(), marked.GetPixel(x, y).ToArgb());
+    }
+
+    [Fact]
+    public void PinLimitsAndNamesApplyOnlyToIncludedRecords()
+    {
+        var map = Read().CreateMapSnapshot() with
+        {
+            pins = Enumerable.Repeat(new SharedPin(1, 1, "Border"), 10000).ToArray()
+        };
+        var options = new MapOutput.Options(1, 1, [MapOutput.PinsLayer], 0, 1, null, null,
+            PersonalPins: [new(50, 50, "Camp"), new(3, 3, "Old\tname")]);
+        Assert.Throws<InvalidDataException>(() => MapOutput.Write(MapPath, map, false, options with { Trim = 0 }));
+        MapOutput.Write(MapPath, map, false, options);
+        Assert.Equal("Camp", Assert.Single(EnhancedPng.Load(MapPath).pins).name);
+        var invalid = map with { pins = [new(50, 50, "Old\tname")] };
+        Assert.Contains("tabs", Assert.Throws<InvalidDataException>(() =>
+            MapOutput.ForSharing(invalid, MapOutput.MarkerScope.All)).Message);
+    }
+
+    [Fact]
+    public void PinDataMustFitTheMapAndNameLimits()
+    {
+        var map = Read().CreateMapSnapshot();
+        using var image = EnhancedPng.CopyTerrain(map);
+        foreach (var pin in new SharedPin[] { new(-1, 90, "Outside"), new(3, 5, " "), new(3, 5, "A\0B"), new(3, 5, new string('x', 81)) })
+            Assert.Throws<InvalidDataException>(() => EnhancedPng.Save(MapPath, map with { pins = [pin] }, image));
+        Assert.False(File.Exists(MapPath));
     }
 
     [Fact]
@@ -125,15 +224,14 @@ public sealed class MapOutputTests : AppTest
             layers = map.layers.Select(l => l.group == "Containers" ? l with { icon = EnhancedPng.Icon(icon) } : l).ToArray()
         };
         var before = JsonSerializer.SerializeToUtf8Bytes(map, JsonOptions);
-        MapOutput.Write(MapPath, map, false, new(1, 0, ["Crystal Chest", "Chest"], 100, size, [[60, 180]], null));
+        MapOutput.Write(MapPath, map, false, new(1, 0, ["Crystal Chest", "Chest"], 100, size, [InventoryAt(map, 60)], null));
         Assert.Equal(before, JsonSerializer.SerializeToUtf8Bytes(map, JsonOptions));
         var reopened = EnhancedPng.Load(MapPath);
         Assert.Equal(100, reopened.dim);
         Assert.Equal(size, reopened.size);
-        Assert.Equal([60, 180], Assert.Single(reopened.selectedChests));
+        Assert.Null(reopened.selectedChests);
         Assert.Equal(map.terrain, reopened.terrain);
-        Assert.False(reopened.layers.Single(l => l.name == "Guide").visible);
-        Assert.NotEmpty(reopened.layers.Single(l => l.name == "Chest").markers[0].items);
+        Assert.Equal(60, Assert.Single(Assert.Single(reopened.layers).markers).x);
         using var visible = new Bitmap(MapPath);
         using var rendered = EnhancedPng.Render(reopened);
         EnhancedPngTests.EqualMapPixels(rendered, visible);
@@ -142,7 +240,7 @@ public sealed class MapOutputTests : AppTest
     }
 
     [Fact]
-    public void TrimRedactsOutsideDataAndHtmlRetainsHiddenInventoryAndSavedBounds()
+    public void TrimRedactsOutsideDataAndHtmlRetainsOnlyIncludedInventoryAndSavedBounds()
     {
         var mapper = Read();
         mapper.Chests[1].Coordinates = new Point(438, 180);
@@ -151,7 +249,8 @@ public sealed class MapOutputTests : AppTest
         mapper.World.Signs[0].Position = new Point(40, 300);
         mapper.World.Signs[0].Text = "Outside sign";
         var map = mapper.CreateMapSnapshot();
-        var options = new MapOutput.Options(1, 2, ["Heart"], 37, 2, [[60, 180], [438, 180]], ["Life Crystal", "Outside item"]);
+        var options = new MapOutput.Options(1, 2, ["Heart", "Crystal Chest"], 37, 2, [0, 1],
+            ["Life Crystal", "Outside item"], Scope: MapOutput.MarkerScope.All);
         MapOutput.Write(MapPath, map, false, options);
         Assert.DoesNotContain("Outside", Encoding.UTF8.GetString(File.ReadAllBytes(MapPath)));
         var saved = EnhancedPng.Load(MapPath);
@@ -164,10 +263,10 @@ public sealed class MapOutputTests : AppTest
         Assert.Equal(41, data.crop);
         Assert.Equal(37, data.dim);
         Assert.Equal(2, data.size);
-        Assert.Equal(["Life Crystal"], data.chestFilter);
-        Assert.Equal([60, 180], Assert.Single(data.selectedChests));
+        Assert.Null(data.chestFilter);
+        Assert.Null(data.selectedChests);
         var chest = Assert.Single(data.layers, l => l.group == "Containers");
-        Assert.False(chest.visible);
+        Assert.True(chest.visible);
         Assert.Contains(chest.markers[0].items, item => item.name == "Life Crystal");
         Assert.DoesNotContain(data.layers, l => l.name == "Sign");
         Assert.Equal(saved.terrain, data.terrain);
@@ -178,14 +277,14 @@ public sealed class MapOutputTests : AppTest
     }
 
     [Fact]
-    public void OnlyFlatPngOmitsFilteredContentsAndHiddenTextFromWorldAndReopenedMap()
+    public void VisibleOmitsFilteredContentsAndHiddenTextFromWorldAndReopenedMap()
     {
         var mapper = Read();
         mapper.World.Signs[0].Text = "Hidden message";
         var map = mapper.CreateMapSnapshot();
-        var options = new MapOutput.Options(1, 0, ["Chest", "Crystal Chest"], 15, 1, [[60, 180]], null);
         foreach (bool reopened in new[] { false, true })
         {
+            var options = new MapOutput.Options(1, 0, ["Chest", "Crystal Chest"], 15, 1, [InventoryAt(map, 60)], null);
             string stem = Path.Combine(Temp.FullName, reopened ? "copy" : "world");
             string flat = stem + ".png", editable = stem + ".enhanced.png", html = stem + ".html";
             MapOutput.Write(flat, map, reopened, options with { Format = 0 });
@@ -201,15 +300,77 @@ public sealed class MapOutputTests : AppTest
             map = EnhancedPng.Load(editable);
             foreach (var embedded in new[] { map, JsonSerializer.Deserialize<Map>(json, JsonOptions)! })
             {
-                Assert.Equal([60, 180], Assert.Single(embedded.selectedChests));
-                var excluded = embedded.layers.Single(l => l.name == "Chest").markers.Single(m => m.x == 100);
-                Assert.Equal("Chest 100", excluded.label);
-                Assert.Contains(excluded.items, i => i.name == "Gold Ore");
-                var sign = embedded.layers.Single(l => l.name == "Sign");
-                Assert.False(sign.visible);
-                Assert.Equal("Hidden message", Assert.Single(sign.markers).label);
+                Assert.Null(embedded.selectedChests);
+                Assert.Null(embedded.chestFilter);
+                var included = Assert.Single(Assert.Single(embedded.layers).markers);
+                Assert.Equal(60, included.x);
+                Assert.Equal(3, included.items.Length);
                 Assert.NotEmpty(embedded.terrain);
             }
+        }
+    }
+
+    [Fact]
+    public void VisibleExportsOnlyTheSelectedInventoryEvenWhenContainersShareATile()
+    {
+        var map = Read().CreateMapSnapshot();
+        var chest = map.layers.Single(l => l.name == "Chest");
+        var hidden = chest.markers[0] with { items = [new("Hidden item", 1)] };
+        var vault = hidden with { items = [new("Petal", 8)] };
+        map = map with
+        {
+            layers = [chest with { markers = [hidden] },
+                chest with { name = "Moon Vault", markers = [hidden, vault] }]
+        };
+        MapOutput.Write(MapPath, map, false, new(1, 0, [], 0, 1, null, null, Scope: MapOutput.MarkerScope.All));
+        var source = MapDocument.Open(MapPath);
+        Assert.Equal(3, source.Chests.Count);
+        var options = new MapOutput.Options(1, 0, ["Chest", "Moon Vault"], 0, 1, [2], null);
+        string copy = Path.ChangeExtension(MapPath, ".copy.png"), html = Path.ChangeExtension(MapPath, ".html");
+        source.Export(copy, false, options);
+        source.Export(html, false, options with { Format = 2 });
+        var json = File.ReadAllText(html).Split("id=\"world\">")[1].Split("</script>")[0];
+        foreach (var saved in new[] { EnhancedPng.Load(copy), JsonSerializer.Deserialize<Map>(json, JsonOptions)! })
+        {
+            var layer = Assert.Single(saved.layers);
+            Assert.Equal("Moon Vault", layer.name);
+            Assert.Equal("Petal", Assert.Single(Assert.Single(layer.markers).items).name);
+        }
+        string list = Path.ChangeExtension(MapPath, ".txt");
+        source.ExportList(list, "txt", [2]);
+        Assert.Contains("Petal", File.ReadAllText(list));
+        Assert.DoesNotContain("Hidden item", File.ReadAllText(list));
+    }
+
+    [Fact]
+    public void AllRestoresHiddenAndEmptyContainersButNoneRemovesAllRecordsOnReexport()
+    {
+        var mapper = Read();
+        mapper.Chests[1].Items.Clear();
+        var map = mapper.CreateMapSnapshot() with { selectedChests = [], chestFilter = ["Stale"] };
+        var options = new MapOutput.Options(1, 0, [], 0, 1, [], ["Stale"],
+            Scope: MapOutput.MarkerScope.All, PersonalPins: [new(85, 110, "Home")]);
+        MapOutput.Write(MapPath, map, true, options);
+        var saved = EnhancedPng.Load(MapPath);
+        Assert.Null(saved.chestFilter);
+        Assert.All(saved.layers, l => Assert.True(l.visible));
+        Assert.Contains(saved.layers, l => l.name == "Spawn");
+        Assert.Empty(Assert.Single(saved.layers.Single(l => l.name == "Chest").markers).items);
+        using var rendered = EnhancedPng.Render(saved);
+        using var clean = EnhancedPng.CopyTerrain(saved);
+        Assert.NotEqual(clean.GetPixel(100, 180), rendered.GetPixel(100, 180));
+        foreach (int format in new[] { 1, 2 })
+        {
+            string file = Path.ChangeExtension(MapPath, format == 1 ? ".none.png" : ".html");
+            MapOutput.Write(file, saved, true, options with { Format = format, Scope = MapOutput.MarkerScope.None,
+                Layers = ["Spawn", MapOutput.PinsLayer, "Sign", "Chest"] });
+            var none = format == 1 ? EnhancedPng.Load(file) : JsonSerializer.Deserialize<Map>(
+                File.ReadAllText(file).Split("id=\"world\">")[1].Split("</script>")[0], JsonOptions)!;
+            Assert.Empty(none.layers);
+            Assert.Null(none.pins);
+            Assert.Null(none.selectedChests);
+            Assert.Null(none.chestFilter);
+            Assert.Equal(map.terrain, none.terrain);
         }
     }
 
@@ -229,7 +390,7 @@ public sealed class MapOutputTests : AppTest
     public void LabelsRenderOnlyOnSelectedMarkersAndRemainEditableAfterReopening()
     {
         var map = Read().CreateMapSnapshot();
-        var options = new MapOutput.Options(1, 0, ["Crystal Chest"], 0, 1, [[60, 180]], null, Labels: true);
+        var options = new MapOutput.Options(1, 0, ["Crystal Chest"], 0, 1, [InventoryAt(map, 60)], null, Labels: true);
         MapOutput.Write(MapPath, map, false, options);
         var saved = EnhancedPng.Load(MapPath);
         Assert.True(saved.labels);
@@ -244,6 +405,7 @@ public sealed class MapOutputTests : AppTest
         EnhancedPngTests.EqualPixels(terrain, empty);
 
         var flat = Path.ChangeExtension(MapPath, ".flat.png");
+        options = options with { Chests = [InventoryAt(saved, 60)] };
         MapOutput.Write(flat, saved, true, options with { Format = 0 });
         using var flatImage = new Bitmap(flat);
         EnhancedPngTests.EqualPixels(actual, flatImage);
@@ -253,7 +415,7 @@ public sealed class MapOutputTests : AppTest
         var data = JsonSerializer.Deserialize<Map>(body[0], JsonOptions)!;
         Assert.True(data.labels);
         Assert.Contains("class MarkerLabels", body[1]);
-        Assert.Equal([60, 180], Assert.Single(data.selectedChests));
+        Assert.Equal(60, Assert.Single(Assert.Single(data.layers).markers).x);
     }
 
     [Fact]
@@ -261,14 +423,14 @@ public sealed class MapOutputTests : AppTest
     {
         var map = Read().CreateMapSnapshot();
         string path = Path.ChangeExtension(MapPath, ".html");
-        MapOutput.Write(path, map, false, new(2, 0, ["Crystal Chest", "Heart"], 0, 1, [[60, 180]], null));
+        MapOutput.Write(path, map, false, new(2, 0, ["Crystal Chest", "Heart"], 0, 1, [InventoryAt(map, 60)], null));
         var html = File.ReadAllText(path);
         var parts = html.Split("id=\"world\">");
         var body = parts[1].Split("</script>");
         var data = JsonSerializer.Deserialize<Map>(body[0], JsonOptions)!;
-        Assert.Equal([60, 180], Assert.Single(data.selectedChests));
+        Assert.Null(data.selectedChests);
         Assert.Equal(["Crystal Chest", "Heart"], data.layers.Where(l => l.visible).Select(l => l.name).Order());
-        Assert.Contains(data.layers, l => l.name == "Chest" && !l.visible);
+        Assert.DoesNotContain(data.layers, l => !l.visible);
         var template = parts[0] + body[1];
         Assert.Contains("default-src 'none'", template);
         Assert.Contains("<a href=\"https://github.com/mike-mo/MoreTerra/releases/latest\"", template);
@@ -303,7 +465,8 @@ public sealed class MapOutputTests : AppTest
         string path = Path.ChangeExtension(MapPath, ".copy.png");
         MapOutput.Write(path, saved, true, new(1, 2, ["Chest", "Crystal Chest"], 0, 1, [], null));
         var copy = EnhancedPng.Load(path);
-        Assert.Empty(copy.selectedChests);
+        Assert.Null(copy.selectedChests);
+        Assert.Empty(copy.layers);
         using var hidden = new Bitmap(path);
         using var clean = EnhancedPng.CopyTerrain(map);
         EnhancedPngTests.EqualMapPixels(clean, hidden);

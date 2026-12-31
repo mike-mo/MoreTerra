@@ -73,8 +73,13 @@ fieldset input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 
 #appearance #labelOption { min-height: 34px; cursor: pointer }
 #labels { width: 17px; height: 17px }
 fieldset label:focus-within { outline: 2px solid white }
-.category { border-bottom: 1px solid var(--border); min-height: 44px; padding: 6px; cursor: pointer; border-radius: 4px }
-.category:last-child { border: 0 }
+.category { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding: 0 6px }
+.category button { gap: 6px; flex: 1; background: none; color: var(--accent); padding: 0 4px }
+.category button:hover:enabled { background: #304563 }
+.category button::before { content: "+" }
+.category button[aria-expanded=true]::before { content: "-" }
+#layers label { font-size: 13px; padding: 6px 4px 6px 18px; cursor: pointer }
+.pinLink { display: block; width: 100%; height: auto; padding: 6px; text-align: left; overflow-wrap: anywhere }
 #layers p { color: var(--muted); font-size: 13px; margin: 12px 4px 4px }
 label img { image-rendering: pixelated; width: 18px; height: 18px }
 small { margin-left: auto; font-variant-numeric: tabular-nums }
@@ -257,7 +262,7 @@ dialog .choice:hover:enabled { border-color: var(--accent) }
         <span id="coords">Move over the map for coordinates</span>
         <div id="app">
             <a href="https://github.com/mike-mo/MoreTerra/releases/latest" target="_blank" rel="noopener noreferrer" aria-describedby="benefits">Download MoreTerra</a>
-            <span id="benefits">Filter individual markers and search chests by type or location in the desktop app.</span>
+            <span id="benefits">Search chests by type or location in the desktop app.</span>
         </div>
     </div>
     <a href="<!--COFFEE_URL-->" class="coffee" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
@@ -266,6 +271,7 @@ dialog .choice:hover:enabled { border-color: var(--accent) }
 <script>
 "use strict";
 /*LABELS*/
+/*CATEGORIES*/
 const $ = id => document.getElementById(id);
 const world = JSON.parse($("world").textContent);
 $("world").remove();
@@ -274,8 +280,10 @@ window.addEventListener("dragover", event => event.preventDefault());
 window.addEventListener("drop", event => event.preventDefault());
 const {crop} = world;
 const layers = [];
-const savedFilter = world.chestFilter && new Set(world.chestFilter);
-const savedChests = world.selectedChests && new Set(world.selectedChests.map(([x, y]) => `${x},${y}`));
+const pinLayer = world.pins?.length ? {
+    name: "Pin", k: "pins", visible: true, icon: "/*PIN_ICON*/",
+    markers: world.pins.map(({x, y, name}) => ({x, y, label: name}))
+} : null;
 const spawn = world.layers.find(layer => layer.name === "Spawn")?.markers[0];
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");
@@ -328,28 +336,20 @@ function togglePanel(open) {
     if (world.labels) redraw();
 }
 
-function updateCategories(visible) {
+function updateCategories() {
     for (const {list, box} of groups) {
-        if (visible !== undefined) box.checked = visible;
-        for (const layer of list) layer.visible = box.checked;
+        box.checked = list.every(layer => layer.visible);
+        box.indeterminate = !box.checked && list.some(layer => layer.visible);
+        for (const layer of list) layer.box.checked = layer.visible;
     }
     findMatches();
 }
 
 function buildLayers() {
-    const names = new Map([["Containers", "Chests & dressers"], ["People", "NPCs & spawn"],
-        ["Objects", "Objects"], ["Gems", "Gems"], ["Ores", "Ores"]]);
-    // Category switches and search can only restore the selection made in MoreTerra.
+    if (pinLayer) world.layers.push(pinLayer);
     for (const layer of world.layers) {
-        if (!layer.visible) continue;
-        if (layer.group === "Containers") {
-            layer.markers = layer.markers.filter(m =>
-                (!savedChests || savedChests.has(`${m.x},${m.y}`)) &&
-                (!savedFilter || m.items.some(item => savedFilter.has(item.name))));
-        }
-        if (!layer.markers.length) continue;
+        if (!layer.visible || !layer.markers.length) continue;
         layers.push(layer);
-        if (!names.has(layer.group)) names.set(layer.group, layer.group);
         layer.img = image(layer.icon);
         for (const marker of layer.markers) {
             marker.layer = layer;
@@ -360,32 +360,62 @@ function buildLayers() {
         }
     }
     node("p", $("layers"), "Only markers selected at export are shown.");
-    for (const [key, name] of names) {
-        const list = layers.filter(l => l.group === key);
+    function setVisible(list, visible) {
+        for (const layer of list) layer.visible = visible;
+        updateCategories();
+    }
+    for (const [key, name] of categoryNames.entries()) {
+        const list = layers.filter(l => markerCategory(l) === key);
         if (!list.length) continue;
-        const category = node("label", $("layers"));
+        const category = node("div", $("layers"));
         category.className = "category";
+        const fold = node("button", category, name);
+        node("small", fold, list.reduce((sum, l) => sum + l.markers.length, 0).toLocaleString());
+        const children = node("div", $("layers"));
+        children.hidden = key !== 0;
+        fold.setAttribute("aria-expanded", !children.hidden);
+        fold.onclick = () => {
+            children.hidden = !children.hidden;
+            fold.setAttribute("aria-expanded", !children.hidden);
+        };
         const box = node("input", category);
         box.type = "checkbox";
         box.checked = true;
         box.setAttribute("aria-label", name);
-        box.onchange = () => updateCategories();
-        list[0].img.alt = "";
-        category.append(list[0].img, name);
-        node("small", category, list.reduce((sum, l) => sum + l.markers.length, 0).toLocaleString());
+        box.onchange = () => setVisible(list, box.checked);
         groups.push({list, box});
+        for (const layer of list) {
+            const label = node("label", children);
+            layer.img.alt = "";
+            if (!layer.code && layer !== pinLayer) label.title = layer.group;
+            label.append(layer.img, legendName(layer));
+            node("small", label, layer.markers.length.toLocaleString());
+            layer.box = node("input", label);
+            layer.box.type = "checkbox";
+            layer.box.checked = layer.visible;
+            layer.box.onchange = () => setVisible([layer], layer.box.checked);
+            if (layer !== pinLayer) continue;
+            for (const pin of pinLayer.markers) {
+                const link = node("button", children, pin.label);
+                link.className = "pinLink";
+                link.onclick = () => {
+                    setVisible([pinLayer], true);
+                    centerOn(pin);
+                };
+            }
+        }
     }
     if (layers.some(layer => !layer.code)) {
-        $("search").placeholder = "Search items and new markers";
+        $("search").placeholder = "Search items and markers";
         $("search").setAttribute("aria-label", $("search").placeholder);
-        $("search").title = "Search visible inventories or find new markers by name or label.";
+        $("search").title = "Search visible inventories or find pins and new markers by name or label.";
     } else if (!searchable.length) {
         $("search").disabled = true;
         $("search").placeholder = "No chests selected";
     }
     $("all").disabled = $("none").disabled = !groups.length;
-    $("all").onclick = () => updateCategories(true);
-    $("none").onclick = () => updateCategories(false);
+    $("all").onclick = () => setVisible(layers, true);
+    $("none").onclick = () => setVisible(layers, false);
     $("dim").value = world.dim ?? 0;
     $("labelOption").hidden = !world.labels;
     $("dimValue").value = $("dim").value + "%";
@@ -531,23 +561,33 @@ function render(target, width, height, left, topY, scale, hitList) {
     const base = Math.max(10, 20 * Math.cbrt(scale));
     let count = 0;
     for (const layer of layers) {
-        if (layer.visible && layer.group !== "Containers" && layer.group !== "People") count += layer.markers.length;
+        if (layer !== pinLayer && layer.visible && layer.group !== "Containers" && layer.group !== "People") count += layer.markers.length;
     }
     const compact = Math.max(2, Math.min(base, Math.sqrt(w * h / Math.max(1, count)) / 2));
     function paint(m, size = base) {
         const sprite = m.layer.sprite;
         if (!sprite) return;
-        const x = left + m.cx * scale, y = topY + m.cy * scale;
+        let x = left + m.cx * scale, y = topY + m.cy * scale;
         // Preserve aspect ratio while covering both tile dimensions, even on Small.
         const f = m.footprint;
         const ratio = factor * Math.max(size / Math.max(sprite.w, sprite.h),
             f ? scale * f.w / sprite.w : 0, f ? scale * f.h / sprite.h : 0);
-        const rx = sprite.w * ratio / 2, ry = sprite.h * ratio / 2;
+        let rx = sprite.w * ratio / 2, ry = sprite.h * ratio / 2;
+        if (m.layer === pinLayer) {
+            if (!pinLayer.visible) return;
+            const box = pinBox(x, y, rx * 2, Math.max(0, left), Math.max(0, topY),
+                Math.min(width, left + w), Math.min(height, topY + h));
+            if (!box) return;
+            rx = ry = box.size / 2;
+            x = box.left + rx;
+            y = box.top + ry;
+        }
         const highlight = m.match || selected === m;
         const pad = highlight ? 6 : 0;
         if (x + rx + pad < 0 || x - rx - pad > width || y + ry + pad < 0 || y - ry - pad > height) return;
         if (hitList) hitList.push({x, y, rx, ry, marker: m});
-        labels?.add(m.layer.code, x, y, rx + pad, ry + pad, true, selected === m);
+        if (m.layer === pinLayer) labels?.block(x - rx, y - ry, rx * 2, ry * 2, true);
+        else labels?.add(m.layer.code, x, y, rx + pad, ry + pad, true, selected === m);
         if (highlight) {
             target.beginPath();
             target.ellipse(x, y, rx + 4, ry + 4, 0, 0, Math.PI * 2);
@@ -562,12 +602,13 @@ function render(target, width, height, left, topY, scale, hitList) {
             x0, y0, Math.ceil(x + rx) - x0, Math.ceil(y + ry) - y0);
     }
     for (const layer of layers) {
-        if (!layer.visible || (query && layer.group === "Containers")) continue;
+        if (layer === pinLayer || !layer.visible || (query && layer.group === "Containers")) continue;
         const size = layer.group === "Containers" || layer.group === "People" ? base
             : layer.group === "Ores" ? Math.min(24, compact) : compact;
         for (const m of layer.markers) if (m !== selected && !m.match) paint(m, size);
     }
     for (const m of matches) if (m !== selected) paint(m);
+    if (pinLayer?.visible) for (const m of pinLayer.markers) if (m !== selected && !m.match) paint(m);
     if (selected) paint(selected);
     labels?.draw(target, hitList && document.querySelectorAll("#finder, #tools, #distance, nav, #info, #panel"));
 }
@@ -577,6 +618,7 @@ function hit(point) {
     for (let i = hits.length - 1; i >= 0; i--) {
         const {x, y, rx, ry, marker} = hits[i];
         const dx = x - point.x, dy = y - point.y;
+        if (marker.layer === pinLayer && Math.abs(dx) <= rx && Math.abs(dy) <= ry) return marker;
         // A small ore marker behind a chest shouldn't intercept a click on its icon.
         if (Math.abs(dx) > rx + 1 || Math.abs(dy) > ry + 1 || (best?.items && !marker.items)) continue;
         const d = dx * dx + dy * dy;
@@ -663,7 +705,7 @@ function enableSave() {
             output.height = source.height + strip;
             const context = output.getContext("2d");
             if (!context) throw new Error("The map is too large for this browser.");
-            if (full) render(context, terrain.width, terrain.height, 0, 0, 1);
+            if (full) render(context, terrain.width, terrain.height, 0, 0, 1, null);
             else context.drawImage(canvas, 0, 0);
             drawCredits(context, source.width, source.height, strip);
             const blob = await new Promise(resolve => output.toBlob(resolve, "image/png"));
@@ -763,7 +805,7 @@ function enableNavigation() {
         $("spawn").onclick = () => centerOn(spawn);
     } else {
         $("spawn").disabled = true;
-        $("spawn").title = "Spawn is outside this map";
+        $("spawn").title = "Spawn is not included in this map";
         $("spawn").setAttribute("aria-label", $("spawn").title);
     }
     $("fit").onclick = fit;

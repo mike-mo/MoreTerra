@@ -32,6 +32,19 @@ internal static class InteractiveMap
         internal string CompatibilityWarning { get; init; }
     }
 
+    internal static void ValidatePins(SharedPin[] pins, Rectangle bounds)
+    {
+        if (pins is { Length: 0 or > 10000 })
+            throw new InvalidDataException("A shared map can contain up to 10,000 pins. Trim the map or hide Pins and export visible markers.");
+        if (pins?.Any(p => p == null || !bounds.Contains(p.x, p.y)) == true)
+            throw new InvalidDataException("A shared pin is outside the map.");
+        if (pins?.Any(p => InvalidPinName(p.name)) == true)
+            throw new InvalidDataException("Rename pins before sharing. Use 1 to 80 characters without tabs, line breaks or control characters.");
+    }
+
+    internal static bool InvalidPinName(string name) =>
+        string.IsNullOrWhiteSpace(name) || name.Length > 80 || name.Any(char.IsControl);
+
     internal static Rectangle Bounds(int width, int height, int crop)
     {
         int removed = crop == 0 ? 0 : crop * 2 + 1;
@@ -58,14 +71,8 @@ internal static class InteractiveMap
         void Add(MarkerType type, Point point, int count = 1, string label = null, Contents[] items = null,
             Footprint footprint = null)
         {
+            if (!bounds.Contains(point)) return;
             var marker = new Marker(point.X, point.Y, count, label, items, footprint: footprint);
-            if (!bounds.Contains(point))
-            {
-                // The PNG renderer clamps markers at the left/top edges. Retain their
-                // placement, but never include off-map inventories or sign text.
-                if (!enhanced || !new Rectangle(Point.Empty, (Size)world.Header.MaxTiles).Contains(point)) return;
-                marker = Clip(marker, filter);
-            }
             if (!layers.TryGetValue(type, out var markers))
                 layers.Add(type, markers = new List<Marker>());
             markers.Add(marker);
@@ -85,9 +92,7 @@ internal static class InteractiveMap
             Add(MarkerType.Sign, sign.Position, label: sign.Text);
         foreach (var chest in world.Chests)
         {
-            // Ordinary PNGs omit unrecognized styles. Keep them available as a hidden layer.
-            var type = !enhanced && chest.Type == ChestType.Unknown ? MarkerType.Chest : chest.Marker;
-            Add(type, chest.Coordinates, label: chest.Name,
+            Add(chest.Marker, chest.Coordinates, label: chest.Name,
                 items: chest.Items.Select(i => new Contents(i.Name, i.Count)).ToArray(),
                 footprint: chest.IsDresser ? DresserSize : null);
         }
@@ -98,12 +103,6 @@ internal static class InteractiveMap
         }
         Add(MarkerType.Spawn, world.Header.SpawnPoint);
 
-        if (!enhanced && filter != null)
-        {
-            // Don't include names from the user's filter that aren't in the exported area.
-            filter.IntersectWith(layers.Values.SelectMany(markers => markers)
-                .SelectMany(m => m.items ?? []).Select(item => item.name));
-        }
         var header = world.Header;
         return new Map(header.Name, header.MaxTiles.X, header.MaxTiles.Y, header.SurfaceLevel, crop,
             layers.OrderBy(pair => pair.Key).Select(pair =>
@@ -165,12 +164,15 @@ internal static class InteractiveMap
 
     internal static void Write(string path, Map data, bool newFile = false)
     {
+        ValidatePins(data.pins, Bounds(data.width, data.height, data.crop));
         using var icon = new Icon(Properties.Resources.AppIcon, 16, 16);
         using var logo = icon.ToBitmap();
         string template = Global.ResourceText("InteractiveMap.html")
             .Replace("/*COFFEE_STYLE*/", Global.ResourceText("Desktop.Coffee.css"))
             .Replace("<!--COFFEE_URL-->", Global.CoffeeUrl)
             .Replace("/*LOGO*/", Convert.ToBase64String(Png(logo)))
+            .Replace("/*PIN_ICON*/", data.pins == null ? "" : Convert.ToBase64String(EnhancedPng.PinIcon))
+            .Replace("/*CATEGORIES*/", Global.ResourceText("Desktop.MarkerCategories.js"))
             .Replace("/*REPOSITORY*/", PngCredits.Repository)
             .Replace("/*LABELS*/", data.labels ? MarkerLabels.Script() : "");
         const string placeholder = "<!--MAP_DATA-->";

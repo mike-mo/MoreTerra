@@ -1,4 +1,4 @@
-# Explore a world in MoreTerra 3.0
+# Explore a world in MoreTerra
 
 [Back to MoreTerra](../README.md)
 
@@ -26,17 +26,21 @@ Click **Explore map** or choose a depth band. **Surface** includes room above th
 
 ## Find places and save pins
 
-Press `/` to search the map for names, NPCs, markers, codes, chest items, signs or pins. Try `Life Crystal`, `AMY`, `Gold Ore` or `Hermes Boots`. Use `Enter` and `Shift+Enter` or the arrows beside the match count to move between results. Hidden matches appear temporarily. Map search doesn't change layers or export selections.
+Press `/` to search the map for names, NPCs, markers, codes, chest items, signs or pins. Try `Life Crystal`, `AMY` or `Gold Ore`. Use `Enter` and `Shift+Enter` or the arrows beside the match count to move between results. Hidden matches appear temporarily. Map search doesn't change layers or export selections.
 
 Use the separate **Chests** filter to narrow the map and exported chest list. Try `dresser` to find all styles, `DOB` for Obsidian or `DPD` for Pink Dungeon. If the selected type disappears after a refresh, it stays selected with zero matches until it returns or you change the filter.
 
 Enter a tile pair like `200,300` (X,Y from the world's top left) or `120 E 40 below` (feet east or west of center, above or below the surface). Two feet equal one tile. MoreTerra rounds to the nearest tile. Trimmed maps use original world coordinates and reject locations outside the saved area.
 
-Right-click a tile to copy its coordinates for search or add a named pin. With the map focused, press `Shift+F10` or click the pin tool for the center tile. **Pins** lets you find, rename or remove pins. Pins stay on this computer and are never written to a save, exported map or chest list.
+Right-click a tile to copy its coordinates or add a named pin. With the map focused, press `Shift+F10` or click the pin tool for the center tile. Open **Pins** to find, rename or remove your pins. Pins shared in an Enhanced PNG appear separately under **Shared with me**. You can search for them and jump to them, but you can't edit them.
+
+**Layers > Map references > Pins** controls both personal and received pins. [Exporting visible markers](export.md#choose-a-format) shares visible pins, including pins you saved before 3.1. Hide Pins first to leave them out. Pins never go into your world save or chest lists.
 
 If you open the same map in two windows, press `F5` to see pins saved in the other window. If someone changed a pin while you were editing it, cancel to review the updated list or choose **Save as new pin** to keep both names.
 
 ## Layers and appearance
+
+Expand **Map references** (Spawn and Pins), **Containers**, **Objects**, **NPCs & pets** or **Resources** (ores and gems) to change one marker type. The switch beside each category controls the whole group. Only types present on the map appear.
 
 **Layer presets** change several settings at once. Explorer shows chests, people, objects and gems. Treasure hunt shows chests, gems and ores with larger icons and darker terrain. Clean terrain hides markers and removes dimming. Everything enables every layer. Adjust individual markers, dimming or icon size in **Layers**.
 

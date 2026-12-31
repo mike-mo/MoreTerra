@@ -3,8 +3,8 @@
 Explore your Terraria PC world offline with MoreTerra's interactive map. Your save stays untouched.
 
 - **Find loot.** Search for any item by name, like `Hermes Boots`, to see which chests contain it.
-- **Plan a mining trip.** Choose **Treasure hunt** for larger ore and gem icons. Right-click to add a private pin.
-- **Share a map.** Send one **Interactive HTML** file that friends can explore offline in a browser without your save.
+- **Plan a mining trip.** Choose **Treasure hunt** for larger ore and gem icons. Right-click to add a pin.
+- **Share a map.** Choose which markers to include and send one **Interactive HTML** file that friends can explore offline without your save.
 - **Explore a friend's map.** Open an Enhanced PNG in any image viewer, or use MoreTerra to toggle layers and filter chests without the world save.
 - **Keep your server map current.** Schedule `MoreTerraNoGui.bat` to render a fresh PNG.
 

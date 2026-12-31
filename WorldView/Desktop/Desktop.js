@@ -16,18 +16,15 @@ const paths = {
   layers: 'M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
   star: 'M12 2l3.1 6.5 7 1-5.1 5 1.2 7L12 18l-6.2 3.5 1.2-7-5.1-5 7-1Z',
   file: 'M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6M9 16h5',
-  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
   info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10h.01',
   expand: 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',
   plus: 'M5 12h14M12 5v14',
   minus: 'M5 12h14',
   book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
-  progress: 'M8 3h8v7a4 4 0 1 1-8 0ZM8 5H3q0 7 5 7M16 5h5q0 7-5 7M12 14v6m-5 1h10',
   chest: 'M3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v12H3ZM3 11h7m4 0h7M10 10h4v4h-4Z',
   copy: 'M9 8h12v13H9ZM5 16H3V3h12v2',
   sliders: 'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9M7 4h4v4H7Zm6 6h4v4h-4Zm-5 6h4v4H8Z',
   export: 'M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6',
-  forward: 'M5 12h14m-6-6 6 6-6 6',
   back: 'M19 12H5m6-6-6 6 6 6',
   right: 'M9 6l6 6-6 6',
   close: 'M5 5l14 14M5 19 19 5',
@@ -37,11 +34,10 @@ const paths = {
   html: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
   image: 'M3 4h18v16H3ZM3 16l6-6 5 5 3-3 4 4M16 8h.2',
   pin: 'M5 9a7 7 0 1 1 14 0q0 5-7 13Q5 14 5 9M14 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
-  grid: 'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
   circle: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',
   chev: 'M6 9l6 6 6-6',
 };
-const pinShape = new Path2D(paths.pin);
+const pinIcon = '/*PIN_ICON*/';
 const icon = (name, filled = false) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true" ${filled ? 'class="star"' : ''} fill="${filled ? '#ffc44e' : 'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 const btn = (a, text, ic = '', css = '', title = '') =>
@@ -51,15 +47,15 @@ const art = (i, size) => `<img class="pix" style="--size:${size}px" alt="" src="
 const opts = (a, v) => a.map((s, i) => `<option value="${i}" ${v === i ? 'selected' : ''}>${esc(s)}</option>`).join('');
 const sources = ['Local', 'Steam synced', 'Backup', 'MoreTerra Enhanced PNG'],
   sourceIcons = ['local', 'steam', 'backup', 'layers'];
-const titles = ['Chests & dressers', 'NPCs & spawn', 'Objects', 'Gems', 'Ores'];
-let groups = [];
+// Matches MapOutput.PinsLayer and cannot collide with a name in a saved map.
+const pinsKey = '\0pins';
 const presets = ['Explorer', 'Treasure hunt', 'Clean terrain', 'Everything'],
   palettes = ['World colors', 'Warm parchment', 'High contrast', 'Grayscale'],
   formats = ['Standard PNG', 'MoreTerra Enhanced PNG', 'Interactive HTML'];
 const formatHelp = [
   'Any image viewer shows the terrain and selected markers as one flat image.',
-  'Any image viewer shows your marked map. Reopen it in MoreTerra for full marker and chest filtering.',
-  'Explore the selected markers offline in a browser. Toggle categories, search items and inspect chests.',
+  'View as an image or reopen in MoreTerra to filter chests and toggle layers.',
+  'Explore the map, search items and toggle layers offline in a browser.',
 ];
 const extension = ['.png', '.enhanced.png', '.html'];
 let tab = 0,
@@ -74,10 +70,11 @@ let tab = 0,
 function applyPreset(s, i) {
   s.pre = i;
   s.layerChoices = Object.create(null);
+  s.layerChoices[pinsKey] = i !== 2;
   s.layers = world.layers.map(
     (l) =>
       i === 3 ||
-      (i === 0 && ['Containers', 'Objects', 'People', 'Gems'].includes(l.group)) ||
+      (i === 0 && l.group !== 'Ores') ||
       (i === 1 && ['Containers', 'Gems', 'Ores'].includes(l.group)),
   );
   s.dim = [5, 45, 0, 20][i];
@@ -131,13 +128,70 @@ const imgs = new Map(),
     }
     return imgs.get(src);
   };
-function privacy(f) {
-  const contents = [
-    'Only the rendered pixels. No separate terrain, hidden layers, inventories or sign text.',
-    'The marked image plus clean terrain, marker icons and locations, and your layer and chest selections.',
-    'The offline viewer, clean terrain, marker icons and locations, and your layer and chest selections. Browser controls limit what you see, not what the file stores.',
-  ];
-  return `<div class="notice ${f ? '' : 'safe'}" role="status">${icon(f ? 'alert' : 'shield')}<div><b>Inside the ${formats[f]} file</b>${contents[f]} ${f === 2 ? '' : 'A strip below the map adds the world name and MoreTerra link. '}Private pins are never exported.${f ? '<p>Anyone with the file can read hidden layers, all chest and dresser contents and sign text in the exported area, even when filtered out.</p>' : ''}</div></div>`;
+const allPins = () => s().pins.concat(world.pins ?? []);
+const pinsVisible = () => s().mark && s().layerChoices[pinsKey];
+function legendLayers(v) {
+  const list = world.layers.map((l, k) => ({ ...l, k, visible: v.layers[k] }));
+  const pins = allPins();
+  if (pins.length) list.push({ name: 'Pins', group: 'Pins', k: 'pins', icon: pinIcon,
+    visible: v.layerChoices[pinsKey], markers: pins });
+  return list.filter(l => l.markers.length);
+}
+function setLayer(v, k, visible) {
+  if (k === 'pins') v.layerChoices[pinsKey] = visible;
+  else v.layers[k] = visible;
+}
+let selection;
+function beginExport(v) {
+  v.scope = 0;
+  selection = {
+    layers: legendLayers(v).map(l => ({ ...l, visible: v.mark && l.visible }))
+      .sort((a, b) => markerCategory(a) - markerCategory(b)),
+    chests: selectedChests(),
+    personal: v.pins.slice(),
+  };
+}
+function exportBounds(v) {
+  const start = enhanced() ? edge : [0, 24, 41][v.crop];
+  const end = start ? start + 1 : 0;
+  return { start, end, width: world.width - start - end, height: world.height - start - end };
+}
+function sharing(v) {
+  if (!v.format)
+    return `<div class="notice safe">${icon('shield')}Only pixels, with a credit strip below the map. No inventories, sign text or pin names.</div>`;
+  const { start, width, height } = exportBounds(v);
+  const { layers, chests } = selection;
+  const all = v.scope === 2;
+  const counts = new Map();
+  const details = new Set();
+  if (v.scope !== 1) {
+    for (const l of layers) {
+      if (!all && !l.visible) continue;
+      let count = 0;
+      for (const m of l.markers) {
+        if (m.x < start || m.y < start || m.x >= start + width || m.y >= start + height) continue;
+        if (!all && m.items && chests && !chests.has(m)) continue;
+        count++;
+        if (m.items) details.add(m.footprint?.w === 3 ? 'dresser' : 'chest');
+      }
+      if (!count) continue;
+      if (l.k === 'pins') details.add('pins');
+      if (l.name === 'Sign') details.add('sign');
+      const key = all ? categoryNames[markerCategory(l)] : legendName(l);
+      counts.set(key, (counts.get(key) ?? 0) + count);
+    }
+  }
+  const inventories = ['chest', 'dresser'].filter(t => details.has(t));
+  const data = [inventories.length && `full ${inventories.join(' and ')} inventories`,
+    details.has('sign') && 'sign text', details.has('pins') && 'pin names and locations'].filter(Boolean);
+  const summary = (all ? categoryNames : [...counts.keys()]).filter(t => counts.has(t))
+    .map(t => `${esc(t)}: ${counts.get(t).toLocaleString()}`).join(' &middot; ');
+  const help = ['Uses the layers and chest filters active when you opened Export, regardless of zoom or search previews.',
+    'Terrain only. No marker data is stored.', 'Stores every marker in the area, including hidden and filtered markers.'];
+  return `<fieldset class="sharing"><legend>Which markers go in the file?<small>Recommended: Visible markers</small></legend>
+    <div class="scopes">${[1, 0, 2].map(i => `<label><input type="radio" name="scope" value="${i}" ${v.scope === i ? 'checked' : ''}>${['Visible markers', 'No markers', 'All markers'][i]}</label>`).join('')}</div>
+    <div aria-live="polite"><p>${!summary && v.scope !== 1 ? 'No matching markers in this area. Only terrain will be stored.' : help[v.scope]}</p>
+    ${summary ? `<div class="notice${all ? '' : ' safe'}">${icon(all ? 'alert' : 'info')}<div><b>${summary}</b>${data.length ? `Includes ${new Intl.ListFormat('en').format(data)}.` : ''}</div></div>` : ''}</div></fieldset>`;
 }
 const viewOnly = (v) => v.format === 0 && studio() && v.currentView;
 const pathKey = (v) => viewOnly(v) ? 'view' : v.format;
@@ -171,7 +225,7 @@ Object.assign(paths, {
 });
 const studio = () => screen === 'map',
   dark = () => document.documentElement.classList.contains('dark');
-const searching = () => !!s().query || s().type !== 'All chests' || s().saved != null;
+const searching = () => !!s().query || s().type !== 'All chests' || !!s().saved;
 const markerName = (m) => m.l ? layerName(m.l.name) : m.name || 'Map location';
 const button = (a, ic, title, cls = 'square') => btn(a, '', ic, cls, title);
 const themeButton = () =>
@@ -183,7 +237,7 @@ const themeChange = () => {
   paint();
 };
 const searchBox = () =>
-  `<label class="search lookup">${icon('search')}<input id="mapSearch" type="search" value="${esc(s().find)}" placeholder="Find markers, items, pins or X,Y" title="Life Crystal, AMY, Gold Ore, Hermes Boots, 200,300 or 120 E 40 below. Enter: next. Shift+Enter: previous." aria-label="Find markers, items, pins or coordinates"><kbd>/</kbd></label>`;
+  `<label class="search lookup">${icon('search')}<input id="mapSearch" type="search" value="${esc(s().find)}" placeholder="Find markers, items, pins or X,Y" title="Life Crystal, AMY, Gold Ore, 200,300 or 120 E 40 below. Enter: next. Shift+Enter: previous." aria-label="Find markers, items, pins or coordinates"><kbd>/</kbd></label>`;
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const letters = {
   0: [14, 17, 19, 21, 25, 17, 14],
@@ -463,6 +517,7 @@ dialog.addEventListener('click', (e) => {
 });
 dialog.addEventListener('close', () => {
   if (dialog.open) return;
+  selection = null;
   if (dialog.querySelector('#catalog')) dialog.replaceChildren();
   $('picker')?.setAttribute('aria-expanded', 'false');
 });
@@ -603,7 +658,8 @@ function bubble() {
   const title = m.items ? chestLabel(m, match) : `<span class="pointName"><b>${esc(markerName(m))}</b><small>${place(m)}</small></span>`;
   b.innerHTML = `<div class="row btitle">${m.l ? art(m.l.icon, 26) : icon('pin')}${title}${button('unfocus', 'close', 'Close marker')}</div>`;
   if (!m.l) {
-    b.insertAdjacentHTML('beforeend', `<div class="row pointActions">${btn('copyTile', `Copy ${tileText(m)}`, 'copy', 'link', `Copy tile coordinates ${tileText(m)}`)}${btn('editPin', m.tile ? 'Add pin' : 'Edit pin', 'pin', 'link')}</div>`);
+    const edit = m.shared ? '<small>Shared pin</small>' : btn('editPin', m.tile ? 'Add pin' : 'Edit pin', 'pin', 'link');
+    b.insertAdjacentHTML('beforeend', `<div class="row pointActions">${btn('copyTile', `Copy ${tileText(m)}`, 'copy', 'link', `Copy tile coordinates ${tileText(m)}`)}${edit}</div>`);
     return;
   }
   if (!m.items && !m.label) {
@@ -757,14 +813,13 @@ function chestRows() {
   }
 }
 function trimSize() {
-  const n = [0, 24, 41][s().crop],
-    loss = n ? 2 * n + 1 : 0;
-  return dims(world.width - loss, world.height - loss) + ' px';
+  const { width, height } = exportBounds(s());
+  return dims(width, height) + ' px';
 }
 function trimInfo() {
-  const n = [0, 24, 41][s().crop];
-  return n
-    ? `Omit the border hidden by Terraria's ${n === 24 ? 'old' : 'new'} lighting mode: ${n} tiles from the top and left, ${n + 1} from the bottom and right.`
+  const { start, end } = exportBounds(s());
+  return start
+    ? `Omit the border hidden by Terraria's ${start === 24 ? 'old' : 'new'} lighting mode: ${start} tiles from the top and left, ${end} from the bottom and right.`
     : 'Keep every tile, or match the border hidden by a legacy Terraria lighting mode. This changes the export area, not brightness.';
 }
 function trimSection() {
@@ -777,7 +832,7 @@ function exportArea(v) {
   const canvas = q('#stage canvas');
   const choices = [enhanced() ? 'Saved map' : 'Whole map', `Current view (${dims(canvas.width, canvas.height)} px)`];
   return `<div class="row exportArea"><label for="area">Map area</label><select id="area">${opts(choices, v.currentView ? 1 : 0)}</select></div>` +
-    (v.currentView ? '<p class="sub">Current zoom and framing, without controls, pins or previews of hidden markers.</p>' : trimSection());
+    (v.currentView ? '<p class="sub">Current zoom and framing, without controls or previews of hidden markers.</p>' : trimSection());
 }
 document.addEventListener(
   'toggle',
@@ -803,9 +858,16 @@ function filterLine() {
   return `<select id="chesttype" aria-label="Chest type">${[...types].map((t) => `<option ${s().type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
 }
 function pinsPanel(v) {
-  return `<div class="sidepad"><p class="sub">Private to this map on this computer. Never included in exports.</p>
+  const rows = (pins) => pins.map((p, i) => {
+    const label = `<span class="truncate"><b title="${esc(p.name)}">${esc(p.name)}</b><small>${region(p)} · ${tileText(p)}</small></span>`;
+    const visit = btn((p.shared ? 'sharedPin:' : 'pin:') + i, label, 'pin', 'link');
+    const edit = p.shared ? '' : button('editPin:' + i, 'sliders', 'Edit ' + p.name);
+    return `<div class="row pinRow">${visit}${edit}</div>`;
+  }).join('');
+  return `<div class="sidepad"><p class="sub">Hide Pins before exporting visible markers to leave them out. All markers includes every pin in the area.</p>
     ${btn('location', 'Pin map center', 'pin', 'outline wide')}<p class="sub">Or right-click a tile to pin it or copy its coordinates.</p></div>
-    <div id="scroll">${v.pins.map((p, i) => `<div class="row pinRow">${btn('pin:' + i, `<span class="truncate"><b>${esc(p.name)}</b><small>${region(p)} · ${tileText(p)}</small></span>`, 'pin', 'link')}${button('editPin:' + i, 'sliders', 'Edit ' + p.name)}</div>`).join('')}</div>`;
+    <div id="scroll">${v.pins.length ? '<h3 class="caps">My pins</h3>' + rows(v.pins) : ''}
+    ${world.pins?.length ? '<h3 class="caps">Shared with me</h3>' + rows(world.pins) : ''}</div>`;
 }
 function editPin(point) {
   if (s().readOnlyPreferences) return notify('Local settings unavailable. Pins cannot be saved.');
@@ -813,7 +875,7 @@ function editPin(point) {
   modal(index < 0 ? 'Add pin' : 'Edit pin',
     `<p class="sub">Tile ${tileText(point)} · ${feetText(point, world)}</p>
     <label for="pinName">Pin name</label><input id="pinName" type="text" maxlength="80" required value="${esc(point.name ?? '')}">
-    <p id="error" role="alert"></p><p class="hint">${icon('local')}Saved locally for this file. Never included in exports.</p>`,
+    <p id="error" role="alert"></p><p class="hint">${icon('local')}Visible pins can be shared by name and location in Enhanced PNG and HTML.</p>`,
     (index < 0 ? '' : btn('removePin', 'Remove', '', 'link')) + '<i class="sp"></i>' +
     btn('dismiss', 'Cancel', '', 'outline') + btn('savePin', 'Save pin', 'check', 'solid'));
   dialog.dataset.pin = index;
@@ -833,7 +895,7 @@ function updatePin(remove) {
   const replacement = remove ? null : { x, y, name };
   request('editPin', { key: v.key, index, original, replacement }, (result) => {
     v.pins = result.pins;
-    searchResults = findLocations(v.find, world, markers, v.pins);
+    searchResults = findLocations(v.find, world, markers, allPins());
     if (result.conflict) {
       // Keep the typed name and original location, but never retry against a different pin.
       focusMarker({ x, y, tile: true }, false, false);
@@ -847,7 +909,7 @@ function updatePin(remove) {
       dialog.close();
       focusMarker(v.pins[result.index], false, false);
     }
-    if (v.rail === 2) rail(true);
+    if (v.rail !== 1) rail(true);
     refreshPoint();
   });
 }
@@ -870,6 +932,7 @@ function changeTerrain(tint) {
 }
 function rail(keep = false) {
   const v = s(),
+    legend = v.rail === 0 ? legendLayers(v) : [],
     y = keep ? $('scroll')?.scrollTop || 0 : 0;
   $('rail').innerHTML =
     `<div class="row railhead">${tabs(
@@ -884,23 +947,21 @@ function rail(keep = false) {
     (v.rail === 2 ? pinsPanel(v) : v.rail
       ? `<div class="sidepad"><label class="search chestFilter">${icon('filter')}<input type="search" id="inventorySearch" aria-label="Filter chests and exports" placeholder="Filter by item, name or location" value="${esc(v.query)}"></label><div class="row">${filterLine()}${btn('clearQuery', 'Clear', '', 'link')}</div><p class="sub" id="found"></p></div><div id="scroll"></div><div class="sidepad tail">${btn('listExport', 'Export chest list...', 'export', 'outline wide')}</div>`
       : `<div class="sidepad"><div class="row">${preset()}<button class="square outline global" data-action="global" aria-label="Show markers" aria-pressed="${v.mark}" title="${v.mark ? 'Hide markers' : 'Show markers'}">${icon('layers')}</button></div><div class="row layerline"><span class="caps">Markers</span><span class="sp"></span>${btn('all:1', 'Show all', '', 'link')}<i class="rule"></i>${btn('all:0', 'Hide all', '', 'link')}</div></div>
- <div id="scroll">${groups
-   .map((g, j) => {
-     const indexes = world.layers.map((l, k) => (l.group === g ? k : -1)).filter((k) => k >= 0),
-       active = indexes.filter((k) => v.layers[k]).length;
-     const total = indexes.reduce((t, k) => t + world.layers[k].markers.length, 0);
-     if (!indexes.length) return '';
-     const representative = world.layers.find(
-       (l) => l.name === ['Gold Chest', 'Guide', 'Heart', 'Diamond', 'Copper'][j],
-     );
-     const title = esc(titles[j] ?? g);
-     return `<div class="group"><div class="row">${btn('fold:' + j, `${art((representative || world.layers[indexes[0]]).icon, 24)}${title}<i class="sp"></i><small>${total}</small>`, v.cats[j] ? 'chev' : 'right', 'grouptitle')}<button data-action="group:${j}" class="switch ${active ? (active === indexes.length ? 'on' : 'mixed') : ''}" aria-label="Toggle ${title}" aria-pressed="${!!active}"></button></div>${
+ <div id="scroll">${categoryNames
+   .map((title, j) => {
+     const list = legend.filter(l => markerCategory(l) === j);
+     if (!list.length) return '';
+     const active = list.filter(l => l.visible).length;
+     const total = list.reduce((t, l) => t + l.markers.length, 0);
+     const representative = list.find(l => l.name === ['Spawn', 'Gold Chest', 'Heart', 'Guide', 'Diamond'][j]) ?? list[0];
+     const state = active === list.length ? 'on' : active ? 'mixed' : '';
+     return `<div class="group"><div class="row"><button data-action="fold:${j}" class="grouptitle" aria-expanded="${!!v.cats[j]}">${icon(v.cats[j] ? 'chev' : 'right')}${art(representative.icon, 24)}${title}<i class="sp"></i><small>${total}</small></button><button data-action="group:${j}" class="switch ${state}" aria-label="Toggle ${title}" aria-pressed="${state === 'mixed' ? 'mixed' : !!active}"></button></div>${
        v.cats[j]
-         ? `<div class="children">${indexes
-             .map((k) => {
-               const l = world.layers[k];
+         ? `<div class="children">${list
+             .map((l) => {
                const key = v.labels && l.code ? `<b class="markerKey">${esc(l.code)}</b>` : '';
-               return `<label class="row">${art(l.icon, 20)}${esc(layerName(l.name))}<i class="sp"></i>${key}<small>${l.markers.length}</small><input type="checkbox" data-layer="${k}" ${v.layers[k] ? 'checked' : ''}></label>`;
+               const group = !l.code && l.k !== 'pins' ? ` title="${esc(l.group)}"` : '';
+               return `<label class="row"${group}>${art(l.icon, 20)}${esc(legendName(l))}<i class="sp"></i>${key}<small>${l.markers.length}</small><input type="checkbox" data-layer="${l.k}" ${l.visible ? 'checked' : ''}></label>`;
              })
              .join('')}</div>`
          : ''
@@ -919,7 +980,7 @@ const focused = () => s().focus;
 const selectedChests = () => searching() ? new Set(filtered()) : null;
 function visible(m, visibleChests = selectedChests()) {
   const v = s();
-  if (!m.l) return true;
+  if (!m.l) return !!m.tile || pinsVisible();
   return v.mark && v.layers[m.k] && (!m.items || !visibleChests || visibleChests.has(m));
 }
 function focusMarker(m, detail = false, center = true) {
@@ -942,7 +1003,7 @@ function clearFind() {
 function results() {
   const matches = navigationList(),
     i = matches.indexOf(focused());
-  const hidden = focused()?.l && !visible(focused());
+  const hidden = focused() && !visible(focused());
   const idle = !s().find && !searching();
   $('results').hidden = idle && s().mark && !hidden;
   if (idle) {
@@ -1011,7 +1072,23 @@ function drawMap(c, d, map, active, view, exporting = false) {
   const labels = v.labels && v.mark ? new MarkerLabels(ox, oy, Math.min(W, ox + w * z), Math.min(H, oy + h * z)) : null;
   function drawPoint(m) {
     const x = ox + (m.x + 0.5 - edge) * z, y = oy + (m.y + 0.5 - edge) * z;
-    if (x < 0 || x > W || y < 0 || y > H) return;
+    if (x < 0 || x >= W || y < 0 || y >= H) return;
+    if (!m.tile) {
+      const box = pinBox(x, y, [16, 20, 24][v.size], Math.max(0, ox), Math.max(0, oy),
+        Math.min(W, ox + w * z), Math.min(H, oy + h * z));
+      if (!box) return;
+      const { left, top, size } = box;
+      const im = image(pinIcon), r = size / 2;
+      points.push({ m, x: left + r, y: top + r, r: r + 4 });
+      labels?.block(left, top, size, size, true);
+      if (m === active) {
+        g.strokeStyle = '#ffcf60';
+        g.lineWidth = 2;
+        g.strokeRect(left - 2, top - 2, size + 4, size + 4);
+      }
+      if (im.naturalWidth) g.drawImage(im, left, top, size, size);
+      return;
+    }
     points.push({ m, x, y, r: 13 });
     labels?.block(x - 12, y - 12, 24, 24, true);
     g.save();
@@ -1023,17 +1100,9 @@ function drawMap(c, d, map, active, view, exporting = false) {
     g.lineWidth = 2;
     g.strokeStyle = m === active ? '#ffcf60' : '#fff';
     g.stroke();
-    if (m.tile) {
-      g.fillStyle = '#fff';
-      g.fillRect(-6, -2, 12, 4);
-      g.fillRect(-2, -6, 4, 12);
-    } else {
-      g.translate(-7.5, -7.5);
-      g.scale(0.625, 0.625);
-      g.strokeStyle = '#ffcf60';
-      g.lineWidth = 2.6;
-      g.stroke(pinShape);
-    }
+    g.fillStyle = '#fff';
+    g.fillRect(-6, -2, 12, 4);
+    g.fillRect(-2, -6, 4, 12);
     g.restore();
   }
   function draw(m) {
@@ -1088,14 +1157,14 @@ function drawMap(c, d, map, active, view, exporting = false) {
     if (m !== active) draw(m);
   });
   if (active?.l) draw(active);
+  if (pinsVisible()) {
+    for (const p of allPins()) if (p !== active) drawPoint(p);
+  }
   if (exporting) {
     labels?.draw(g);
     return;
   }
-  if (map) {
-    for (const p of v.pins) if (p !== active) drawPoint(p);
-    if (active && !active.l) drawPoint(active);
-  }
+  if (map && active && !active.l) drawPoint(active);
   const pt = points.find((p) => p.m === active);
   const onScreen = pt && pt.x >= 0 && pt.x <= W && pt.y >= 0 && pt.y <= H;
   alignDepth(edge, edge + h, (H / 2 - oy) / z + edge, H / z, onScreen ? active.y : view.target);
@@ -1275,20 +1344,18 @@ function editLayers() {
   refreshPoint();
 }
 function exportDialog() {
-  const v = s(),
-    f = v.format,
-    visibleLayers = v.mark ? v.layers.filter(Boolean).length : 0;
+  const v = s(), f = v.format;
   const menu = formats
     .map(
       (t, j) =>
-        `<label class="option ${f === j ? 'checked' : ''}">${icon(['image', 'layers', 'html'][j])}<span><strong>${t}<span class="payload">${j ? 'Includes hidden data' : 'Visible only'}</span></strong><small>${formatHelp[j]}</small></span><input name="format" type="radio" value="${j}" ${f === j ? 'checked' : ''}></label>`,
+        `<label class="option ${f === j ? 'checked' : ''}">${icon(['image', 'layers', 'html'][j])}<span><strong>${t}</strong><small>${formatHelp[j]}</small></span><input name="format" type="radio" value="${j}" ${f === j ? 'checked' : ''}></label>`,
     )
     .join('');
-  const title = `<div class="exportintro row" style="background-image:url(${png(world.terrain)})"><span><b>${esc(source().filename)}</b><small>${v.custom ? 'Custom' : presets[v.pre]}, ${visibleLayers} layers on${v.labels && visibleLayers ? ', marker labels on' : ''}${searching() ? ', ' + filtered().length + ' matching chests' : ''}${enhanced() ? '. No world save needed' : ''}</small></span></div>`;
+  const title = `<div class="exportintro row" style="background-image:url(${png(world.terrain)})"><span><b>${esc(source().filename)}</b><small>${enhanced() ? 'Enhanced PNG' : 'World save'} &middot; ${fullSize} tiles</small></span></div>`;
   const path = esc(outputPath(v));
   modal(
     'Export map',
-    `<div id="exportBody">${title}${menu}${privacy(f)}${exportArea(v)}</div>
+    `<div id="exportBody">${title}${menu}${sharing(v)}${exportArea(v)}</div>
      <div class="savefields"><label for="destination">Save as</label><div class="row"><input type="text" id="destination" value="${path}" title="${path}" autocomplete="off" spellcheck="false" aria-describedby="error" placeholder="Full path including file name">${btn('saveAs', 'Browse...', 'folder', 'outline')}</div><p id="error" role="alert"></p></div>`,
     `<i class="sp"></i>${btn('dismiss', 'Cancel', '', 'outline')}${btn('save', f === 2 ? 'Export HTML' : 'Export PNG', 'export', 'solid')}`,
   );
@@ -1367,12 +1434,13 @@ function action(value) {
         'World library',
         `<p>Press Ctrl+O to paste a path. Use Refresh (F5) to reload a save without losing your view. Layers, appearance, location and pins are remembered locally for each file.</p>
          <br><p>Choose a depth or select Explore map. Scroll to zoom, drag to pan or press Home to fit the map. Click the zoom percentage to fill the view. Use [ and ] to cycle visible markers and Enter to inspect one.</p>
-         <br><p>Press / to find a marker, item, name or pin. Try Life Crystal, AMY, Gold Ore or Hermes Boots. Enter and Shift+Enter cycle matches. Search previews hidden results without changing layers. Use Chests to filter the map and exports.</p>
-         <br><p>Jump to a tile (200,300) or feet from center and surface (120 E 40 below). Right-click the map or press Shift+F10 at the center to copy coordinates or add a private pin. Manage pins under Pins.</p>
-         <br><p>In Explore, choose Standard PNG and Current view to save this framing without controls or private pins.</p>
+         <br><p>Press / to find a marker, item, name or pin. Try Life Crystal, AMY or Gold Ore. Enter and Shift+Enter cycle matches. Search previews hidden results without changing layers. Use Chests to filter the map and exports.</p>
+         <br><p>Jump to a tile (200,300) or feet from center and surface (120 E 40 below). Right-click the map or press Shift+F10 at the center to copy coordinates or add a pin. Manage your pins under Pins. Shared pins are read-only.</p>
+         <br><p>Show or hide Pins under Layers &gt; Map references. Standard PNG draws icons only. Enhanced PNG and HTML share included pin names and locations.</p>
+         <br><p>In Explore, choose Standard PNG and Current view to save this framing without controls.</p>
          <br><p>In <b>Layers &gt; Appearance</b>, change terrain colors without recoloring markers. Turn on <b>Marker labels</b> to match icons to layer codes. AMY is Amethyst, AMB is Amber. A count groups nearby markers of one type. Zoom in to see more labels.</p>
          <br><p>Any image viewer shows your MoreTerra Enhanced PNG. Reopen it here to edit markers and labels or create offline HTML. Saved terrain colors are fixed.</p>
-         <br><div class="hint">${icon('info')}MoreTerra Enhanced PNG and HTML include hidden layers, inventories and sign text inside the export area. Choose Standard PNG to share only the image.</div>`,
+         <br><div class="hint">${icon('info')}Visible markers uses the layers and chest filters active when Export opened. All markers includes hidden markers. No markers saves terrain only. Included containers share full inventories, and signs share their text.</div>`,
         btn('dismiss', 'Got it', '', 'solid'),
       );
       break;
@@ -1396,8 +1464,9 @@ function action(value) {
       break;
     }
     case 'pin':
+    case 'sharedPin':
       clearFind();
-      focusMarker(v.pins[i]);
+      focusMarker(a === 'pin' ? v.pins[i] : world.pins[i]);
       refreshPoint();
       if ($('rail').classList.contains('open')) togglePanel();
       break;
@@ -1417,7 +1486,7 @@ function action(value) {
       );
       break;
     case 'saveList':
-      request('list', { format: $('listformat').value.toLowerCase(), chests: coordinates() }, (path) => {
+      request('list', { format: $('listformat').value.toLowerCase(), chests: filtered().map(m => m.inventoryId) }, (path) => {
         if (path) saveResult('Chest list', path);
       });
       break;
@@ -1466,15 +1535,14 @@ function action(value) {
       rail(true);
       break;
     case 'group': {
-      const key = groups[i],
-        on = world.layers.some((l, j) => l.group === key && !v.layers[j]);
-      world.layers.forEach((l, j) => {
-        if (l.group === key) v.layers[j] = on;
-      });
+      const list = legendLayers(v).filter(l => markerCategory(l) === i);
+      const on = list.some(l => !l.visible);
+      for (const l of list) setLayer(v, l.k, on);
       editLayers();
       break;
     }
     case 'all':
+      v.layerChoices[pinsKey] = !!i;
       v.layers.fill(!!i);
       editLayers();
       break;
@@ -1495,7 +1563,7 @@ function action(value) {
       break;
     case 'global':
       v.mark = !v.mark;
-      if (!v.mark && focused()?.l) focusMarker(null);
+      if (!v.mark && !focused()?.tile) focusMarker(null);
       rail(true);
       refreshPoint();
       break;
@@ -1549,7 +1617,7 @@ function action(value) {
     case 'spawn': {
       const m = markers.find((m) => m.l.name === 'Spawn');
       if (!m) {
-        notify('Spawn is outside this map.');
+        notify('Spawn is not included in this map.');
         break;
       }
       clearFind();
@@ -1562,6 +1630,7 @@ function action(value) {
     case 'export':
       v.currentView = false;
       v.format = a === 'direct' ? 2 : lastMapFormat;
+      beginExport(v);
       exportDialog();
       break;
     case 'save':
@@ -1615,7 +1684,7 @@ document.addEventListener('input', (e) => {
   if (t.id === 'pinName') t.setCustomValidity('');
   if (t.id === 'mapSearch') {
     v.find = t.value.trim();
-    searchResults = findLocations(v.find, world, markers, v.pins);
+    searchResults = findLocations(v.find, world, markers, allPins());
     focusMarker(searchResults.matches[0]);
     refreshPoint();
   }
@@ -1656,8 +1725,13 @@ document.addEventListener('change', (e) => {
     $('exportBody').scrollTop = bodyTop;
     (t.id === 'area' ? $('area') : q('input[name="format"]:checked')).focus({ preventScroll: true });
   }
+  if (t.name === 'scope') {
+    v.scope = +t.value;
+    q('.sharing').outerHTML = sharing(v);
+    q('input[name="scope"]:checked').focus({ preventScroll: true });
+  }
   if (t.hasAttribute('data-layer')) {
-    v.layers[+t.dataset.layer] = t.checked;
+    setLayer(v, layer, t.checked);
     editLayers();
   }
   if (t.id === 'tint') {
@@ -1670,6 +1744,7 @@ document.addEventListener('change', (e) => {
     v.trimOpen = true;
     $('bounds').textContent = trimSize();
     $('trimNote').textContent = trimInfo();
+    if (v.format) q('.sharing').outerHTML = sharing(v);
     q('.trim').scrollIntoView({ block: 'nearest' });
   }
   if (t.id === 'chesttype') {
@@ -1814,9 +1889,10 @@ function refreshCatalog(pathFocus = false) {
 function openFile(path) {
   request('open', { path }, load);
 }
-const coordinates = () => filtered().map((m) => [m.x, m.y]);
 function writeMap(v, destination) {
-  const layers = world.layers.filter((l, i) => v.mark && v.layers[i]).map((l) => l.name);
+  const scope = v.format ? v.scope : 0;
+  const layers = selection.layers.filter(l => l.visible).map(l => l.k === 'pins' ? pinsKey : l.name);
+  const pins = scope === 2 || (scope === 0 && layers.includes(pinsKey));
   const options = {
     format: v.format,
     trim: v.crop,
@@ -1824,7 +1900,10 @@ function writeMap(v, destination) {
     dim: v.dim,
     size: v.size,
     labels: v.labels,
-    chests: searching() || cache.some((m) => !m.items.length) ? coordinates() : null,
+    scope,
+    personalPins: pins && !viewOnly(v) ? selection.personal : null,
+    chests: scope === 0 && (selection.chests || cache.some(m => !m.items.length))
+      ? Array.from(selection.chests ?? cache, m => m.inventoryId) : null,
     items: null,
   };
   if (viewOnly(v)) {
@@ -1862,12 +1941,17 @@ function load(data) {
   if (!data) return;
   const previous = current.key === data.key ? focused() : null;
   if (world) {
-    const saved = current.saved ? [...current.saved].map((m) => [m.x, m.y]) : null;
-    sessions.set(current.key, { ...current, saved, focus: null });
+    sessions.set(current.key, { ...current, saved: !!current.saved, focus: null });
   }
   setFiles(data.files);
   selectedFile = library.find((w) => w.path === data.selected.path);
   world = data.map;
+  // Old PNGs can contain border-only markers outside the saved terrain.
+  if (world.crop) {
+    for (const l of world.layers) l.markers = l.markers.filter(m => m.clipped == null);
+    world.layers = world.layers.filter(l => l.markers.length);
+  }
+  for (const pin of world.pins ?? []) pin.shared = true;
   info = data.info;
   edge = world.crop;
   const loss = edge ? edge * 2 + 1 : 0;
@@ -1875,6 +1959,7 @@ function load(data) {
   height = world.height - loss;
   fullSize = dims(width, height);
   imgs.clear();
+  image(pinIcon);
   terrain = image(world.terrain);
   markers = [];
   cache = [];
@@ -1883,16 +1968,19 @@ function load(data) {
     image(l.icon);
     if (!byGroup.has(l.group)) byGroup.set(l.group, []);
     for (const m of l.markers) {
-      if (m.clipped != null) continue;
       Object.assign(m, { k, l, type: l.name, id: markers.length });
       markers.push(m);
       byGroup.get(l.group).push(m);
-      if (m.items) cache.push(m);
+      if (m.items) {
+        // Index the original inventories before sorting. Containers can share a tile.
+        m.inventoryId = cache.length;
+        cache.push(m);
+      }
     }
   });
   cache.sort((a, b) => a.x - b.x || a.y - b.y);
   preview = spawnView(markers.find((m) => m.l.name === 'Spawn'), width, height, edge, world.surface);
-  groups = [...byGroup.keys()];
+  const groups = [...byGroup.keys()];
   paintOrder = ['People', 'Containers', ...groups.slice(2)].flatMap((group) => byGroup.get(group));
   const prefs = data.preferences;
   const prior = sessions.get(data.key);
@@ -1919,39 +2007,39 @@ function load(data) {
     };
     applyPreset(current, defaultPreset);
     if (enhanced()) {
+      current.layerChoices[pinsKey] = true;
       current.layers = world.layers.map((l) => l.visible);
       current.dim = world.dim;
       current.size = world.size;
       current.custom = true;
-      current.saved = world.selectedChests ?? null;
-      if (world.chestFilter) {
-        const items = new Set(world.chestFilter);
-        const valid = new Set(cache.filter((c) => c.items.some((i) => items.has(i.name))).map((m) => `${m.x},${m.y}`));
-        current.saved = (current.saved ?? cache.map((m) => [m.x, m.y])).filter((pair) => valid.has(pair.join(',')));
-      }
+      current.saved = !!(world.selectedChests || world.chestFilter);
     }
   }
   current.readOnlyPreferences = !!data.warning;
   if (prefs) {
     const { layers, ...rest } = prefs;
     Object.assign(current, rest);
-    current.layerChoices = Object.assign(Object.create(null), layers);
     const defaults = {};
     applyPreset(defaults, current.pre);
-    current.layers = world.layers.map((l, k) => current.layerChoices[l.name] ?? (enhanced() ? l.visible : !current.custom && defaults.layers[k]));
+    // Older preferences don't have a Pins entry. Keep the preset's choice until edited.
+    current.layerChoices = Object.assign(defaults.layerChoices, layers);
+    current.layers = world.layers.map((l, k) =>
+      current.layerChoices[l.name] ?? (current.custom ? enhanced() && l.visible : defaults.layers[k]));
     if (enhanced()) current.tint = 0;
   }
   if (current.saved) {
-    const positions = new Set(current.saved.map((p) => p.join(',')));
-    current.saved =
-      positions.size === cache.length ? null : new Set(cache.filter((m) => positions.has(`${m.x},${m.y}`)));
+    const positions = world.selectedChests && new Set(world.selectedChests.map(p => p.join(',')));
+    const items = world.chestFilter && new Set(world.chestFilter);
+    const matches = cache.filter(m => (!positions || positions.has(`${m.x},${m.y}`)) &&
+      (!items || m.items.some(i => items.has(i.name))));
+    current.saved = matches.length === cache.length ? null : new Set(matches);
   }
   configureDepth();
-  searchResults = findLocations(current.find, world, markers, current.pins);
+  searchResults = findLocations(current.find, world, markers, allPins());
   if (previous) {
-    const candidates = current.find ? searchResults.matches : previous.l ? markers : current.pins;
+    const candidates = current.find ? searchResults.matches : previous.l ? markers : allPins();
     const match = candidates.find((m) => m.x === previous.x && m.y === previous.y &&
-      m.l?.name === previous.l?.name && m.name === previous.name);
+      m.l?.name === previous.l?.name && m.name === previous.name && m.shared === previous.shared);
     focusMarker(match, false, false);
   }
   dialog.close();

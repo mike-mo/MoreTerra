@@ -12,6 +12,13 @@ public sealed class FormWorkflowTests : AppTest
         private FormProgressDialog? dialog;
         public Exception? Error { get; private set; }
         public bool Succeeded { get; private set; }
+        public List<string> FilterPrompts { get; } = [];
+
+        protected override DialogResult ConfirmChestFilterChange(string text, string caption)
+        {
+            FilterPrompts.Add(caption);
+            return DialogResult.No;
+        }
 
         public T Find<T>(string name) where T : Control =>
             Assert.IsType<T>(Assert.Single(Controls.Find(name, true)));
@@ -37,7 +44,6 @@ public sealed class FormWorkflowTests : AppTest
         public async Task RunWorker(string buttonName, bool tryClose = false)
         {
             Assert.False(Settings.OpenImage);
-            Assert.False(Settings.FilterChests);
             Assert.True(File.Exists(Find<ComboBox>("comboBoxWorldFilePath").Text));
             if (buttonName == "buttonDrawWorld")
                 Assert.False(string.IsNullOrEmpty(Find<TextBox>("textBoxOutputFile").Text));
@@ -316,8 +322,7 @@ public sealed class FormWorkflowTests : AppTest
         var draw = form.Find<Button>("buttonDrawWorld");
         output.Text = Path.ChangeExtension(WorldPath, ".HTML");
         Assert.True(option.Checked);
-        Assert.Contains("chest and dresser contents and sign text", draw.Text);
-        Assert.Contains("hidden layers", draw.Text);
+        Assert.Contains("full inventories and sign text", draw.Text);
         form.Find<ComboBox>("comboBoxCropImage").SelectedIndex = 1;
         var backup = WorldPath + ".bak";
         WorldFixture.Write(backup, 176, worldName: "Earlier World");
@@ -386,9 +391,13 @@ public sealed class FormWorkflowTests : AppTest
         Raise(option, "OnClick", EventArgs.Empty);
         Assert.True(option.Checked);
         Assert.Equal(Path.ChangeExtension(WorldPath, ".html"), output.Text);
+        var scope = form.Find<ComboBox>("markerScope");
+        scope.SelectedIndex = (int)MapOutput.MarkerScope.None;
         await form.RunWorker("buttonDrawWorld");
         Assert.Null(form.Error);
         Assert.StartsWith("<!doctype html>", File.ReadAllText(output.Text));
+        Assert.Contains("\"layers\":[]", File.ReadAllText(output.Text));
+        Assert.Equal(0, scope.SelectedIndex);
         Assert.False(File.Exists(Path.ChangeExtension(WorldPath, ".png")));
         output.Text = MapPath;
         Assert.False(option.Checked);
@@ -433,6 +442,127 @@ public sealed class FormWorkflowTests : AppTest
     });
 
     [Fact]
+    public Task ClassicKeepsNewMarkerTypesSeparateFromSharedPinsAcrossResizeAndSave() => RunForm(form =>
+    {
+        var map = MapDocument.Open(WorldPath).Map;
+        var flower = map.layers.Single(l => l.name == "Spawn") with { name = "Pins", group = "Pins", visible = true };
+        var vault = map.layers.Single(l => l.name == "Crystal Chest") with { name = "Moon Vault", visible = true };
+        map = map with { layers = [flower, vault], pins = [new(120, 120, "Camp")] };
+        using var image = EnhancedPng.Render(map);
+        EnhancedPng.Save(MapPath, map, image);
+        using var editor = new EnhancedMapForm(MapPath) { TopLevel = false };
+        form.Parent!.Controls.Add(editor);
+        var preview = editor.Controls.OfType<PictureBox>().Single();
+        var initial = preview.Image;
+        editor.Show();
+        Assert.Same(initial, preview.Image);
+        editor.Size = editor.MinimumSize;
+        var layers = (ListView)editor.Controls.Find("Layers", true).Single();
+        Assert.Equal(["Pins (marker)", "Moon Vault", "Pins"], layers.Items.Cast<ListViewItem>().Select(i => i.Text));
+        layers.Items[2].Checked = false;
+        string path = Path.ChangeExtension(MapPath, ".layers.png");
+        editor.SaveCopy(path, false);
+        var copy = EnhancedPng.Load(path);
+        Assert.Null(copy.pins);
+        Assert.Equal("Pins", copy.layers[0].name);
+        Assert.Equal(flower.icon, copy.layers[0].icon);
+        Assert.Equal(vault.markers[0].items, copy.layers[1].markers[0].items);
+        layers.Items[0].Checked = false;
+        layers.Items[2].Checked = true;
+        path = Path.ChangeExtension(MapPath, ".pins.png");
+        editor.SaveCopy(path, false);
+        copy = EnhancedPng.Load(path);
+        Assert.Equal("Camp", Assert.Single(copy.pins).name);
+        Assert.Equal("Moon Vault", Assert.Single(copy.layers).name);
+        editor.Close();
+        Assert.True(editor.IsDisposed);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task ClassicChangingAFilterReplacesAnOlderMapsLocationSelection() => RunForm(form =>
+    {
+        var map = MapDocument.Open(WorldPath).Map with { selectedChests = [[100, 180]] };
+        using var image = EnhancedPng.Render(map);
+        EnhancedPng.Save(MapPath, map, image);
+        using var editor = new EnhancedMapForm(MapPath) { TopLevel = false };
+        form.Parent!.Controls.Add(editor);
+        editor.Show();
+        var items = (ListView)editor.Controls.Find("Chest items", true).Single();
+        items.Parent!.Controls.OfType<CheckBox>().Single().Checked = true;
+        items.Items.Cast<ListViewItem>().Single(i => i.Text == "Life Crystal").Checked = true;
+        var path = Path.ChangeExtension(MapPath, ".filtered.png");
+        editor.SaveCopy(path, false);
+        var copy = MapDocument.Open(path);
+        Assert.Equal(60, Assert.Single(copy.Chests).Coordinates.X);
+        Assert.Null(copy.Map.selectedChests);
+        Assert.Null(copy.Map.chestFilter);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task ClassicCopiesUseThePinsLayerUnlessScopeOverridesIt() => RunForm(form =>
+    {
+        MapDocument.Open(WorldPath).Export(MapPath, false, new(1, 0, [MapOutput.PinsLayer], 0, 1, null, null,
+            PersonalPins: [new(120, 120, "Camp")]));
+        using var editor = new EnhancedMapForm(MapPath) { TopLevel = false };
+        form.Parent!.Controls.Add(editor);
+        editor.Show();
+        var layer = ((ListView)editor.Controls.Find("Layers", true).Single()).Items.Cast<ListViewItem>().Single(i => i.Text == "Pins");
+        var scope = (ComboBox)editor.Controls.Find("markerScope", true).Single();
+        var preview = editor.Controls.OfType<PictureBox>().Single();
+        Assert.Contains("Camp", editor.Controls.OfType<TableLayoutPanel>().Single().Controls.OfType<ListBox>().Single().Items[0]!.ToString());
+        scope.SelectedIndex = (int)MapOutput.MarkerScope.None;
+        var clean = Path.ChangeExtension(MapPath, ".clean.png");
+        editor.SaveCopy(clean, false);
+        Assert.Null(EnhancedPng.Load(clean).pins);
+        using var plain = new Bitmap(clean);
+        Assert.NotEqual(plain.GetPixel(120, 120), ((Bitmap)preview.Image!).GetPixel(120, 120));
+        layer.Checked = false;
+        EnhancedPngTests.EqualMapPixels((Bitmap)preview.Image!, plain);
+        scope.SelectedIndex = (int)MapOutput.MarkerScope.All;
+        var shared = Path.ChangeExtension(MapPath, ".shared.png");
+        editor.SaveCopy(shared, false);
+        Assert.Equal("Camp", Assert.Single(EnhancedPng.Load(shared).pins).name);
+        Assert.Equal(0, scope.SelectedIndex);
+        using var original = new Bitmap(MapPath);
+        using var copy = new Bitmap(shared);
+        EnhancedPngTests.EqualPixels(original, copy);
+        var html = Path.ChangeExtension(MapPath, ".html");
+        editor.SaveCopy(html, true);
+        Assert.DoesNotContain("Camp", File.ReadAllText(html));
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task ClassicOnlyPromptsForChestFiltersWhenTheyAffectThePng() => RunForm(async form =>
+    {
+        var enhanced = form.Find<CheckBox>("checkBoxEnhancedPng");
+        Raise(enhanced, "OnClick", EventArgs.Empty);
+        var scope = form.Find<ComboBox>("markerScope");
+        var path = form.Find<TextBox>("textBoxOutputFile");
+        Settings.MarkerVisible("Chest", false);
+        form.Find<CheckBox>("checkBoxFilterChests").Checked = true;
+        Assert.Empty(Settings.FilterItemStates);
+        foreach (var mode in new[] { MapOutput.MarkerScope.All, MapOutput.MarkerScope.None, MapOutput.MarkerScope.Visible })
+        {
+            path.Text = Path.ChangeExtension(MapPath, $".{mode}.enhanced.png");
+            scope.SelectedIndex = (int)mode;
+            await form.RunWorker("buttonDrawWorld");
+            Assert.Null(form.Error);
+            Assert.True(Settings.FilterChests);
+            Assert.False(Settings.DrawMarker("Chest"));
+            var map = EnhancedPng.Load(path.Text);
+            Assert.Equal(mode == MapOutput.MarkerScope.All ? 2 : 0,
+                map.layers.Where(l => l.group == "Containers").Sum(l => l.markers.Length));
+            if (mode == MapOutput.MarkerScope.None) Assert.Empty(map.layers);
+            if (mode != MapOutput.MarkerScope.Visible) Assert.Empty(form.FilterPrompts);
+        }
+        Assert.Equal(["Chest Markers disabled", "Chest Finder list is empty"], form.FilterPrompts);
+        form.Find<PictureBox>("pictureBox").Image?.Dispose();
+    });
+
+    [Fact]
     public Task EnhancedPngCanBeEditedAndSavedAsANewFileWithoutTheWorld() => RunForm(async form =>
     {
         var option = form.Find<CheckBox>("checkBoxEnhancedPng");
@@ -445,7 +575,7 @@ public sealed class FormWorkflowTests : AppTest
         Raise(option, "OnClick", EventArgs.Empty);
         Assert.True(option.Checked);
         Assert.False(html.Checked);
-        Assert.Contains("Not private", form.Find<Button>("buttonDrawWorld").Text);
+        Assert.Contains("full inventories", form.Find<Button>("buttonDrawWorld").Text);
         Assert.Equal(Path.ChangeExtension(WorldPath, ".enhanced.png"), output.Text);
         await form.RunWorker("buttonDrawWorld");
         Assert.Null(form.Error);
@@ -461,7 +591,7 @@ public sealed class FormWorkflowTests : AppTest
         string plain = Path.Combine(Temp.FullName, "Clean.png");
         editor.SaveCopy(plain, false);
         var clean = EnhancedPng.Load(plain);
-        Assert.All(clean.layers, l => Assert.False(l.visible));
+        Assert.Empty(clean.layers);
         using var terrainStream = new MemoryStream(clean.terrain);
         using var terrain = new Bitmap(terrainStream);
         using var empty = new Bitmap(plain);
@@ -473,7 +603,8 @@ public sealed class FormWorkflowTests : AppTest
         Assert.Throws<IOException>(() => editor.SaveCopy(output.Text, false));
         editor.SaveCopy(MapPath, false);
         var copy = EnhancedPng.Load(MapPath);
-        Assert.Equal(["Life Crystal"], copy.chestFilter);
+        Assert.Null(copy.chestFilter);
+        Assert.Equal(60, Assert.Single(Assert.Single(copy.layers).markers).x);
         using var decoded = new Bitmap(MapPath);
         using var reopened = EnhancedPng.Render(copy);
         EnhancedPngTests.EqualMapPixels(reopened, decoded);
@@ -481,14 +612,14 @@ public sealed class FormWorkflowTests : AppTest
         form.Parent.Controls.Add(restored);
         restored.Show();
         var savedItems = (ListView)restored.Controls.Find("Chest items", true).Single();
-        Assert.True(savedItems.Enabled);
-        Assert.Equal("Life Crystal", Assert.Single(savedItems.CheckedItems.Cast<ListViewItem>()).Text);
+        Assert.False(savedItems.Enabled);
+        Assert.Contains(savedItems.Items.Cast<ListViewItem>(), i => i.Text == "Life Crystal");
         EnhancedPngTests.EqualMapPixels((Bitmap)restored.Controls.OfType<PictureBox>().Single().Image!, decoded);
         Assert.Equal(terrain.GetPixel(100, 180), decoded.GetPixel(100, 180));
         Assert.NotEqual(terrain.GetPixel(60, 180), decoded.GetPixel(60, 180));
         Assert.Equal(source, File.ReadAllBytes(output.Text));
         editor.SaveCopy(Path.ChangeExtension(MapPath, ".html"), true);
-        Assert.Contains("\"chestFilter\":[\"Life Crystal\"]", File.ReadAllText(Path.ChangeExtension(MapPath, ".html")));
+        Assert.DoesNotContain("Chest 100", File.ReadAllText(Path.ChangeExtension(MapPath, ".html")));
         form.Find<PictureBox>("pictureBox").Image?.Dispose();
     });
 

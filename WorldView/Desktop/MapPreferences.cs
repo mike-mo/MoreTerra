@@ -96,6 +96,8 @@ internal sealed record MapPreferences(Dictionary<string, bool> Layers, int Pre, 
 
     internal static PinResult EditPin(string key, InteractiveMap.Map map, int index, Pin original, Pin replacement)
     {
+        if (replacement != null && InteractiveMap.InvalidPinName(replacement.Name))
+            throw new InvalidDataException("Use 1 to 80 characters without tabs, line breaks or control characters for pin names.");
         PinResult result = null;
         Update(key, map, latest =>
         {

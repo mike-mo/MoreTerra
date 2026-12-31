@@ -47,9 +47,11 @@ internal sealed class MarkerLabels(Size size)
         return true;
     }
 
+    internal void BlockIcon(Rectangle icon) => Block(Rectangle.Intersect(new Rectangle(Point.Empty, size), icon), true);
+
     internal void Add(string code, Rectangle icon, bool clipped)
     {
-        Block(icon, true);
+        BlockIcon(icon);
         // The original renderer can still draw part of an out-of-crop icon at the border.
         if (clipped || code == null) return;
         int col = icon.X / Radius, row = icon.Y / Radius;

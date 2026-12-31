@@ -178,6 +178,7 @@
 			return InteractiveMap.Create(bitmap, 0, world, tileMarkersToAdd, enhanced: true);
 		}
 
+		internal MapOutput.MarkerScope ExportScope { get; set; }
 		private enum MapFormat { Png, Html, EnhancedPng }
 
 		private Bitmap RenderMap(string outputPath, BackgroundWorker bw, MapFormat format)
@@ -216,6 +217,7 @@
 					bool enhanced = format == MapFormat.EnhancedPng;
 					bw?.ReportProgress(90, enhanced ? "Saving MoreTerra Enhanced PNG" : "Saving interactive map");
 					var map = InteractiveMap.Create(bitmap, CropAmount, world, tileMarkersToAdd, enhanced);
+					map = MapOutput.ForSharing(map, ExportScope);
 					if (enhanced)
 					{
 						EnhancedPng.DrawMarkers(map, bitmap);

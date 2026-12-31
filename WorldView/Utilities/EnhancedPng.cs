@@ -43,10 +43,11 @@ internal static class EnhancedPng
         using var image = PngCredits.Append(marked, map.name);
         byte[] visible = Png(image);
         using var metadata = new MemoryStream();
-        metadata.WriteByte(WriteVersion);
+        metadata.WriteByte(map.pins == null ? WriteVersion : VersionWithPins);
         JsonSerializer.Serialize(metadata, map with
         {
-            terrain = null, pins = null, minimumAppVersion = extendedLayers ? LayerReader.ToString() : null
+            terrain = null,
+            minimumAppVersion = map.pins != null ? PinReader.ToString() : extendedLayers ? LayerReader.ToString() : null
         }, MetadataOptions);
         if (metadata.Length > PngChunks.MaxMetadata || map.terrain.Length > PngChunks.MaxImage ||
             visible.Length > PngChunks.MaxImage)
@@ -118,26 +119,15 @@ internal static class EnhancedPng
              minimum.Minor > 65535 || minimum.Build is < 0 or > 65535 || minimum.Revision != -1 ||
              minimum.ToString() != map.minimumAppVersion))
             throw new InvalidDataException("Invalid MoreTerra Enhanced PNG minimum app version.");
-        if (hasPins)
-        {
-            PngChunks.CheckSize(map.width, map.height);
-            var bounds = Bounds(map.width, map.height, map.crop);
-            foreach (var pin in map.pins)
-                if (pin == null || !bounds.Contains(pin.x, pin.y) || string.IsNullOrWhiteSpace(pin.name) ||
-                    pin.name.Length > 80 || pin.name.Any(char.IsControl))
-                    throw new InvalidDataException("Invalid MoreTerra Enhanced PNG pin.");
-        }
         string warning = null;
-        if (hasPins || skipped)
+        if (skipped)
         {
-            string omitted = hasPins ? (skipped ? "Shared pins and other map data" : "Shared pins") : "Some map data";
-            if (hasPins && !skipped && (minimum == null || minimum < PinReader)) minimum = PinReader;
-            string update = minimum > LayerReader && (!hasPins || minimum >= PinReader)
+            string update = minimum > PinReader
                 ? $"Open the original in MoreTerra {minimum} or later to see everything."
                 : "Try opening the original in the latest version of MoreTerra.";
-            warning = $"{omitted} won't appear here or in copies you export. Keep the original file. {update}";
+            warning = $"Some map data won't appear here or in copies you export. Keep the original file. {update}";
         }
-        return map with { pins = null, minimumAppVersion = null, CompatibilityWarning = warning };
+        return map with { minimumAppVersion = null, CompatibilityWarning = warning };
     }
 
     private static byte[] PlaceholderIcon()
@@ -155,6 +145,7 @@ internal static class EnhancedPng
     {
         PngChunks.CheckSize(map.width, map.height);
         var bounds = Bounds(map.width, map.height, map.crop);
+        ValidatePins(map.pins, bounds);
         if (map.crop is not (0 or Global.OldLightingCrop or Global.NewLightingCrop) ||
             size != bounds.Size || map.dim is < 0 or > 100 || map.size is < 0 or > 2 ||
             !double.IsFinite(map.surface) || map.surface <= 0 || map.surface >= map.height ||
@@ -241,6 +232,16 @@ internal static class EnhancedPng
         }
     }
 
+    internal static readonly byte[] PinIcon = ReadPin();
+
+    private static byte[] ReadPin()
+    {
+        using var stream = typeof(EnhancedPng).Assembly.GetManifestResourceStream("MoreTerra.Desktop.Pushpin.png");
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        return buffer.ToArray();
+    }
+
     internal static void DrawMarkers(Map map, Bitmap bitmap)
     {
         using var graphics = Graphics.FromImage(bitmap);
@@ -279,6 +280,19 @@ internal static class EnhancedPng
                 else
                     graphics.DrawImage(icon, x, y, width, height);
                 labels?.Add(code, new Rectangle(x, y, width, height), m.clipped.HasValue);
+            }
+        }
+        if (map.pins != null)
+        {
+            using var stream = new MemoryStream(PinIcon, writable: false);
+            using var pin = new Bitmap(stream);
+            int side = Math.Min(Scale(pin.Width), Math.Min(bitmap.Width, bitmap.Height));
+            foreach (var p in map.pins)
+            {
+                var box = new Rectangle(Math.Min(p.x - map.crop, bitmap.Width - side),
+                    Math.Max(0, p.y - map.crop - side + 1), side, side);
+                labels?.BlockIcon(box);
+                graphics.DrawImage(pin, box);
             }
         }
         labels?.Draw(graphics);

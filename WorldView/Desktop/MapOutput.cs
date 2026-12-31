@@ -8,14 +8,46 @@ namespace MoreTerra;
 
 internal static class MapOutput
 {
-    internal record Options(int Format, int Trim, string[] Layers, int Dim, int Size, int[][] Chests, string[] Items,
-        bool Labels = false, byte[] CurrentView = null);
+    internal enum MarkerScope { Visible, None, All }
+    // A real layer can be named "Pins", but validated layer names cannot contain NUL.
+    internal const string PinsLayer = "\0pins";
+
+    internal record Options(int Format, int Trim, string[] Layers, int Dim, int Size, int[] Chests, string[] Items,
+        bool Labels = false, byte[] CurrentView = null, MarkerScope Scope = MarkerScope.Visible, SharedPin[] PersonalPins = null);
+
+    // Apply the selection to the records themselves before either serializer sees them.
+    internal static Map ForSharing(Map map, MarkerScope scope)
+    {
+        if (scope == MarkerScope.None)
+            return map with { layers = [], pins = null, selectedChests = null, chestFilter = null };
+        if (scope is not (MarkerScope.Visible or MarkerScope.All))
+            throw new InvalidDataException("Unknown marker selection.");
+
+        bool all = scope == MarkerScope.All;
+        var bounds = Bounds(map.width, map.height, map.crop);
+        var filter = all ? null : map.chestFilter?.ToHashSet();
+        var selected = all ? null : map.selectedChests?.Select(p => new Point(p[0], p[1])).ToHashSet();
+        var layers = map.layers.Where(l => all || l.visible).Select(l => l with
+        {
+            visible = true,
+            markers = l.markers.Where(m => bounds.Contains(m.x, m.y) &&
+                (all || l.group != "Containers" || PassesFilter(m, filter, selected))).ToArray()
+        }).Where(l => l.markers.Length != 0).ToArray();
+        var pins = map.pins?.Where(p => p == null || bounds.Contains(p.x, p.y)).ToArray();
+        if (pins is { Length: 0 }) pins = null;
+        ValidatePins(pins, bounds);
+
+        // Older readers need an explicit selection to draw an empty chest.
+        var containers = layers.Where(l => l.group == "Containers").SelectMany(l => l.markers);
+        int[][] locations = containers.Any(m => m.items is { Length: 0 } && m.footprint != DresserSize)
+            ? containers.Select(m => new[] { m.x, m.y }).ToArray() : null;
+        return map with { layers = layers, pins = pins, chestFilter = null, selectedChests = locations };
+    }
 
     internal static void Write(string path, Map map, bool fromPng, Options options)
     {
         if (options.Format is < 0 or > 2 || options.Trim is < 0 or > 2 || options.Layers == null ||
-            options.Dim is < 0 or > 100 || options.Size is < 0 or > 2 ||
-            options.Chests?.Any(p => p is not { Length: 2 }) == true)
+            options.Dim is < 0 or > 100 || options.Size is < 0 or > 2)
             throw new InvalidDataException("Invalid map export settings.");
 
         if (options.CurrentView != null)
@@ -40,16 +72,22 @@ internal static class MapOutput
             throw new InvalidDataException("This world is too small for the selected trim.");
 
         bool trim = crop != map.crop;
-        bool html = options.Format == 2;
+        bool flat = options.Format == 0, html = options.Format == 2;
         var visible = options.Layers.ToHashSet();
         var filter = options.Items?.ToHashSet();
+        // Resolve desktop selections before cropping. The file format's coordinate
+        // pairs alone cannot distinguish two inventories at the same position.
+        var selected = flat || options.Scope == MarkerScope.Visible ? options.Chests?.ToHashSet() : null;
+        int inventory = 0;
         Layer SelectLayer(Layer layer)
         {
             var markers = layer.markers;
-            if (trim || (html && crop != 0))
+            if (selected != null && layer.group == "Containers")
+                markers = markers.Where(m => m.items != null && selected.Contains(inventory++)).ToArray();
+            if (trim && flat)
             {
                 // Only non-tile markers are clamped to the edge by the original PNG renderer.
-                bool clamp = !html && (layer.group is "Containers" or "People" || layer.name == "Sign");
+                bool clamp = layer.group is "Containers" or "People" || layer.name == "Sign";
                 markers = clamp
                     ? markers.Select(m => bounds.Contains(m.x, m.y) ? m : Clip(m, filter)).ToArray()
                     : markers.Where(m => bounds.Contains(m.x, m.y)).ToArray();
@@ -57,25 +95,23 @@ internal static class MapOutput
             return layer with { visible = visible.Contains(layer.name), markers = markers };
         }
 
-        var layers = map.layers.Select(SelectLayer).Where(l => l.markers.Length > 0).ToArray();
-        var chests = layers.Where(l => l.group == "Containers").SelectMany(l => l.markers).Where(m => m.items != null);
-        var items = options.Items;
-        if (trim && items != null)
+        SharedPin[] pins = null;
+        if (visible.Contains(PinsLayer) || (!flat && options.Scope == MarkerScope.All))
         {
-            var inCrop = chests.SelectMany(m => m.items).Select(i => i.name).ToHashSet();
-            items = items.Where(inCrop.Contains).ToArray();
+            pins = (map.pins ?? []).Concat(options.PersonalPins ?? []).ToArray();
+            if (flat) pins = pins.Where(p => p != null && bounds.Contains(p.x, p.y)).ToArray();
         }
-        var selected = options.Chests;
-        if (selected != null)
-        {
-            var inCrop = chests.Select(m => new Point(m.x, m.y)).ToHashSet();
-            selected = selected.Where(p => inCrop.Contains(new Point(p[0], p[1]))).ToArray();
-        }
+        var layers = map.layers.Select(SelectLayer).ToArray();
+        if (selected?.Any(i => i < 0 || i >= inventory) == true)
+            throw new InvalidDataException("Invalid chest selection.");
         var output = map with
         {
-            crop = crop, layers = layers, dim = options.Dim, size = options.Size,
-            selectedChests = selected, chestFilter = items, labels = options.Labels
+            crop = crop, layers = layers, dim = options.Dim, size = options.Size, pins = pins,
+            selectedChests = selected == null ? null : layers.Where(l => l.group == "Containers")
+                .SelectMany(l => l.markers).Select(m => new[] { m.x, m.y }).ToArray(),
+            chestFilter = options.Items, labels = options.Labels
         };
+        if (!flat) output = ForSharing(output, options.Scope);
 
         using var image = html && !trim ? null : EnhancedPng.CopyTerrain(map, trim ? bounds : null);
         if (trim && options.Format != 0)
