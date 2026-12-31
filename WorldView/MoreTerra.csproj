@@ -11,7 +11,7 @@
     <Product>MoreTerra</Product>
     <AssemblyTitle>MoreTerra</AssemblyTitle>
     <Company>MoreTerra Team</Company>
-    <Version>3.0.1</Version>
+    <Version>3.1.0</Version>
     <!-- Keep the product version at X.Y.Z instead of appending the git commit. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -54,7 +54,7 @@
     <None Condition="'$(RuntimeIdentifier)' == 'win-x64'" Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" Link="WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(PkgMicrosoft_Web_WebView2)\LICENSE.txt" Link="WebView2-LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
     <None Include="$(PkgMicrosoft_Web_WebView2)\NOTICE.txt" Link="WebView2-NOTICE.txt" CopyToPublishDirectory="PreserveNewest" />
-    <EmbeddedResource Include="Desktop\*.html;Desktop\*.js;Desktop\*.css;Desktop\MarkerKeys.json" />
+    <EmbeddedResource Include="Desktop\*.html;Desktop\*.js;Desktop\*.css;Desktop\MarkerKeys.json;Desktop\Pushpin.png" />
     <EmbeddedResource Include="InteractiveMap.html" />
     <EmbeddedResource Include="..\docs\coffee.png" LogicalName="MoreTerra.Coffee.png" />
   </ItemGroup>

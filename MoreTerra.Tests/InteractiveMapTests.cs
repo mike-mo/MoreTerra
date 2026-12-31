@@ -1,15 +1,17 @@
 using System.Text.Json;
+using MoreTerra.Structures;
 
 namespace MoreTerra.Tests;
 
 public sealed class InteractiveMapTests : AppTest
 {
-    private JsonElement Export(Action<WorldMapper>? prepare = null)
+    private JsonElement Export(Action<WorldMapper>? prepare = null, MapOutput.MarkerScope scope = MapOutput.MarkerScope.Visible)
     {
         var mapper = new WorldMapper();
         mapper.Initialize();
         mapper.OpenWorld();
         mapper.ProcessWorld(WorldPath, null);
+        mapper.ExportScope = scope;
         prepare?.Invoke(mapper);
         string path = Path.ChangeExtension(MapPath, ".html");
         using var preview = mapper.CreateInteractiveMap(path, null);
@@ -23,7 +25,7 @@ public sealed class InteractiveMapTests : AppTest
     }
 
     [Fact]
-    public void CroppedTerrainHasNoOverlaysAndMarkersUseWorldCoordinatesEvenWhenHidden()
+    public void AllIncludesHiddenMarkersInWorldCoordinatesAndKeepsTerrainClean()
     {
         WorldFixture.Write(WorldPath);
         Settings.CropImageUsing = 1;
@@ -31,7 +33,7 @@ public sealed class InteractiveMapTests : AppTest
         Settings.MarkerVisible("Spawn", false);
         Settings.FilterChests = true;
         Settings.FilterItem("Copper Ore", true);
-        var map = Export();
+        var map = Export(scope: MapOutput.MarkerScope.All);
         Assert.Equal(24, map.GetProperty("crop").GetInt32());
         Assert.Equal(480, map.GetProperty("width").GetInt32());
         Assert.Equal(90, map.GetProperty("surface").GetDouble());
@@ -46,7 +48,7 @@ public sealed class InteractiveMapTests : AppTest
 
         var layers = map.GetProperty("layers").EnumerateArray().ToDictionary(l => l.GetProperty("name").GetString()!);
         JsonElement First(string name) => layers[name].GetProperty("markers")[0];
-        Assert.False(layers["Heart"].GetProperty("visible").GetBoolean());
+        Assert.True(layers["Heart"].GetProperty("visible").GetBoolean());
         Assert.Equal(2, layers["Heart"].GetProperty("markers").GetArrayLength());
         Assert.Equal(61, First("Heart").GetProperty("x").GetInt32());
         Assert.Equal(121, First("Heart").GetProperty("y").GetInt32());
@@ -59,7 +61,7 @@ public sealed class InteractiveMapTests : AppTest
         Assert.Equal(9, First("Gold").GetProperty("count").GetInt32());
         Assert.Equal("Brian", First("Guide").GetProperty("label").GetString());
         Assert.Equal(60, First("Guide").GetProperty("x").GetInt32());
-        Assert.False(layers["Spawn"].GetProperty("visible").GetBoolean());
+        Assert.True(layers["Spawn"].GetProperty("visible").GetBoolean());
         Assert.Equal(140, First("Spawn").GetProperty("x").GetInt32());
         Assert.Equal("Life Crystal", First("Crystal Chest").GetProperty("items")[2].GetProperty("name").GetString());
         Assert.Equal(5, First("Chest").GetProperty("items")[0].GetProperty("count").GetInt32());
@@ -71,9 +73,9 @@ public sealed class InteractiveMapTests : AppTest
     {
         WorldFixture.Write(WorldPath, 329, 7, 9, dressers: true);
         Settings.MarkerVisible("Obsidian Dresser", false);
-        var layers = Export().GetProperty("layers").EnumerateArray().ToDictionary(l => l.GetProperty("name").GetString()!);
+        var layers = Export(scope: MapOutput.MarkerScope.All).GetProperty("layers").EnumerateArray().ToDictionary(l => l.GetProperty("name").GetString()!);
         Assert.Equal("DPD", layers["Pink Dungeon Dresser"].GetProperty("code").GetString());
-        Assert.False(layers["Obsidian Dresser"].GetProperty("visible").GetBoolean());
+        Assert.True(layers["Obsidian Dresser"].GetProperty("visible").GetBoolean());
         foreach (var (name, x, count) in new[] { ("Pink Dungeon Dresser", 60, 3), ("Obsidian Dresser", 100, 0) })
         {
             var marker = Assert.Single(layers[name].GetProperty("markers").EnumerateArray());
@@ -88,6 +90,26 @@ public sealed class InteractiveMapTests : AppTest
     }
 
     [Fact]
+    public void ClassicHtmlKeepsUnknownContainersSeparateFromOrdinaryChests()
+    {
+        WorldFixture.Write(WorldPath);
+        Settings.MarkerVisible("Chest", true);
+        static void Prepare(WorldMapper mapper) => mapper.Chests[0].Type = ChestType.Unknown;
+        var visible = Export(Prepare);
+        var chest = Assert.Single(visible.GetProperty("layers").EnumerateArray(),
+            l => l.GetProperty("group").GetString() == "Containers");
+        Assert.Equal("Chest", chest.GetProperty("name").GetString());
+        Assert.Equal(100, Assert.Single(chest.GetProperty("markers").EnumerateArray()).GetProperty("x").GetInt32());
+        Assert.DoesNotContain("Life Crystal", visible.GetRawText());
+
+        var all = Export(Prepare, MapOutput.MarkerScope.All);
+        var unknown = Assert.Single(all.GetProperty("layers").EnumerateArray(),
+            l => l.GetProperty("name").GetString() == "Unknown Chest");
+        Assert.True(unknown.GetProperty("visible").GetBoolean());
+        Assert.Contains("Life Crystal", Assert.Single(unknown.GetProperty("markers").EnumerateArray()).GetRawText());
+    }
+
+    [Fact]
     public void ClassicHtmlPreservesChestSelectionWithoutExportingUnrelatedFilterNames()
     {
         WorldFixture.Write(WorldPath);
@@ -95,11 +117,13 @@ public sealed class InteractiveMapTests : AppTest
         Settings.FilterItem("Life Crystal", true);
         Settings.FilterItem("Not in this world", true);
         var map = Export();
-        Assert.Equal("Life Crystal", Assert.Single(map.GetProperty("chestFilter").EnumerateArray()).GetString());
+        Assert.False(map.TryGetProperty("chestFilter", out _));
+        Assert.Contains("Crystal Chest", map.GetRawText());
+        Assert.DoesNotContain("Chest 100", map.GetRawText());
         Assert.Contains("Not in this world", Settings.FilterItemStates);
 
         Settings.FilterItem("Life Crystal", false);
-        Assert.Empty(Export().GetProperty("chestFilter").EnumerateArray());
+        Assert.DoesNotContain("Containers", Export().GetRawText());
         Settings.FilterChests = false;
         Assert.False(Export().TryGetProperty("chestFilter", out _));
     }
@@ -124,7 +148,7 @@ public sealed class InteractiveMapTests : AppTest
             mapper.Chests[0].Name = text;
             mapper.Chests[0].Items.Clear();
             mapper.World.Signs[0].Text = text;
-        });
+        }, MapOutput.MarkerScope.All);
         Assert.Equal(text, map.GetProperty("name").GetString());
         var markers = map.GetProperty("layers").EnumerateArray()
             .SelectMany(l => l.GetProperty("markers").EnumerateArray())

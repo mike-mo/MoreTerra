@@ -16,7 +16,10 @@ internal sealed class EnhancedMapForm : Form
     private readonly ListView layers = Checklist("Layers");
     private readonly ListView items = Checklist("Chest items");
     private readonly CheckBox filter = new() { Text = "Only chests with checked items", AutoSize = true };
+    private readonly ComboBox scope = FormWorldView.CreateMarkerScope();
+    private readonly ListViewItem pinsLayer;
     private bool changingLayers;
+    private bool changedFilter;
 
     private static ListView Checklist(string name)
     {
@@ -48,7 +51,9 @@ internal sealed class EnhancedMapForm : Form
         Size = new Size(1080, 660);
         AutoScaleMode = AutoScaleMode.Font;
         foreach (var layer in original.layers)
-            layers.Items.Add(new ListViewItem(layer.name) { Checked = layer.visible });
+            layers.Items.Add(new ListViewItem(layer.name == "Pins" ? "Pins (marker)" : layer.name) { Checked = layer.visible });
+        if (original.pins != null)
+            pinsLayer = layers.Items.Add(new ListViewItem("Pins") { Checked = true });
         filter.Checked = original.chestFilter != null;
         items.Enabled = filter.Checked;
         var selected = original.chestFilter?.ToHashSet();
@@ -70,25 +75,41 @@ internal sealed class EnhancedMapForm : Form
         sidebar.Controls.Add(layers);
         sidebar.Controls.Add(filter);
         sidebar.Controls.Add(items);
+        if (pinsLayer != null)
+        {
+            var pins = new ListBox { Dock = DockStyle.Fill, AccessibleName = "Shared pins", HorizontalScrollbar = true };
+            foreach (var pin in original.pins) pins.Items.Add($"{pin.x}, {pin.y}: {pin.name}");
+            sidebar.RowCount += 2;
+            sidebar.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            sidebar.RowStyles.Add(new RowStyle(SizeType.Percent, 35));
+            sidebar.Controls.Add(new Label { Text = "Shared pins (tile coordinates)", AutoSize = true });
+            sidebar.Controls.Add(pins);
+        }
 
         var actions = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(4) };
         var save = new Button { Text = "Save MoreTerra Enhanced PNG copy...", AutoSize = true };
         var html = new Button { Text = "Export Interactive HTML...", AutoSize = true };
-        actions.Controls.AddRange([save, html, new Label
+        var disclosure = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
+        void UpdateDisclosure()
         {
-            Text = "Both formats include hidden layers, chest and dresser contents and sign text.",
-            AutoSize = true, Anchor = AnchorStyles.Left
-        }]);
+            bool all = scope.SelectedIndex == (int)MapOutput.MarkerScope.All;
+            disclosure.Text = scope.SelectedIndex == (int)MapOutput.MarkerScope.None ? "Terrain only." :
+                (all ? "Includes hidden markers. " : "") + "Included markers share full inventories and sign text." +
+                (pinsLayer != null && (all || pinsLayer.Checked) ? " Includes pin names and locations." : "");
+        }
+        scope.SelectedIndexChanged += (_, _) => UpdateDisclosure();
+        UpdateDisclosure();
+        actions.Controls.AddRange([scope, save, html, disclosure]);
         Controls.AddRange([preview, sidebar, actions]);
         show.Click += (_, _) => SetLayers(true);
         hide.Click += (_, _) => SetLayers(false);
         // Native lists raise ItemChecked while rows are still being assigned indexes.
         Load += (_, _) =>
         {
-            layers.ItemChecked += (_, _) => UpdatePreview();
-            items.ItemChecked += (_, _) => UpdatePreview();
+            layers.ItemChecked += (_, _) => { UpdateDisclosure(); UpdatePreview(); };
+            items.ItemChecked += (_, _) => { changedFilter = true; UpdatePreview(); };
         };
-        filter.CheckedChanged += (_, _) => { items.Enabled = filter.Checked; UpdatePreview(); };
+        filter.CheckedChanged += (_, _) => { changedFilter = true; items.Enabled = filter.Checked; UpdatePreview(); };
         save.Click += (_, _) => SaveCopy(false);
         html.Click += (_, _) => SaveCopy(true);
         preview.Image = EnhancedPng.Render(original);
@@ -102,9 +123,13 @@ internal sealed class EnhancedMapForm : Form
         UpdatePreview();
     }
 
-    private Map Selection() => original with
+    private Map Selection(bool all = false) => original with
     {
+        pins = all || pinsLayer?.Checked == true ? original.pins : null,
         layers = original.layers.Select((layer, i) => layer with { visible = layers.Items[i].Checked }).ToArray(),
+        selectedChests = !changedFilter ? original.selectedChests : filter.Checked ? null :
+            original.layers.Where(l => l.group == "Containers").SelectMany(l => l.markers)
+                .Where(m => m.items != null).Select(m => new[] { m.x, m.y }).ToArray(),
         chestFilter = filter.Checked ? items.CheckedItems.Cast<ListViewItem>().Select(i => i.Text).ToArray() : null
     };
 
@@ -125,7 +150,11 @@ internal sealed class EnhancedMapForm : Form
             RestoreDirectory = true,
             OverwritePrompt = false
         };
-        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            scope.SelectedIndex = 0;
+            return;
+        }
         try
         {
             SaveCopy(dialog.FileName, html);
@@ -138,19 +167,20 @@ internal sealed class EnhancedMapForm : Form
 
     internal void SaveCopy(string path, bool html)
     {
+        var choice = (MapOutput.MarkerScope)scope.SelectedIndex;
+        scope.SelectedIndex = 0;
+        var map = MapOutput.ForSharing(Selection(choice == MapOutput.MarkerScope.All), choice);
         if (!path.EndsWith(html ? ".html" : ".png", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Choose a new file with the selected extension.");
-        var map = Selection();
         if (html)
         {
-            var layersInCrop = map.layers.Select(layer => layer with
-            {
-                markers = layer.markers.Where(m => !m.clipped.HasValue).ToArray()
-            }).Where(layer => layer.markers.Length != 0).ToArray();
-            InteractiveMap.Write(path, map with { layers = layersInCrop }, newFile: true);
+            InteractiveMap.Write(path, map, newFile: true);
         }
         else
-            EnhancedPng.Save(path, map, (Bitmap)preview.Image, newFile: true);
+        {
+            using var marked = EnhancedPng.Render(map);
+            EnhancedPng.Save(path, map, marked, newFile: true);
+        }
     }
 
     protected override void Dispose(bool disposing)

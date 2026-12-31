@@ -24,12 +24,32 @@ public partial class FormWorldView
         TabIndex = 8
     };
     private bool renderEnhanced;
+    private readonly ComboBox markerScope = CreateMarkerScope();
+
+    internal static ComboBox CreateMarkerScope()
+    {
+        var choice = new ComboBox
+        {
+            Name = "markerScope", AccessibleName = "Markers stored in this file",
+            DropDownStyle = ComboBoxStyle.DropDownList, Width = 132
+        };
+        choice.Items.AddRange(["Visible markers", "No markers", "All markers"]);
+        choice.SelectedIndex = 0;
+        return choice;
+    }
     private string MapExtension => interactiveOutput.Checked ? ".html" : ".png";
     private string SuggestedExtension => enhancedOutput.Checked ? ".enhanced.png" : MapExtension;
 
     private void SetupMapOutput()
     {
         groupBoxImageOutput.Text = "Map Output";
+        markerScope.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        markerScope.Visible = false;
+        markerScope.TabIndex = buttonDrawWorld.TabIndex;
+        buttonDrawWorld.Parent.Controls.Add(markerScope);
+        markerScope.Location = new Point(buttonDrawWorld.Left,
+            buttonDrawWorld.Top + (buttonDrawWorld.Height - markerScope.Height) / 2);
+        markerScope.SelectedIndexChanged += (_, _) => UpdateExportButton();
         var open = new Button
         {
             Name = "buttonOpenEnhancedPng",
@@ -61,12 +81,25 @@ public partial class FormWorldView
     {
         if (sender == interactiveOutput && interactiveOutput.Checked) enhancedOutput.Checked = false;
         if (sender == enhancedOutput && enhancedOutput.Checked) interactiveOutput.Checked = false;
-        buttonDrawWorld.Text = enhancedOutput.Checked
-            ? "Export MoreTerra Enhanced PNG\nNot private: hidden layers, chest and dresser contents and sign text."
-            : interactiveOutput.Checked
-                ? "Export Interactive Map\nIncludes hidden layers, chest and dresser contents and sign text."
-                : "Draw World";
+        markerScope.SelectedIndex = 0;
+        UpdateExportButton();
         checkBoxOpenImage.Text = interactiveOutput.Checked ? "Open in browser" : "Open World image when done";
+    }
+
+    private void UpdateExportButton()
+    {
+        bool sharing = enhancedOutput.Checked || interactiveOutput.Checked;
+        markerScope.Visible = sharing;
+        int left = sharing ? markerScope.Right + 8 : markerScope.Left;
+        buttonDrawWorld.SetBounds(left, buttonDrawWorld.Top, buttonDrawWorld.Right - left, buttonDrawWorld.Height);
+        string format = enhancedOutput.Checked ? "Enhanced PNG" : "Interactive HTML";
+        buttonDrawWorld.Text = !sharing ? "Draw World" : $"Export {format}\n" +
+            ((MapOutput.MarkerScope)markerScope.SelectedIndex switch
+            {
+                MapOutput.MarkerScope.None => "Terrain only. No marker data.",
+                MapOutput.MarkerScope.All => "All markers, including hidden inventories and sign text.",
+                _ => "Visible markers share full inventories and sign text."
+            });
     }
 
     private void ChangeMapExtension(object sender, EventArgs e)

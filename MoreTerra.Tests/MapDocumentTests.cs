@@ -13,6 +13,8 @@ public sealed class MapDocumentTests : AppTest
             new(200, 140, 6, null, null, false, null), [new(60, 180, "Private stash")]);
         state.Validate(world.Map);
         state.SaveView(key, world.Map);
+        Assert.Throws<InvalidDataException>(() =>
+            MapPreferences.EditPin(key, world.Map, -1, null, new(60, 180, "Camp\tname")));
         MapPreferences.EditPin(key, world.Map, -1, null, state.Pins[0]);
         WorldFixture.Write(WorldPath, firstStyle: 1, guid: id);
         var updated = MapDocument.Open(WorldPath);
@@ -90,10 +92,12 @@ public sealed class MapDocumentTests : AppTest
         Assert.Equal(2, world.Map.layers.Where(l => l.group == "Containers").Sum(l => l.markers.Length));
         Assert.Single(world.Map.layers.Single(l => l.name == "Sign").markers);
         Assert.Single(world.Map.layers.Single(l => l.name == "Guide").markers);
+        var inventories = world.Map.layers.SelectMany(l => l.markers).Where(m => m.items != null);
+        Assert.Equal(inventories.Select(m => (m.x, m.y)), world.Chests.Select(c => (c.Coordinates.X, c.Coordinates.Y)));
 
         File.Delete(backup);
         MapDocument.Save(MapPath, false, temp =>
-            MapOutput.Write(temp, world.Map, false, new(1, 0, ["Chest"], 15, 1, [[100, 180]], null)));
+            MapOutput.Write(temp, world.Map, false, new(1, 0, ["Chest", "Crystal Chest"], 15, 1, null, null)));
         var copy = MapDocument.Open(MapPath);
         Assert.Null(copy.Summary());
         Assert.Equal("One & two", copy.Map.name);
@@ -105,7 +109,7 @@ public sealed class MapDocumentTests : AppTest
         foreach (var format in new[] { "csv", "xml", "txt" })
         {
             string path = Path.Combine(Temp.FullName, "list." + format);
-            copy.ExportList(path, format, [[60, 180]]);
+            copy.ExportList(path, format, [copy.Chests.ToList().FindIndex(c => c.Coordinates.X == 60)]);
             var text = File.ReadAllText(path);
             Assert.Contains("Life Crystal", text);
             Assert.DoesNotContain(copy.Chests.Single(c => c.Coordinates.X == 100).Items.Last().Name, text);

@@ -1324,7 +1324,7 @@ dialog::backdrop {
   backdrop-filter: blur(3px);
 }
 dialog:has(#exportBody) {
-  width: min(610px, 96vw);
+  width: min(660px, 96vw);
   max-height: 96dvh;
 }
 .exportintro {
@@ -1332,13 +1332,6 @@ dialog:has(#exportBody) {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
   gap: 12px;
-}
-.exportintro .pic {
-  width: 40px;
-  height: 40px;
-  background-size: cover;
-  image-rendering: pixelated;
-  border-radius: 6px;
 }
 .option {
   padding: 11px 14px;
@@ -1357,23 +1350,11 @@ dialog:has(#exportBody) {
 .notice {
   margin: 13px 0 15px;
 }
-.notice p {
-  margin-top: 6px;
-  font-weight: 600;
-}
 .option strong {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 12px;
-}
-.payload {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 1px 6px;
 }
 .savefields label {
   font-size: 13px;
@@ -2647,13 +2628,72 @@ dialog {
 }
 dialog:has(#exportBody) {
   padding: 20px 24px;
+  margin: clamp(8px, (100vh - 820px) / 2, 12vh) auto 0;
+  max-height: calc(100vh - 2 * clamp(8px, (100vh - 820px) / 2, 12vh));
+}
+.sharing {
+  min-width: 0;
+  margin: 12px 0 0;
+  border: 0;
+  padding: 0;
+}
+.sharing legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 10px;
+  width: 100%;
+  padding: 0;
+  font-weight: 600;
+}
+.sharing legend small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 7px 0;
+}
+.scopes label {
+  flex: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.scopes label:has(:checked) {
+  background: var(--tint);
+  border-color: var(--green);
+  font-weight: 600;
+}
+.scopes input {
+  margin: 0;
+  accent-color: var(--green);
+}
+.sharing [aria-live] > p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+.sharing .notice {
+  margin: 8px 0 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 .exportintro {
   height: 84px;
   border: 0;
   border-radius: 5px;
   background-size: cover;
-  background-position: center;
+  background-position: center 23%;
   position: relative;
   isolation: isolate;
   padding: 10px 14px;
@@ -3307,21 +3347,21 @@ dialog .actions button:focus-visible {
     min-height: 128px;
   }
 }
-@media (max-width: 610px), (max-height: 850px) {
-  dialog:has(#exportBody)[open] {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  dialog:has(#exportBody) .bar {
-    flex: none;
-    margin-bottom: 8px;
-  }
-  #exportBody {
-    overflow: auto;
-    scrollbar-width: thin;
-    padding-inline: 2px;
-  }
+dialog:has(#exportBody)[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+dialog:has(#exportBody) .bar {
+  flex: none;
+  margin-bottom: 8px;
+}
+#exportBody {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-inline: 2px;
+}
+@media (max-width: 610px), (max-height: 960px) {
   .savefields {
     padding-top: 6px;
   }
@@ -3735,6 +3775,9 @@ footer .link {
 .exportArea {
   margin-top: 10px;
   justify-content: space-between;
+}
+.pinRow + .caps {
+  margin-top: 14px;
 }
 .pinRow {
   border-bottom: 1px solid var(--line);

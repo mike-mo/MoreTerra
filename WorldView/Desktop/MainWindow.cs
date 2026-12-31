@@ -69,7 +69,9 @@ internal sealed class MainWindow : Form
     {
         static string Read(string file) => Global.ResourceText("Desktop." + file);
         return Read("Desktop.html").Replace("/*STYLES*/", Read("Desktop.css") + "\n" + Read("Coffee.css"))
-            .Replace("/*SCRIPT*/", Read("Viewport.js") + "\n" + MarkerLabels.Script() + "\n" + Read("Desktop.js"));
+            .Replace("/*SCRIPT*/", Read("Viewport.js") + "\n" + MarkerLabels.Script() + "\n" +
+                Read("MarkerCategories.js") + "\n" + Read("Desktop.js"))
+            .Replace("/*PIN_ICON*/", Convert.ToBase64String(EnhancedPng.PinIcon));
     }
 
     protected override async void OnShown(EventArgs e)
@@ -251,7 +253,7 @@ internal sealed class MainWindow : Form
             case "list":
                 var format = TextOf("format");
                 if (format is not ("csv" or "xml" or "txt")) throw new InvalidDataException("Invalid list format.");
-                var positions = request.GetProperty("chests").Deserialize<int[][]>();
+                var inventories = request.GetProperty("chests").Deserialize<int[]>();
                 using (var save = new SaveFileDialog
                 {
                     Filter = $"Chest list (*.{format})|*.{format}", FileName = "Chests." + format,
@@ -262,7 +264,7 @@ internal sealed class MainWindow : Form
                     var file = save.FileName;
                     if (!file.EndsWith("." + format, StringComparison.OrdinalIgnoreCase))
                         throw new IOException($"Choose a .{format} file for the chest list.");
-                    await Task.Run(() => MapDocument.Save(file, true, temp => document.ExportList(temp, format, positions)));
+                    await Task.Run(() => MapDocument.Save(file, true, temp => document.ExportList(temp, format, inventories)));
                     return file;
                 }
             case "export":

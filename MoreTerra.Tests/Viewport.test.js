@@ -23,6 +23,7 @@ function desktopHarness() {
     matchMedia: () => node, requestAnimationFrame() {},
   });
   const run = (script) => vm.runInContext(script, context);
+  run(readFileSync(path.join(__dirname, '..', 'WorldView', 'Desktop', 'MarkerCategories.js'), 'utf8'));
   run(readFileSync(path.join(__dirname, '..', 'WorldView', 'Desktop', 'Desktop.js'), 'utf8'));
   return { context, run, messages, elements, handlers };
 }
@@ -54,15 +55,36 @@ test('refresh keeps a missing chest type in both selectors and exports no other 
     const layers = names.map((name, x) => ({ name, group: 'Containers', markers: [{ x, y: 60, items: [{ name: 'Rope' }] }] }));
     context.load({ files: [file], selected: file, key: 'fixture', map: { width: 480, height: 420, surface: 90, crop: 0, layers },
       preferences: { layers: {}, pins: [], pre: 0 } });
-    run("pending = null; s().rail = 1; rail(); s().format = 2; writeMap(s(), 'map.html')");
+    run("pending = null; s().rail = 1; rail(); s().format = 2; beginExport(s()); writeMap(s(), 'map.html')");
     for (const html of [context.overview(), elements.rail.innerHTML])
       assert.match(html, /<option selected>Gold Chest<\/option>/);
     return JSON.stringify(messages.at(-1).options.chests);
   };
   run("sessions.set('fixture', { type: 'Gold Chest', query: '', find: '', pins: [], mark: true })");
-  assert.equal(refresh(['Chest', 'Gold Chest']), '[[1,60]]');
+  assert.equal(refresh(['Chest', 'Gold Chest']), '[1]');
   assert.equal(refresh(['Chest']), '[]');
-  assert.equal(refresh(['Chest', 'Gold Chest']), '[[1,60]]');
+  assert.equal(refresh(['Chest', 'Gold Chest']), '[1]');
+});
+
+test('a saved item filter selects only the matching inventory at a shared tile, including on reload', () => {
+  const { context, run, messages } = desktopHarness();
+  run('render = () => {}; refreshPoint = () => {}');
+  const file = { path: 'overlap.png', source: 'MoreTerra Enhanced PNG' };
+  const chest = (x, name) => ({ x, y: 60, items: [{ name }] });
+  for (let i = 0; i < 2; i++) {
+    context.load({ files: [file], selected: file, key: 'overlap', map: {
+      width: 480, height: 420, surface: 90, crop: 0, selectedChests: [[90, 60]], chestFilter: ['Petal'],
+      layers: [
+        { name: 'Chest', group: 'Containers', visible: true, markers: [chest(90, 'Rope')] },
+        { name: 'Moon Vault', group: 'Containers', visible: true, markers: [chest(90, 'Petal'), chest(20, 'Petal')] },
+      ],
+    }, preferences: { layers: {}, pins: [], pre: 0, mark: true } });
+    run('pending = null; s().format = 2; beginExport(s())');
+    assert.match(run('sharing(s())'), /Moon Vault: 1/);
+    assert.doesNotMatch(run('sharing(s())'), /Chest: 1/);
+    run('writeMap(s(), "map.html")');
+    assert.deepEqual([...messages.at(-1).options.chests], [1]);
+  }
 });
 
 test('new marker names and groups are searchable, drawable and safe to persist and toggle', () => {
@@ -78,7 +100,7 @@ test('new marker names and groups are searchable, drawable and safe to persist a
   assert.equal(run('paintOrder.length'), 3);
   assert.equal(run('s().layers.every(v => v === true)'), true);
   assert.equal(run('findLocations("glow bloom", world, markers, []).matches[0].x'), 2);
-  run('action("fold:5"); action("group:5"); remember()');
+  run('action("fold:2"); action("group:2"); setLayer(s(), 0, true); remember()');
   assert.doesNotMatch(elements.rail.innerHTML, /<i>Plants|<b>Glow|undefined|class="markerKey"/);
   assert.match(elements.rail.innerHTML, /&#60;i&#62;Plants/);
   assert.match(elements.rail.innerHTML, /&#60;b&#62;Glow Bloom/);
@@ -86,6 +108,213 @@ test('new marker names and groups are searchable, drawable and safe to persist a
   assert.equal(choices.__proto__, true);
   assert.equal(choices.constructor, false);
   assert.equal(choices['<b>Glow Bloom</b>'], false);
+});
+
+test('a layer and group named Pins remain separate from actual pins in counts, settings and exports', () => {
+  const { context, run, messages, elements } = desktopHarness();
+  const file = { path: 'future.png', source: 'MoreTerra Enhanced PNG' };
+  run('pending = null; render = () => {}; refreshPoint = () => {}');
+  context.load({ files: [file], selected: file, key: 'future', map: {
+    width: 480, height: 420, surface: 90, crop: 0, pins: [{ x: 42, y: 50, name: 'Camp' }],
+    layers: [{ name: 'Pins', group: 'Pins', visible: true, markers: [{ x: 35, y: 40 }] }],
+  } });
+  run('s().format = 1; action("fold:2"); action("group:0"); remember(); beginExport(s())');
+  assert.match(elements.rail.innerHTML, /Pins \(marker\)/);
+  assert.equal(messages.at(-1).state.layers.Pins, true);
+  assert.equal(messages.at(-1).state.layers['\0pins'], false);
+  assert.match(run('sharing(s())'), /Pins \(marker\): 1/);
+  assert.doesNotMatch(run('sharing(s())'), /pin names/);
+  run('writeMap(s(), "out.png")');
+  assert.deepEqual([...messages.at(-1).options.layers], ['Pins']);
+  assert.match(run('s().scope = 2; sharing(s())'), /Map references: 1.*Objects: 1.*pin names/);
+});
+
+test('legacy preferences use preset pin visibility unless explicitly overridden', () => {
+  for (const [pre, choice, visible] of [[2, undefined, false], [0, undefined, true], [2, true, true], [0, false, false]]) {
+    const { context, run, messages } = desktopHarness();
+    const file = { path: 'world.wld', source: 'File' };
+    const pin = { x: 30, y: 50, name: 'Mine' };
+    const layers = choice === undefined ? {} : { '\0pins': choice };
+    run('render = () => {}');
+    context.load({ files: [file], selected: file, key: 'world',
+      map: { width: 480, height: 420, surface: 90, crop: 0, layers: [] },
+      preferences: { layers, pins: [pin], pre, mark: true, custom: choice !== undefined } });
+    assert.equal(run('visible(s().pins[0])'), visible);
+    run('remember()');
+    assert.equal(messages.at(-1).state.layers['\0pins'], visible);
+    for (const format of [0, 1, 2]) {
+      run(`pending = null; s().format = ${format}; beginExport(s())`);
+      if (format) assert.equal(run('sharing(s())').includes('pin names'), visible);
+      run("writeMap(s(), 'out')");
+      const options = messages.at(-1).options;
+      assert.equal(options.layers.includes('\0pins'), visible);
+      assert.equal(options.personalPins?.[0] ?? null, visible ? pin : null);
+    }
+    run('pending = null; s().scope = 2; writeMap(s(), "all.html")');
+    assert.equal(messages.at(-1).options.personalPins[0], pin);
+  }
+});
+
+test('a missing layer choice cannot restore a marker from an Enhanced PNG over Clean terrain', () => {
+  const { context, run, messages } = desktopHarness();
+  const file = { path: 'map.png', source: 'MoreTerra Enhanced PNG' };
+  run('pending = null; render = () => {}');
+  context.load({ files: [file], selected: file, key: 'map',
+    map: { width: 480, height: 420, surface: 90, crop: 0,
+      layers: [{ name: 'Sign', group: 'Objects', visible: true, markers: [{ x: 60, y: 40, label: 'Note' }] }],
+      pins: [{ x: 30, y: 50, name: 'Camp' }] },
+    preferences: { layers: {}, pins: [], pre: 2, custom: false, mark: true } });
+  run('s().format = 1; beginExport(s())');
+  assert.match(run('sharing(s())'), /No matching markers/);
+  run('writeMap(s(), "out.png")');
+  assert.deepEqual([...messages.at(-1).options.layers], []);
+});
+
+test('personal and received pins follow Map references and the selection at export open', () => {
+  const { context, run, messages, elements } = desktopHarness();
+  const file = { path: 'map.png', source: 'MoreTerra Enhanced PNG' };
+  const personal = { x: 30, y: 50, name: 'Mine' };
+  const shared = { x: 120, y: 100, name: 'Camp <b>one</b>' };
+  run("pending = null; render = () => {}; refreshPoint = () => {}");
+  context.load({ files: [file], selected: file, key: 'map',
+    map: { width: 480, height: 420, surface: 90, crop: 0, layers: [], pins: [shared], dim: 0, size: 1 },
+    preferences: { layers: {}, pins: [personal], pre: 0, mark: true } });
+  assert.equal(run('findLocations("camp", world, markers, allPins()).matches[0]'), shared);
+  const panel = run('pinsPanel(s())');
+  assert.match(panel, /sharedPin:0/);
+  assert.doesNotMatch(panel, /<b>one/);
+  assert.equal(panel.match(/editPin:/g).length, 1);
+  assert.equal(run('visible(world.pins[0])'), true);
+  run("s().format = 1; beginExport(s()); action('group:0'); remember()");
+  assert.equal(run('visible(s().pins[0])'), false);
+  assert.equal(run('visible(world.pins[0])'), false);
+  assert.equal(messages.at(-1).state.layers['\0pins'], false);
+  assert.doesNotMatch(JSON.stringify(messages.at(-1)), /Mine|Camp|includePins/);
+  assert.match(run('sharing(s())'), /Pins: 2/);
+  assert.match(run('sharing(s())'), /pin names and locations/);
+  run("writeMap(s(), 'out.png')");
+  assert.deepEqual([...messages.at(-1).options.layers], ['\0pins']);
+  assert.deepEqual([...messages.at(-1).options.personalPins], [personal]);
+  run('pending = null; beginExport(s())');
+  assert.match(run('sharing(s())'), /No matching markers/);
+  run("writeMap(s(), 'out.png')");
+  assert.equal(messages.at(-1).options.personalPins, null);
+  assert.match(run('s().scope = 2; sharing(s())'), /Map references: 2/);
+  assert.doesNotMatch(run('s().scope = 1; sharing(s())'), /notice|pin names/);
+});
+
+test('category and type switches preserve separate choices and counts respect crop and chest filters', () => {
+  const { context, run, elements } = desktopHarness();
+  const file = { path: 'world.wld', source: 'File' };
+  run("pending = null; render = () => {}; refreshPoint = () => {}");
+  const layers = [['Spawn', 'People'], ['Guide', 'People'], ['Heart', 'Objects'], ['Gold', 'Ores'],
+    ['Amber', 'Gems'], ['Chest', 'Containers']].map(([name, group]) => ({
+    name, group, markers: [10, 60, 80].map(x => ({ x, y: 100,
+      items: group === 'Containers' ? [{ name: x === 60 ? 'Rope' : 'Torch' }] : undefined })),
+  }));
+  context.load({ files: [file], selected: file, key: 'world',
+    map: { width: 480, height: 420, surface: 90, crop: 0, layers } });
+  run("applyPreset(s(), 3); action('group:0'); setLayer(s(), 4, false); rail()");
+  assert.match(elements.rail.innerHTML, /Map references.*Containers.*Objects.*NPCs & pets.*Resources/s);
+  assert.doesNotMatch(elements.rail.innerHTML, /data-layer="pins"/);
+  run("s().format = 2; s().query = 'rope'; s().find = 'Spawn'; s().crop = 1; beginExport(s()); s().query = ''");
+  const visible = run('sharing(s())');
+  assert.match(visible, /Guide: 2/);
+  assert.match(visible, /Chest: 1/);
+  assert.match(visible, /Gold: 2/);
+  assert.doesNotMatch(visible, /Amber|Spawn|pin names|sign text/);
+  assert.match(run('s().scope = 2; sharing(s())'), /Map references: 2.*Containers: 2.*Objects: 2.*NPCs .* pets: 2.*Resources: 4/);
+});
+
+test('export dimensions and marker counts agree at all four trim boundaries and on saved maps', () => {
+  for (const [trim, first, lastX, lastY, size, note] of [
+    [0, 0, 479, 419, '480 × 420 px', /Keep every tile/],
+    [1, 24, 454, 394, '431 × 371 px', /old lighting mode: 24 tiles from the top and left, 25 from the bottom and right/],
+    [2, 41, 437, 377, '397 × 337 px', /new lighting mode: 41 tiles from the top and left, 42 from the bottom and right/],
+  ]) {
+    for (const saved of [false, true]) {
+      const { context, run } = desktopHarness();
+      const file = saved ? { path: 'map.png', source: 'MoreTerra Enhanced PNG' } : { path: 'world.wld', source: 'File' };
+      const layers = [{ name: 'Sign', group: 'Objects', visible: true,
+        markers: [{ x: first, y: first }, { x: lastX, y: lastY }] }];
+      if (first) layers.push({ name: 'Heart', group: 'Objects', visible: true, markers: [
+        { x: first - 1, y: 100 }, { x: 100, y: first - 1 }, { x: lastX + 1, y: 100 }, { x: 100, y: lastY + 1 },
+      ] });
+      run('render = () => {}');
+      context.load({ files: [file], selected: file, key: 'map',
+        map: { width: 480, height: 420, surface: 90, crop: saved ? first : 0, layers } });
+      run(`s().crop = ${saved ? (trim + 1) % 3 : trim}; beginExport(s())`);
+      const section = run('trimSection()');
+      assert.ok(section.includes(size), section);
+      assert.match(section, saved ? /Saved border is fixed/ : note);
+      for (const format of [1, 2]) {
+        const visible = run(`s().format = ${format}; s().scope = 0; sharing(s())`);
+        assert.match(visible, /Sign: 2/);
+        assert.doesNotMatch(visible, /Life Crystal/);
+        assert.match(run('s().scope = 2; sharing(s())'), /Objects: 2</);
+      }
+    }
+  }
+});
+
+test('current view draws only visible in-frame pins regardless of focus', () => {
+  const { context, run, messages, elements } = desktopHarness();
+  const file = { path: 'map.png', source: 'MoreTerra Enhanced PNG' };
+  run('pending = null; render = () => {}');
+  context.load({ files: [file], selected: file, key: 'map',
+    map: { width: 480, height: 420, surface: 90, crop: 24, layers: [], dim: 0, size: 1,
+      pins: [{ x: 80, y: 65, name: 'Camp' }, { x: 150, y: 65, name: 'Outside' }] },
+    preferences: { layers: {}, pins: [{ x: 60, y: 50, name: 'Home' }], pre: 0, mark: true } });
+  const icons = [];
+  const g = {
+    scale() {}, fillRect() {}, beginPath() {}, rect() {}, clip() {}, save() {}, restore() {},
+    drawImage(img) { if (img.naturalWidth === 16) icons.push(img); },
+  };
+  context.document.querySelector = () => ({
+    cloneNode: () => ({ getContext: () => g, toDataURL: () => 'data:image/png;base64,example' }),
+  });
+  run(`screen = 'map'; s().format = 0; s().currentView = true; s().focus = world.pins[0];
+    geo = { W: 100, H: 100, ox: 0, oy: 0, z: 1 }; terrain.naturalWidth = 480; image(pinIcon).naturalWidth = 16`);
+  for (const visible of [true, false]) {
+    icons.length = 0;
+    run(`pending = null; setLayer(s(), 'pins', ${visible}); beginExport(s()); writeMap(s(), 'view.png')`);
+    assert.equal(icons.length, visible ? 2 : 0);
+    assert.equal(messages.at(-1).options.currentView, 'example');
+    assert.equal(messages.at(-1).options.personalPins, null);
+  }
+});
+
+test('edge pins keep their hit targets and label exclusions inside fitted and panned terrain', () => {
+  const { context, run } = desktopHarness();
+  const file = { path: 'map.png', source: 'MoreTerra Enhanced PNG' };
+  const pin = { x: 454, y: 24, name: 'Top right' };
+  const icons = [], blocks = [];
+  context.MarkerLabels = class {
+    block(...args) { blocks.push(args); }
+    draw() {}
+  };
+  context.canvas = {
+    parentElement: { querySelectorAll: () => [] },
+    getContext: () => ({
+      scale() {}, fillRect() {}, beginPath() {}, rect() {}, clip() {},
+      drawImage(img, ...args) { if (img.naturalWidth === 16) icons.push(args); },
+    }),
+  };
+  run('render = () => {}; alignDepth = () => {}');
+  context.load({ files: [file], selected: file, key: 'map',
+    map: { width: 480, height: 420, surface: 90, crop: 24, layers: [], labels: true, size: 1, pins: [pin] } });
+  run('image(pinIcon).naturalWidth = 16');
+  for (const [ox, oy, z, left, top] of [[34.5, 25.5, 1, 445, 26], [-500, 65, 2, 342, 65]]) {
+    run(`geo = { W: 500, H: 422, ox: ${ox}, oy: ${oy}, z: ${z} }`);
+    const [hit] = run('drawMap(canvas, 1, false, null, {})');
+    assert.equal(hit.m, pin);
+    assert.deepEqual([hit.x, hit.y], [left + 10, top + 10]);
+    assert.deepEqual(blocks.pop(), [left, top, 20, 20, true]);
+    assert.deepEqual(icons.pop(), [left, top, 20, 20]);
+    run('drawMap(canvas, 1, true, null, {}, true)');
+    assert.deepEqual(icons.pop(), [left, top, 20, 20]);
+  }
+  assert.deepEqual([pin.x, pin.y], [454, 24]);
 });
 
 test('dresser names, codes and items locate hidden and empty inventories at the sprite center', () => {

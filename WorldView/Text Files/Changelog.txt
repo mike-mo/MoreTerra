@@ -1,3 +1,26 @@
+Release 3.1.0
+================
+= New Features =
+================
+Choose what goes into an Enhanced PNG or Interactive HTML map. Visible markers uses your
+layers and chest filters when you open Export. No markers saves just the terrain.
+All markers includes hidden markers and filtered containers. Check the counts before sharing.
+Anyone with the file can read included chest and dresser inventories, sign text and pin names
+and locations. This includes pins you saved in earlier versions. Hide Pins under Map references
+and choose Visible markers to leave them out. Standard PNG draws visible pins as pixels only.
+
+Expand a category in Layers to toggle individual markers in MoreTerra or an offline HTML map.
+Pins you receive in an Enhanced PNG appear separately from your own. Any image viewer
+can display the map. Use MoreTerra 3.1.0 or later to keep shared pins when editing.
+3.0.1 opens these maps but skips pins. Export without pins to keep the previous format.
+
+================================
+= Missing from the 3.0.0 notes =
+================================
+3.0.0 added dresser styles and inventories, including empty dressers, to maps and chest lists.
+It also added the world name and MoreTerra link below PNG maps. The Enhanced PNG format
+changed to keep that strip separate from the terrain. Reopening and exporting adds no extra strip.
+
 Release 3.0.1
 =================
 = Compatibility =

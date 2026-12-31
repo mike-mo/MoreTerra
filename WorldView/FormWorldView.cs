@@ -439,14 +439,17 @@ namespace MoreTerra
 
 		}
 
+		protected virtual DialogResult ConfirmChestFilterChange(string text, string caption) =>
+			MessageBox.Show(text, caption, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1);
+
 		private void buttonDrawWorld_Click(object sender, EventArgs e)
 		{
-			if (!interactiveOutput.Checked && SettingsManager.Instance.FilterChests && !SettingsManager.Instance.DrawMarker("Chest"))
+			bool checkFilter = !interactiveOutput.Checked && SettingsManager.Instance.FilterChests &&
+				(!enhancedOutput.Checked || markerScope.SelectedIndex == (int)MapOutput.MarkerScope.Visible);
+			if (checkFilter && !SettingsManager.Instance.DrawMarker("Chest"))
 			{
-				DialogResult markers = MessageBox.Show("You have enabled Chest Filtering but have disabled drawing Chest Markers. " +
-													   "No Chests will show up, even if they contain the items you are looking for.\r\n\r\n" +
-													   "Would you like to enable Markers for Chests before continuing?", "Chest Markers disabled",
-													   MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1);
+				DialogResult markers = ConfirmChestFilterChange("The Chest marker is off. Ordinary chests won't appear even if they match your filter.\r\n\r\n" +
+					"Enable the Chest marker before continuing?", "Chest Markers disabled");
 
 				if (markers == System.Windows.Forms.DialogResult.Yes)
 				{
@@ -460,12 +463,10 @@ namespace MoreTerra
 				}
 			}
 
-			if (!interactiveOutput.Checked && SettingsManager.Instance.FilterChests && lstFilteredItems.Items.Count == 0)
+			if (checkFilter && lstFilteredItems.Items.Count == 0)
 			{
-				DialogResult markers = MessageBox.Show("You have enabled Chest Filtering but have not selected any items. " +
-													   "No Chests will show up, even if they are empty.\r\n\r\n" +
-													   "Would you like to disable Chest Filtering before continuing?", "Chest Finder list is empty",
-													   MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1);
+				DialogResult markers = ConfirmChestFilterChange("No items are selected. The filter will exclude every chest and dresser.\r\n\r\n" +
+					"Disable Chest Filtering before continuing?", "Chest Finder list is empty");
 
 				if (markers == System.Windows.Forms.DialogResult.Yes)
 				{
@@ -504,6 +505,8 @@ namespace MoreTerra
 				}
 				renderOutputPath = textBoxOutputFile.Text;
 				renderEnhanced = enhancedOutput.Checked;
+				mapper.ExportScope = (MapOutput.MarkerScope)markerScope.SelectedIndex;
+				markerScope.SelectedIndex = 0;
 
 				mapperWorker = new BackgroundWorker();
 				progForm = new FormProgressDialog("Draw World", false, mapperWorker);

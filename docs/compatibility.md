@@ -1,6 +1,12 @@
-# MoreTerra 3.0.0 PC world checks
+# MoreTerra PC world checks
 
 [Back to MoreTerra](../README.md)
+
+## Manual dresser check (3.0.0)
+
+During the 3.0 work, we opened one 8400 x 2400 PC save (file version 329) read-only. An independent scan matched all 513 containers, including three dressers, and 3,207 occupied slots. This was a separate check, not a 3.1 test.
+
+## Historical read and render checks
 
 All 50 version-labelled desktop worlds below loaded and produced readable, uncropped 4200 x 1200 PNGs with all markers enabled. Each label has one sample. The columns list corresponding Terraria releases and **actual save versions** in the same order. The chest total is summed across each row.
 
